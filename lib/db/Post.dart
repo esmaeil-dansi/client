@@ -24,11 +24,15 @@ class Post {
   @HiveField(5)
   int time;
 
+  @HiveField(6)
+  bool isFavorite;
+
   Post(
       {required this.ownerId,
       required this.description,
       required this.fileUuids,
       required this.type,
       required this.time,
-      this.postId = 0});
+      this.postId = 0,
+      this.isFavorite = false});
 }

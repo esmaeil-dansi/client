@@ -46,10 +46,6 @@ class MessageService {
     _commentClient?.activate();
   }
 
-  Future<void> fetchComments(String postId) async {
-    //todo
-  }
-
   void sendMessage(Message message) {
     try {
       _client.send(
@@ -99,6 +95,25 @@ class MessageService {
     );
   }
 
+  Future<void> fetchComments(String postId) async {
+    var res = await _httpService.get('/fetchComments/${postId}');
+    _saveComments(res.data);
+  }
+
+  void _saveComments(dynamic data) {
+    List<dynamic> comments = data as List<dynamic>;
+
+    for (var element in comments) {
+      Comment comment = Comment(
+          commentId: element["commentId"],
+          body: element["body"],
+          postId: element["postId"],
+          from: element["from"],
+          time: element["time"] as int);
+      _commentDao.save(comment);
+    }
+  }
+
   Future<void> fetchChats() async {
     var res =
         await _httpService.get('/fetchChats/${_accountRepo.currentUserId}');
@@ -106,17 +121,22 @@ class MessageService {
   }
 
   void _saveChats(dynamic data) {
-    List<dynamic> chats = data as List<dynamic>;
+    try{
+      List<dynamic> chats = data as List<dynamic>;
 
-    for (var element in chats) {
-      Chat chat = Chat(
-        chatId: element["chatId"] as String,
-        name: element["name"] ?? '',
-        lastTime: element["lastTime"] as int,
-        lastMessage: element["lastMessage"] as String,
-      );
-      _chatDao.saveChat(chat);
+      for (var element in chats) {
+        Chat chat = Chat(
+          chatId: element["chatId"] as String,
+          name: element["name"] ?? '',
+          lastTime: element["lastTime"] as int,
+          lastMessage: element["lastMessage"] as String,
+        );
+        _chatDao.saveChat(chat);
+      }
+    } catch(e){
+      print(e.toString());
     }
+
   }
 
   void _startListener() async {

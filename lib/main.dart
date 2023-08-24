@@ -31,6 +31,7 @@ import 'package:dog_datting_client/services/doctorService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
 import 'package:dog_datting_client/services/messageService.dart';
 import 'package:dog_datting_client/services/postService.dart';
+import 'package:dog_datting_client/services/userService.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -57,10 +58,14 @@ Future<void> setupDI() async {
   Hive.registerAdapter(CommentAdapter());
   Hive.registerAdapter(ChatAdapter());
   Hive.registerAdapter(DoctorAdapter());
+
   GetIt.I.registerSingleton<DoctorDao>(DoctorDao());
   GetIt.I.registerSingleton<ChatDao>(ChatDao());
   GetIt.I.registerSingleton<MessageDao>(MessageDao());
+  //
   GetIt.I.registerSingleton<HttpService>(HttpService());
+  GetIt.I.registerSingleton<UserService>(UserService());
+
   GetIt.I.registerSingleton<FileService>(FileService());
   GetIt.I.registerSingleton<AccountService>(AccountService());
   GetIt.I.registerSingleton<DoctorService>(DoctorService());

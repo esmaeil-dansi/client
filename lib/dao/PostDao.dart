@@ -12,6 +12,11 @@ class PostDao {
     box.put(post.postId, post);
   }
 
+  Future<void> delete(Post post) async {
+    var box = await _open();
+    box.delete(post.postId);
+  }
+
   Future<Box<Post>> _open() async {
     try {
       return Hive.openBox<Post>(_key());
@@ -28,6 +33,14 @@ class PostDao {
     } catch (_) {
       return [];
     }
+  }
+
+  Stream<List<Post>> watchOnUserPost(String userId) async* {
+    var box = await _open();
+
+    yield box.values.where((element) => element.ownerId == userId).toList();
+
+    yield* box.watch(key: userId).map((event) => box.values.toList());
   }
 
   Stream<List<Post>> watch() async* {

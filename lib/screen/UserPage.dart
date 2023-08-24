@@ -1,6 +1,7 @@
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
+import 'package:dog_datting_client/screen/CircleAvatr.dart';
 import 'package:dog_datting_client/screen/PostUi.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -26,11 +27,7 @@ class _UserPageState extends State<UserPage> {
         padding: const EdgeInsets.only(top: 30),
         child: Column(
           children: [
-            Center(
-              child: CircleAvatar(
-                radius: 65,
-              ),
-            ),
+            Center(child: Avatar(widget.userId, r: 65)),
             Padding(
               padding: const EdgeInsets.all(25),
               child: ElevatedButton(

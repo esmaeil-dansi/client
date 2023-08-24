@@ -70,6 +70,18 @@ class PostService {
     }
   }
 
+  Future<bool> deletePost(int postId) async {
+    try {
+      var res = await _httpService.post("/deletePost/$postId", "");
+      if (res.statusCode == 200) {
+        return true;
+      }
+    } catch (e) {
+      print(e.toString());
+    }
+    return false;
+  }
+
   Future<(int id, int time)?> uploadPostToServer(Post post) async {
     try {
       var fileUuid = post.fileUuids.isNotEmpty

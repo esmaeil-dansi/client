@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:dog_datting_client/dao/ChatDao.dart';
 import 'package:dog_datting_client/dao/CommentDao.dart';
 import 'package:dog_datting_client/dao/MessageDao.dart';
+import 'package:dog_datting_client/db/Chat.dart';
 import 'package:dog_datting_client/db/Comment.dart';
 import 'package:dog_datting_client/db/Message.dart';
 import 'package:dog_datting_client/db/MessageType.dart';
@@ -17,6 +19,7 @@ class MessageRepo {
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _commentDao = GetIt.I.get<CommentDao>();
   final _fileRepo = GetIt.I.get<FileRepo>();
+  final _chatDao = GetIt.I.get<ChatDao>();
 
   void startConnection() {
     _messageService.startConnection();
@@ -29,6 +32,12 @@ class MessageRepo {
       {required String chatId,
       required String text,
       required cv.MessageType type}) async {
+    _chatDao.saveChat(Chat(
+        chatId: chatId,
+        lastMessage: type == cv.MessageType.text ? text : "file",
+        name: "",
+        lastTime: DateTime.now().millisecondsSinceEpoch));
+
     switch (type) {
       case cv.MessageType.text:
         sendTextMessage(chatId: chatId, text: text);

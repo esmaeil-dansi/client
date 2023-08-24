@@ -34,6 +34,7 @@ class _CommentsPageState extends State<CommentsPage> {
 
   @override
   void initState() {
+    _messageService.fetchComments(widget.postId);
     _messageService.startListenerOnComment(widget.postId);
     _chatController.add(cv.ChatController(
       initialMessageList: messageList,

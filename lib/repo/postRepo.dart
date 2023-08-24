@@ -15,4 +15,15 @@ class PostRepo {
   Future<List<Post>> getUserPosts(String userId) async {
     return _postDao.getUserPosts(userId);
   }
+
+  Stream<List<Post>> watchMaPosts(String userId) {
+    return _postDao.watchOnUserPost(userId);
+  }
+
+  Future<void> deletePost(Post post) async {
+    var res = await _postService.deletePost(post.postId!);
+    if (res) {
+      _postDao.delete(post);
+    }
+  }
 }

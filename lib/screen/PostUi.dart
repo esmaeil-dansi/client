@@ -1,8 +1,11 @@
 import 'dart:io';
 
+import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/UserPage.dart';
+import 'package:dog_datting_client/services/userService.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
 import 'package:dog_datting_client/screen/CommentsPage.dart';
@@ -10,16 +13,27 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:dog_datting_client/models/Location.dart';
 
 import 'CircleAvatr.dart';
 
 class PostUi extends StatelessWidget {
   final Post post;
   final bool showSendMessage;
+  final bool showFavorite;
+  final bool showDelete;
 
-  PostUi({super.key, required this.post, this.showSendMessage = false});
+  PostUi(
+      {super.key,
+      required this.post,
+      this.showSendMessage = false,
+      this.showDelete = false,
+      this.showFavorite = true});
 
-  var _fileRepo = GetIt.I.get<FileRepo>();
+  final _fileRepo = GetIt.I.get<FileRepo>();
+  final _userService = GetIt.I.get<UserService>();
+  final _postDao = GetIt.I.get<PostDao>();
+  final _postRepo = GetIt.I.get<PostRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +63,7 @@ class PostUi extends StatelessWidget {
                                         return LimitedBox(
                                           maxWidth: 350,
                                           child: Image(
-                                            image: Image.network("http://85.214.33.87:8090/download/511fb9fa-e2f7-4cc7-a44c-633a27a5230d_1674534060460.jpg").image,
+                                            image: Image.file(f.data!).image,
                                             fit: BoxFit.fill,
                                           ),
                                         );
@@ -80,22 +94,58 @@ class PostUi extends StatelessWidget {
                                         UserPage(userId: post.ownerId))),
                           )),
                     )),
-                Padding(
-                    padding: EdgeInsets.only(left: 5, top: 5),
-                    child: IconButton(
-                      icon: Icon(Icons.favorite_border),
-                      onPressed: () {},
-                    )),
+                if (showDelete)
+                  Padding(
+                      padding: const EdgeInsets.only(right: 5, top: 5),
+                      child: IconButton(
+                        icon: Icon(
+                          Icons.delete,
+                          color: Colors.redAccent,
+                        ),
+                        onPressed: () {
+                          _postRepo.deletePost(post);
+                        },
+                      )),
+                if (showFavorite)
+                  Padding(
+                      padding: const EdgeInsets.only(left: 5, top: 5),
+                      child: IconButton(
+                        icon: Icon(
+                          post.isFavorite
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          color: post.isFavorite ? Colors.blue : null,
+                        ),
+                        onPressed: () {
+                          post.isFavorite = !post.isFavorite;
+                          _postDao.save(post);
+                        },
+                      )),
               ],
             ),
             Stack(
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(left: 16),
                   child: Row(
                     children: [
                       Icon(Icons.location_on),
-                      Text("location"),
+                      FutureBuilder<Location?>(
+                          future: _userService.getLocation(post.ownerId),
+                          builder: (c, s) {
+                            if (s.hasData && s.data != null) {
+                              return FutureBuilder<String?>(
+                                  future:
+                                      _userService.getNameOfLocation(s.data!),
+                                  builder: (context, snapshot) {
+                                    return Text(snapshot.hasData &&
+                                            snapshot.data != null
+                                        ? snapshot.data!
+                                        : "");
+                                  });
+                            }
+                            return const SizedBox.shrink();
+                          }),
                     ],
                   ),
                 ),
@@ -106,14 +156,17 @@ class PostUi extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       IconButton(
+                        tooltip: "comment",
                         icon: const Icon(CupertinoIcons.chat_bubble_2),
                         onPressed: () {
                           Navigator.of(context).push(MaterialPageRoute(
-                              builder: (c) => CommentsPage(postId: "")));
+                              builder: (c) => CommentsPage(
+                                  postId: post.postId!.toString())));
                         },
                       ),
                       if (showSendMessage)
                         IconButton(
+                          tooltip: "message",
                           icon: const Icon(
                             CupertinoIcons.conversation_bubble,
                             size: 20,

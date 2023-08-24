@@ -31,7 +31,7 @@ class _HomePageState extends State<ScreenPage> {
     _pages.add(const HomePage());
     _pages.add(const ShopPage());
     _pages.add(const DoctorPage());
-    _pages.add(const MyPostPage());
+    _pages.add(SettingPage());
     super.initState();
   }
 

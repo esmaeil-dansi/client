@@ -17,11 +17,11 @@ class DoctorAdapter extends TypeAdapter<Doctor> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return Doctor(
-      id: fields[0] as String,
+      id: fields[0] as int,
       rate: fields[1] as double,
       description: fields[2] as String,
-      info: fields[3] as String,
-      avatarId: fields[5] as String,
+      ownerId: fields[3] as String,
+      avatarInfo: fields[5] as String,
       name: fields[4] as String,
     );
   }
@@ -36,12 +36,12 @@ class DoctorAdapter extends TypeAdapter<Doctor> {
       ..write(obj.rate)
       ..writeByte(2)
       ..write(obj.description)
-      ..writeByte(3)
-      ..write(obj.info)
       ..writeByte(4)
       ..write(obj.name)
       ..writeByte(5)
-      ..write(obj.avatarId);
+      ..write(obj.avatarInfo)
+      ..writeByte(3)
+      ..write(obj.ownerId);
   }
 
   @override

@@ -6,7 +6,7 @@ part 'Doctor.g.dart';
 @HiveType(typeId: DOCTOR_DB_ID)
 class Doctor {
   @HiveField(0)
-  String id;
+  int id;
 
   @HiveField(1)
   double rate;
@@ -14,20 +14,20 @@ class Doctor {
   @HiveField(2)
   String description;
 
-  @HiveField(3)
-  String info;
-
   @HiveField(4)
   String name;
 
   @HiveField(5)
-  String avatarId;
+  String avatarInfo;
+
+  @HiveField(3)
+  String ownerId;
 
   Doctor(
-      {required this.id,
+      {this.id = 0,
       required this.rate,
       required this.description,
-      required this.info,
-      required this.avatarId,
+      required this.ownerId,
+      required this.avatarInfo,
       required this.name});
 }

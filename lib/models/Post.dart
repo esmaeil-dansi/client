@@ -26,3 +26,26 @@ class Post {
         'fileUuid': fileUuid,
       };
 }
+
+class Doctor {
+  String ownerId;
+
+  String name;
+
+  String description;
+
+  String avatarInfo;
+
+  Doctor(
+      {required this.ownerId,
+      required this.name,
+      required this.description,
+      required this.avatarInfo});
+
+  Map<String, dynamic> toJson() => {
+        'ownerId': ownerId,
+        'name': name,
+        'description': description,
+        'avatarInfo': avatarInfo,
+      };
+}

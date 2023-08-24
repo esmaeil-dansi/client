@@ -16,37 +16,15 @@ class DoctorDao {
     }
   }
 
+  Future<void> save(Doctor doctor) async {
+    var box = await _open();
+    box.put(doctor.ownerId, doctor);
+  }
+
   Stream<List<Doctor>> watch() async* {
     var box = await _open();
 
     yield box.values.toList();
-
-    yield [
-      Doctor(
-          id: "1",
-          rate: 4.8,
-          description: "description",
-          info: "info",
-          avatarId:
-              "https://w7.pngwing.com/pngs/465/542/png-transparent-a-dog-with-a-stethoscope-dog-doctor-lovely-the-dog.png",
-          name: "alice"),
-      Doctor(
-          id: "3",
-          rate: 4,
-          description: "description",
-          info: "info",
-          avatarId:
-              "https://img.freepik.com/free-photo/veterinarian-checking-dog-medium-shot_23-2149143871.jpg",
-          name: "alice"),
-      Doctor(
-          id: "4",
-          rate: 3,
-          description: "description",
-          info: "info",
-          avatarId:
-              "https://5.imimg.com/data5/BX/KU/ML/SELLER-6134433/veterinary-doctor-500x500.jpg",
-          name: "bob")
-    ];
 
     yield* box.watch().map((event) => box.values.toList());
   }

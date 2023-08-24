@@ -1,0 +1,69 @@
+import 'package:dog_datting_client/db/Post.dart';
+import 'package:dog_datting_client/repo/postRepo.dart';
+import 'package:dog_datting_client/screen/ChatPage.dart';
+import 'package:dog_datting_client/screen/PostUi.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
+
+class UserPage extends StatefulWidget {
+  final String userId;
+
+  @override
+  State<UserPage> createState() => _UserPageState();
+
+  UserPage({required this.userId});
+}
+
+class _UserPageState extends State<UserPage> {
+  var _postRepo = GetIt.I.get<PostRepo>();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: Padding(
+        padding: const EdgeInsets.only(top: 30),
+        child: Column(
+          children: [
+            Center(
+              child: CircleAvatar(
+                radius: 65,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(25),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white70,
+                    side: BorderSide(color: Colors.black)),
+                onPressed: () {
+                  Navigator.of(context).push(MaterialPageRoute(
+                      builder: (c) => ChatPage(chatId: widget.userId)));
+                },
+                child: Text(
+                  "send message",
+                  style: TextStyle(color: Colors.black),
+                ),
+              ),
+            ),
+            Expanded(
+              child: FutureBuilder<List<Post>>(
+                  future: _postRepo.getUserPosts(widget.userId),
+                  builder: (c, ps) {
+                    if (ps.hasData && ps.data != null) {
+                      return ListView.builder(
+                          itemCount: ps.data!.length,
+                          itemBuilder: (c, i) => PostUi(post: ps.data![i]));
+                    }
+                    return CircularProgressIndicator(
+                      color: Colors.green,
+                    );
+                  }),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}

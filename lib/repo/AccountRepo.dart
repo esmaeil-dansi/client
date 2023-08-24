@@ -1,0 +1,87 @@
+import 'package:dog_datting_client/dao/AccountDao.dart';
+import 'package:dog_datting_client/db/Account.dart';
+import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:dog_datting_client/services/accountService.dart';
+import 'package:dog_datting_client/services/fileService.dart';
+import 'package:get_it/get_it.dart';
+
+class AccountRepo {
+  final _accountDao = GetIt.I.get<AccountDao>();
+  final _accountService = GetIt.I.get<AccountService>();
+  final _fileRepo = GetIt.I.get<FileRepo>();
+
+  String currentUserId = '';
+
+  Future<bool> singingByEmail(
+      {required String email, required String password}) async {
+    var res =
+        await _accountService.singingByEmail(email: email, password: password);
+    if (res == 200) {
+      _accountDao.save(Account(email: email));
+      return true;
+    }
+    return false;
+  }
+
+  Future<bool> sendRecoveryEmail({required String email}) async {
+    var res = await _accountService.sendRecoverEmail(
+      email: email,
+    );
+    if (res != null && res.statusCode == 200) {
+      return true;
+    }
+    return false;
+  }
+
+  Future<bool> changeAvatar(String path) async {
+    return _fileRepo.uploadAvatar(path, currentUserId);
+  }
+
+  Future<bool> recovery(
+      {required String email,
+      required String password,
+      required int code}) async {
+    var res = await _accountService.recovery(
+        email: email, password: password, code: code);
+    if (res != null && res.statusCode == 200) {
+      return true;
+    }
+    return false;
+  }
+
+  Future<bool> isLogin() async {
+    var account = await _accountDao.getAccount();
+    currentUserId = account?.id ?? '';
+    return account?.isLogged ?? false;
+  }
+
+  Future<(bool, String)> loginByEmail(
+      {required String email, required String password}) async {
+    var res =
+        await _accountService.loginByEmail(email: email, password: password);
+    if (res != null) {
+      if (res.statusCode == 200) {
+        currentUserId = res.data.toString();
+        _accountDao.save(Account(email: email, isLogged: true, id: res.data));
+        return (true, "");
+      } else if (res.statusCode == 400) {
+        return (false, "password not correct");
+      }
+    }
+    return (false, "error");
+  }
+
+  Future<bool> sendVerificationCode({required int code}) async {
+    var account = await _accountDao.getAccount();
+    if (account != null) {
+      var res = await _accountService.sendVerificationCode(
+          code: code, user: account.email);
+      if (res != null) {
+        _accountDao.save(Account(id: res, email: account.email));
+        return true;
+      }
+    }
+
+    return false;
+  }
+}

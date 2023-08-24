@@ -1,0 +1,53 @@
+import 'dart:io';
+
+import 'package:dog_datting_client/dao/FileInfoDao.dart';
+import 'package:dog_datting_client/db/FileInfo.dart';
+import 'package:dog_datting_client/services/fileService.dart';
+import 'package:get_it/get_it.dart';
+
+class FileRepo {
+  final _fileDao = GetIt.I.get<FileInfoDao>();
+  final _fileService = GetIt.I.get<FileService>();
+
+  Future<File?> getFile(String uuid) async {
+    var res = await _fileDao.getFile(uuid);
+    if (res != null) {
+      if (await File(res.details).exists()) {
+        return File(res.details);
+      }
+    } else {
+      var res = await _fileService.downloadFile(uuid);
+      if (res != null) {
+        _fileDao.saveFile(FileInfo(0, uuid, res.path, ""));
+        return res;
+      }
+    }
+  }
+
+  Future<String?> uploadMessageFile(String path) async {
+      return await (_fileService.uploadMessageFile(path));
+  }
+
+  Future<File?> getAvatar(String uuid) async {
+    var res = await _fileDao.getFile(uuid);
+    if (res != null) {
+      if (await File(res.details).exists()) {
+        return File(res.details);
+      }
+    } else {
+      var file = await _fileService.downloadAvatar(uuid);
+      if (file != null) {
+        await _fileDao.saveFile(FileInfo(1, uuid, file.path, ""));
+        return file;
+      }
+    }
+  }
+
+  Future<bool> uploadAvatar(String path, String uuid) async {
+    if (await _fileService.uploadAvatar(path, uuid)) {
+      _fileDao.saveFile(FileInfo(1, uuid, path, ""));
+      return true;
+    }
+    return false;
+  }
+}

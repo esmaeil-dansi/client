@@ -1,0 +1,34 @@
+import 'package:dog_datting_client/db/PostType.dart';
+import 'package:dog_datting_client/repo/Constance.dart';
+import 'package:hive/hive.dart';
+
+part 'Post.g.dart';
+
+@HiveType(typeId: POST_DB_ID)
+class Post {
+  @HiveField(0)
+  String ownerId;
+
+  @HiveField(1)
+  String description;
+
+  @HiveField(2)
+  List<String> fileUuids;
+
+  @HiveField(3)
+  int? postId;
+
+  @HiveField(4)
+  PostType type;
+
+  @HiveField(5)
+  int time;
+
+  Post(
+      {required this.ownerId,
+      required this.description,
+      required this.fileUuids,
+      required this.type,
+      required this.time,
+      this.postId = 0});
+}

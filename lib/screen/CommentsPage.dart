@@ -1,0 +1,115 @@
+import 'package:dog_datting_client/services/messageService.dart';
+import 'package:flutter/material.dart';
+import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/messageRepo.dart';
+import 'package:get_it/get_it.dart';
+import 'package:chatview/chatview.dart' as cv;
+
+import 'package:rxdart/rxdart.dart';
+
+class CommentsPage extends StatefulWidget {
+  final String postId;
+
+  const CommentsPage({super.key, required this.postId});
+
+  @override
+  State<CommentsPage> createState() => _CommentsPageState();
+}
+
+class _CommentsPageState extends State<CommentsPage> {
+  final _messageRepo = GetIt.I.get<MessageRepo>();
+  final _accountRepo = GetIt.I.get<AccountRepo>();
+  final _messageService = GetIt.I.get<MessageService>();
+
+  final BehaviorSubject<cv.ChatController?> _chatController =
+      BehaviorSubject.seeded(null);
+
+  List<cv.Message> messageList = [];
+
+  @override
+  void dispose() {
+    _messageService.disposeCommentListener();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    _messageService.startListenerOnComment(widget.postId);
+    _chatController.add(cv.ChatController(
+      initialMessageList: messageList,
+      scrollController: ScrollController(),
+      chatUsers: [],
+    ));
+    _messageRepo.watchComments(widget.postId).listen((event) {
+      if (event != null) {
+        messageList.clear();
+        messageList.addAll(event);
+        _chatController.add(cv.ChatController(
+            initialMessageList: messageList,
+            scrollController: ScrollController(),
+            chatUsers: event
+                .map((e) => cv.ChatUser(id: e.sendBy, name: ""))
+                .toList()));
+      }
+    });
+
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.indigo,
+        title: Row(
+          children: [
+            // CircleAvatar(
+            //   maxRadius: 20,
+            //   backgroundImage: Image.network(
+            //           "https://media-cldnry.s-nbcnews.com/image/upload/t_fit-1240w,f_auto,q_auto:best/rockcms/2022-08/220805-domestic-cat-mjf-1540-382ba2.jpg")
+            //       .image,
+            // ),
+            const SizedBox(
+              width: 10,
+            ),
+            Text("comments"),
+          ],
+        ),
+      ),
+      body: StreamBuilder<cv.ChatController?>(
+          stream: _chatController,
+          builder: (context, snapshot) {
+            if (snapshot.hasData && snapshot.data != null) {
+              return cv.ChatView(
+                currentUser:
+                    cv.ChatUser(id: _accountRepo.currentUserId, name: ''),
+                sendMessageConfig: const cv.SendMessageConfiguration(
+                    defaultSendButtonColor: Colors.indigo,
+                    replyTitleColor: Colors.black,
+                    closeIconColor: Colors.black,
+                    allowRecordingVoice: false,
+                    imagePickerIconsConfig: cv.ImagePickerIconsConfiguration(
+                        galleryImagePickerIcon: SizedBox(
+                          width: 0,
+                          height: 0,
+                        ),
+                        cameraImagePickerIcon: SizedBox(
+                          width: 0,
+                          height: 0,
+                        )),
+                    textFieldConfig: cv.TextFieldConfiguration(
+                        hintStyle: TextStyle(color: Colors.black),
+                        textStyle: TextStyle(color: Colors.black)),
+                    textFieldBackgroundColor: Colors.blueGrey),
+                profileCircleConfig:
+                    const cv.ProfileCircleConfiguration(circleRadius: 0),
+                chatController: snapshot.data!,
+                onSendTap: (text, _, type) {
+                  _messageRepo.sendComments(postId: widget.postId, text: text);
+                },
+                chatViewState: cv.ChatViewState
+                    .hasMessages, // Add this state once data is available.
+              );
+            }
+            return const SizedBox.shrink();
+          }));
+}

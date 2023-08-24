@@ -51,7 +51,7 @@ class _UserPageState extends State<UserPage> {
                     if (ps.hasData && ps.data != null) {
                       return ListView.builder(
                           itemCount: ps.data!.length,
-                          itemBuilder: (c, i) => PostUi(post: ps.data![i]));
+                          itemBuilder: (c, i) => PostUi(post: ps.data![i],showAvatar: false,));
                     }
                     return CircularProgressIndicator(
                       color: Colors.green,
@@ -61,6 +61,7 @@ class _UserPageState extends State<UserPage> {
           ],
         ),
       ),
+
     );
   }
 }

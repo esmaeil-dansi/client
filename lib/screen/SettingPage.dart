@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:dog_datting_client/dao/AccountDao.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/screen/MyPostPage.dart';
+import 'package:dog_datting_client/screen/NewStoryPage.dart';
+import 'package:dog_datting_client/services/userService.dart';
 import 'package:file_picker/file_picker.dart';
 
 import 'package:dog_datting_client/repo/AccountRepo.dart';
@@ -23,6 +25,7 @@ class _SettingPageState extends State<SettingPage> {
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _accountDao = GetIt.I.get<AccountDao>();
   final _fileRepo = GetIt.I.get<FileRepo>();
+  final _userService = GetIt.I.get<UserService>();
 
   @override
   Widget build(BuildContext context) {
@@ -35,44 +38,63 @@ class _SettingPageState extends State<SettingPage> {
               padding: const EdgeInsets.only(top: 30, bottom: 10),
               child: Align(
                 alignment: Alignment.topCenter,
-                child: Stack(
+                child: Column(
                   children: [
-                    FutureBuilder<File?>(
-                        future: _fileRepo.getAvatar(_accountRepo.currentUserId),
-                        builder: (c, s) {
-                          if (s.hasData && s.data != null) {
-                            return CircleAvatar(
-                              maxRadius: 65,
-                              backgroundImage: Image.file(s.data!).image,
-                            );
-                          }
-                          return const CircleAvatar(
-                            maxRadius: 65,
-                            child: Icon(CupertinoIcons.person),
-                          );
-                        }),
-                    Positioned(
-                        bottom: 10,
-                        right: 0,
-                        child: IconButton(
-                          icon: const Icon(CupertinoIcons.camera),
-                          onPressed: () async {
-                            FilePickerResult? result = await FilePicker.platform
-                                .pickFiles(allowMultiple: true);
-                            if (result != null && result.files.isNotEmpty) {
-                              if (await _accountRepo.changeAvatar(
-                                  result.files.map((e) => e.path!).first)) {
-                                // setState(() {});
+                    Stack(
+                      children: [
+                        FutureBuilder<File?>(
+                            future:
+                                _fileRepo.getAvatar(_accountRepo.currentUserId),
+                            builder: (c, s) {
+                              if (s.hasData && s.data != null) {
+                                return CircleAvatar(
+                                  maxRadius: 65,
+                                  backgroundImage: Image.file(s.data!).image,
+                                );
                               }
-                            }
+                              return const CircleAvatar(
+                                maxRadius: 65,
+                                child: Icon(CupertinoIcons.person),
+                              );
+                            }),
+                        Positioned(
+                            bottom: 10,
+                            right: 0,
+                            child: IconButton(
+                              icon: const Icon(CupertinoIcons.camera),
+                              onPressed: () async {
+                                FilePickerResult? result = await FilePicker
+                                    .platform
+                                    .pickFiles(allowMultiple: true);
+                                if (result != null && result.files.isNotEmpty) {
+                                  if (await _accountRepo.changeAvatar(
+                                      result.files.map((e) => e.path!).first)) {
+                                    // setState(() {});
+                                  }
+                                }
+                              },
+                            )),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 30, bottom: 15),
+                      child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blueGrey),
+                          onPressed: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (d) => NewStoryPage()));
                           },
-                        ))
+                          child: Text("New story")),
+                    )
                   ],
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 20),
+              padding: const EdgeInsets.only(bottom: 20, top: 10),
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: ListView(

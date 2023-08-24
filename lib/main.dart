@@ -7,6 +7,7 @@ import 'package:dog_datting_client/dao/FileInfoDao.dart';
 import 'package:dog_datting_client/dao/MessageDao.dart';
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/dao/ShopDao.dart';
+import 'package:dog_datting_client/dao/StoryDao.dart';
 import 'package:dog_datting_client/db/Account.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/AnimalType.dart';
@@ -18,6 +19,7 @@ import 'package:dog_datting_client/db/Message.dart';
 import 'package:dog_datting_client/db/MessageType.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
+import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/I18N.dart';
@@ -58,15 +60,16 @@ Future<void> setupDI() async {
   Hive.registerAdapter(CommentAdapter());
   Hive.registerAdapter(ChatAdapter());
   Hive.registerAdapter(DoctorAdapter());
+  Hive.registerAdapter(StoryAdapter());
 
   GetIt.I.registerSingleton<DoctorDao>(DoctorDao());
+  GetIt.I.registerSingleton<StoryDao>(StoryDao());
   GetIt.I.registerSingleton<ChatDao>(ChatDao());
   GetIt.I.registerSingleton<MessageDao>(MessageDao());
   //
   GetIt.I.registerSingleton<HttpService>(HttpService());
-  GetIt.I.registerSingleton<UserService>(UserService());
-
   GetIt.I.registerSingleton<FileService>(FileService());
+  GetIt.I.registerSingleton<UserService>(UserService());
   GetIt.I.registerSingleton<AccountService>(AccountService());
   GetIt.I.registerSingleton<DoctorService>(DoctorService());
   GetIt.I.registerSingleton<LocationUtils>(LocationUtils());

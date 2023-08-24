@@ -22,13 +22,15 @@ class PostUi extends StatelessWidget {
   final bool showSendMessage;
   final bool showFavorite;
   final bool showDelete;
+  final bool showAvatar;
 
   PostUi(
       {super.key,
       required this.post,
       this.showSendMessage = false,
       this.showDelete = false,
-      this.showFavorite = true});
+      this.showFavorite = true,
+      this.showAvatar = true});
 
   final _fileRepo = GetIt.I.get<FileRepo>();
   final _userService = GetIt.I.get<UserService>();
@@ -75,25 +77,26 @@ class PostUi extends StatelessWidget {
                         )
                       : _buildLoader(),
                 ),
-                Positioned(
-                    left: 10,
-                    bottom: 0,
-                    child: SizedBox(
-                      width: 50,
-                      height: 50,
-                      child: Container(
-                          decoration: BoxDecoration(
-                              border: Border.all(
-                                  color: Colors.lightGreenAccent, width: 3),
-                              borderRadius: BorderRadius.circular(50)),
-                          child: GestureDetector(
-                            child: Avatar(post.ownerId),
-                            onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                    builder: (c) =>
-                                        UserPage(userId: post.ownerId))),
-                          )),
-                    )),
+                if (showAvatar)
+                  Positioned(
+                      left: 10,
+                      bottom: 0,
+                      child: SizedBox(
+                        width: 50,
+                        height: 50,
+                        child: Container(
+                            decoration: BoxDecoration(
+                                border: Border.all(
+                                    color: Colors.lightGreenAccent, width: 3),
+                                borderRadius: BorderRadius.circular(50)),
+                            child: GestureDetector(
+                              child: Avatar(post.ownerId),
+                              onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                      builder: (c) =>
+                                          UserPage(userId: post.ownerId))),
+                            )),
+                      )),
                 if (showDelete)
                   Padding(
                       padding: const EdgeInsets.only(right: 5, top: 5),

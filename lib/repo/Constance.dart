@@ -13,3 +13,4 @@ const SHOP_COMMODITY_DB_ID = 12;
 const USER_DB_ID = 13;
 const MESSAGE_TYPE_ID = 14;
 const AVATAR_TYPE_ID = 16;
+const STORY_TYPE_ID = 16;

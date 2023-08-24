@@ -31,7 +31,7 @@ class _HomePageState extends State<ScreenPage> {
     _pages.add(const HomePage());
     _pages.add(const ShopPage());
     _pages.add(const DoctorPage());
-    _pages.add(SettingPage());
+    _pages.add(const SettingPage());
     super.initState();
   }
 
@@ -45,8 +45,8 @@ class _HomePageState extends State<ScreenPage> {
             padding: EdgeInsets.all(8.0),
             child: Avatar(GetIt.I.get<AccountRepo>().currentUserId),
           ),
-          onTap: () => Navigator.push(
-              context, MaterialPageRoute(builder: (c) => const SettingPage())),
+          // onTap: () => Navigator.push(
+          //     context, MaterialPageRoute(builder: (c) => const SettingPage())),
         ),
         actions: [
           FutureBuilder<bool>(

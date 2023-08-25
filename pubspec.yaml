@@ -100,6 +100,7 @@ flutter:
     - assets/wellcom.json
     - assets/messages.json
     - assets/login_image.jpg
+    - assets/german.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

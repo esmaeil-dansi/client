@@ -6,7 +6,6 @@ import 'package:dog_datting_client/models/Location.dart' as m;
 import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
 import 'package:get_it/get_it.dart';
-import 'package:geocoding/geocoding.dart';
 
 class UserService {
   final _httpService = GetIt.I.get<HttpService>();
@@ -70,15 +69,5 @@ class UserService {
     return false;
   }
 
-  Future<String?> getNameOfLocation(m.Location location) async {
-    try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(
-        location.latitude,
-        location.longitude,
-      );
-      print(placemarks[0]);
-      return placemarks[0].name;
-    } catch (err) {}
-    return null;
-  }
+
 }

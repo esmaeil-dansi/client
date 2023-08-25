@@ -11,9 +11,15 @@ class Post {
 
   String fileUuid;
 
+  double lat;
+
+  double lon;
+
   Post(
       {required this.ownerId,
       required this.title,
+      required this.lat,
+      required this.lon,
       required this.description,
       required this.type,
       required this.fileUuid});

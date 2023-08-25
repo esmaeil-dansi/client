@@ -3,10 +3,13 @@ import 'dart:io';
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
+import 'package:dog_datting_client/models/GermanCity.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/I18N.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
+import 'package:dog_datting_client/screen/stateSelectionPage.dart';
 import 'package:dog_datting_client/services/postService.dart';
+import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -32,8 +35,10 @@ class _NewPostPageState extends State<NewPostPage> {
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _postService = GetIt.I.get<PostService>();
   final _postDao = GetIt.I.get<PostDao>();
+  final TextEditingController _locationController = TextEditingController();
 
-  final _textController = TextEditingController();
+  final _descriptionTextController = TextEditingController();
+  final _titleTextController = TextEditingController();
 
   PostType postType = PostType.SALE;
 
@@ -45,7 +50,7 @@ class _NewPostPageState extends State<NewPostPage> {
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(_i18n.get("new_post")),
+        title: Text(_i18n.get("New post")),
       ),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -55,42 +60,119 @@ class _NewPostPageState extends State<NewPostPage> {
           children: [
             Column(
               children: [
-                Card(
-                  color: Colors.white70,
-                  margin: const EdgeInsets.only(left: 3, right: 3, bottom: 10),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30)),
-                  child: ListTile(
-                    title: Text(
-                      'Grouping',
-                      style: TextStyle(
-                        fontSize: 18,
-                      ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: Icon(Icons.group),
                     ),
-                    trailing: DropdownButton<PostType>(
-                      // Step 3.
-                      value: postType,
-                      // Step 4.
-                      items: PostType.values
-                          .map<DropdownMenuItem<PostType>>((PostType type) {
-                        return DropdownMenuItem<PostType>(
-                          value: type,
-                          child: Text(
-                            type.name.toLowerCase(),
-                            style: const TextStyle(fontSize: 20),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8, right: 8),
+                        child: DropdownButtonFormField<String>(
+                          decoration: InputDecoration(
+                            labelText: "grouping",
+                            border: OutlineInputBorder(
+                              borderSide:
+                                  const BorderSide(width: 3, color: Colors.red),
+                              //<-- SEE HERE
+                              borderRadius: BorderRadius.circular(20.0),
+                            ),
                           ),
-                        );
-                      }).toList(),
-                      // Step 5.
-                      onChanged: (PostType? newValue) {
-                        setState(() {
-                          postType = newValue ?? postType;
-                        });
-                      },
-                    ),
-                  ),
+                          items: PostType.values
+                              .map((e) => DropdownMenuItem<String>(
+                                    value: e.name,
+                                    child: Text(e.name.toLowerCase()),
+                                  ))
+                              .toList(),
+                          onChanged: (value) {
+                            postType = PostType.values
+                                .where((element) => element.name == value)
+                                .first;
+                          },
+                        ),
+                      ),
+                    )
+                  ],
                 ),
-                Divider(),
+                SizedBox(
+                  height: 20,
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: Icon(Icons.title),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8, right: 8),
+                        child: TextField(
+                          controller: _titleTextController,
+                          maxLines: 2,
+                          minLines: 1,
+                          decoration: InputDecoration(
+                            labelText: "title",
+                            border: OutlineInputBorder(
+                              borderSide:
+                                  const BorderSide(width: 3, color: Colors.red),
+                              //<-- SEE HERE
+                              borderRadius: BorderRadius.circular(20.0),
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+                SizedBox(
+                  height: 30,
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: Icon(Icons.location_on),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8, right: 8),
+                        child: TextFormField(
+                          controller: _locationController,
+                          readOnly: true,
+                          focusNode: FocusNode(canRequestFocus: false),
+                          decoration: InputDecoration(
+                            hintText: "location",
+                            suffixIcon: Icon(Icons.arrow_drop_down),
+                            border: OutlineInputBorder(
+                              borderSide:
+                                  const BorderSide(width: 3, color: Colors.red),
+                              //<-- SEE HERE
+                              borderRadius: BorderRadius.circular(20.0),
+                            ),
+                          ),
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (c) => StateSelectionPage(
+                                          onSelected: (_) {
+                                            _locationController.text =
+                                                "${_.state}-${_.name}";
+                                          },
+                                        )));
+                          },
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+                SizedBox(
+                  height: 30,
+                ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -102,15 +184,26 @@ class _NewPostPageState extends State<NewPostPage> {
                       child: Padding(
                         padding: const EdgeInsets.only(left: 8, right: 8),
                         child: TextField(
-                          maxLines: 4,
+                          maxLines: 6,
                           minLines: 4,
+                          controller: _descriptionTextController,
+                          maxLength: 800,
                           decoration: InputDecoration(
-                              hintText: "Whats in your mind?",
-                              border: InputBorder.none),
+                            labelText: "Whats in your mind?",
+                            border: OutlineInputBorder(
+                              borderSide:
+                                  const BorderSide(width: 3, color: Colors.red),
+                              //<-- SEE HERE
+                              borderRadius: BorderRadius.circular(20.0),
+                            ),
+                          ),
                         ),
                       ),
                     )
                   ],
+                ),
+                SizedBox(
+                  height: 30,
                 ),
               ],
             ),
@@ -153,8 +246,8 @@ class _NewPostPageState extends State<NewPostPage> {
                               },
                               icon: const Center(
                                 child: Icon(
-                                  CupertinoIcons.camera,
-                                  size: 35,
+                                  Icons.add_a_photo_outlined,
+                                  size: 25,
                                 ),
                               )),
                         ),
@@ -270,9 +363,10 @@ class _NewPostPageState extends State<NewPostPage> {
                           onPressed: () async {
                             _startUploadPost.add(true);
                             Post post = Post(
+                              title: _titleTextController.text,
                               time: DateTime.now().millisecondsSinceEpoch,
                               ownerId: _accountRepo.currentUserId,
-                              description: _textController.text,
+                              description: _descriptionTextController.text,
                               fileUuids: _selectedFilePaths.value,
                               type: postType,
                             );
@@ -335,7 +429,8 @@ class _NewPostPageState extends State<NewPostPage> {
 
       if (result != null && result.files.isNotEmpty) {
         _selectedFilePaths.add(result.files.map((e) => e.path!).toList());
-      };
+      }
+      ;
     } else if (key == 1) {
       var res = await ImagePicker().pickImage(source: ImageSource.camera);
       if (res != null) {

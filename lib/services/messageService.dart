@@ -121,7 +121,7 @@ class MessageService {
   }
 
   void _saveChats(dynamic data) {
-    try{
+    try {
       List<dynamic> chats = data as List<dynamic>;
 
       for (var element in chats) {
@@ -133,10 +133,9 @@ class MessageService {
         );
         _chatDao.saveChat(chat);
       }
-    } catch(e){
+    } catch (e) {
       print(e.toString());
     }
-
   }
 
   void _startListener() async {
@@ -173,7 +172,7 @@ class MessageService {
 
   void _startPostCommentListener(String postId) {
     _commentClient?.subscribe(
-        destination: '/post/$postId/comment',
+        destination: '/user/$postId/comment',
         callback: (_) async {
           var packet = M.Packet.fromJson(json.decode(_.body!));
           if (packet.comment != null) {

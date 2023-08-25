@@ -65,7 +65,11 @@ class PostService {
           description: element["description"] as String,
           fileUuids: _extractFilePath(element["fileUuids"]),
           type: getPostType(element["type"] as String),
-          postId: element["id"] as int);
+          postId: element["id"] as int,
+          title: element["title"]??"",
+          lat: element["lat"] ?? 0.0 as double,
+          lon: element["lon"] ?? 0.0 as double);
+
       _postDao.save(post);
     }
   }
@@ -94,8 +98,10 @@ class PostService {
         models.Post p = models.Post(
             description: post.description,
             fileUuid: fileUuid,
+            lat: post.lat,
+            lon: post.lon,
             ownerId: post.ownerId,
-            title: "test post",
+            title: post.title,
             type: post.type);
 
         final res = await _httpService.post("/savePost", p.toJson());

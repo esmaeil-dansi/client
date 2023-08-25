@@ -6,6 +6,7 @@ import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/UserPage.dart';
 import 'package:dog_datting_client/services/userService.dart';
+import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
 import 'package:dog_datting_client/screen/CommentsPage.dart';
@@ -36,6 +37,7 @@ class PostUi extends StatelessWidget {
   final _userService = GetIt.I.get<UserService>();
   final _postDao = GetIt.I.get<PostDao>();
   final _postRepo = GetIt.I.get<PostRepo>();
+  final _locationUtils = GetIt.I.get<LocationUtils>();
 
   @override
   Widget build(BuildContext context) {
@@ -132,22 +134,18 @@ class PostUi extends StatelessWidget {
                   padding: EdgeInsets.only(left: 16),
                   child: Row(
                     children: [
-                      Icon(Icons.location_on),
-                      FutureBuilder<Location?>(
-                          future: _userService.getLocation(post.ownerId),
-                          builder: (c, s) {
-                            if (s.hasData && s.data != null) {
-                              return FutureBuilder<String?>(
-                                  future:
-                                      _userService.getNameOfLocation(s.data!),
-                                  builder: (context, snapshot) {
-                                    return Text(snapshot.hasData &&
-                                            snapshot.data != null
-                                        ? snapshot.data!
-                                        : "");
-                                  });
-                            }
-                            return const SizedBox.shrink();
+                      Icon(
+                        Icons.location_on,
+                        color: Colors.green,
+                      ),
+                      FutureBuilder<String?>(
+                          future: _locationUtils.getNameOfLocation(
+                              longitude: post.lon, latitude: post.lat),
+                          builder: (context, snapshot) {
+                            return Text(
+                                snapshot.hasData && snapshot.data != null
+                                    ? snapshot.data!
+                                    : "");
                           }),
                     ],
                   ),

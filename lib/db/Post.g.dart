@@ -22,7 +22,10 @@ class PostAdapter extends TypeAdapter<Post> {
       fileUuids: (fields[2] as List).cast<String>(),
       type: fields[4] as PostType,
       time: fields[5] as int,
+      title: fields[10] as String,
       postId: fields[3] as int?,
+      lat: fields[7] as double,
+      lon: fields[9] as double,
       isFavorite: fields[6] as bool,
     );
   }
@@ -30,7 +33,7 @@ class PostAdapter extends TypeAdapter<Post> {
   @override
   void write(BinaryWriter writer, Post obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.ownerId)
       ..writeByte(1)
@@ -44,7 +47,13 @@ class PostAdapter extends TypeAdapter<Post> {
       ..writeByte(5)
       ..write(obj.time)
       ..writeByte(6)
-      ..write(obj.isFavorite);
+      ..write(obj.isFavorite)
+      ..writeByte(7)
+      ..write(obj.lat)
+      ..writeByte(9)
+      ..write(obj.lon)
+      ..writeByte(10)
+      ..write(obj.title);
   }
 
   @override

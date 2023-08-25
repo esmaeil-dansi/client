@@ -27,12 +27,24 @@ class Post {
   @HiveField(6)
   bool isFavorite;
 
+  @HiveField(7)
+  double lat;
+
+  @HiveField(9)
+  double lon;
+
+  @HiveField(10)
+  String title;
+
   Post(
       {required this.ownerId,
       required this.description,
       required this.fileUuids,
       required this.type,
       required this.time,
+      required this.title,
       this.postId = 0,
+      this.lat = 0,
+      this.lon = 0,
       this.isFavorite = false});
 }

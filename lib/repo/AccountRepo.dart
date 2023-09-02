@@ -13,15 +13,19 @@ class AccountRepo {
   String currentUserId = '';
 
   Future<bool> singingByEmail(
-      {required String email, required String password}) async {
-    var res =
-        await _accountService.singingByEmail(email: email, password: password);
+      {required String email,
+      required String password,
+      required String username}) async {
+    var res = await _accountService.singingByEmail(
+        email: email, password: password, username: username);
     if (res == 200) {
-      _accountDao.save(Account(email: email));
+      _accountDao.save(Account(email: email, name: username));
       return true;
     }
     return false;
   }
+
+  Future<String> getUsername() async => (await _accountDao.getAccount())!.name;
 
   Future<bool> sendRecoveryEmail({required String email}) async {
     var res = await _accountService.sendRecoverEmail(
@@ -60,9 +64,13 @@ class AccountRepo {
     var res =
         await _accountService.loginByEmail(email: email, password: password);
     if (res != null) {
-      if (res.statusCode == 200) {
-        currentUserId = res.data.toString();
-        _accountDao.save(Account(email: email, isLogged: true, id: res.data));
+      if (res.statusCode == 200 && res.data != null) {
+        currentUserId = res.data["id"].toString();
+        _accountDao.save(Account(
+            email: email,
+            name: res.data["username"],
+            isLogged: true,
+            id: res.data["id"]));
         return (true, "");
       } else if (res.statusCode == 400) {
         return (false, "password not correct");
@@ -77,7 +85,9 @@ class AccountRepo {
       var res = await _accountService.sendVerificationCode(
           code: code, user: account.email);
       if (res != null) {
-        _accountDao.save(Account(id: res, email: account.email));
+        GetIt.I.get<AccountRepo>().currentUserId = res;
+        _accountDao
+            .save(Account(id: res, email: account.email, isLogged: true));
         return true;
       }
     }

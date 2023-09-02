@@ -1,5 +1,3 @@
-
-
 import 'package:dog_datting_client/dao/StoryDao.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/models/Location.dart' as m;
@@ -36,6 +34,17 @@ class UserService {
     return null;
   }
 
+  Future<String?> getUserName(String userId) async {
+    try {
+      var res = await _httpService.get("/getUsername/$userId");
+      if (res.statusCode == 200) {
+        return res.data;
+      }
+    } catch (e) {
+      return null;
+    }
+  }
+
   Future<Story?> getStory(String userId) async {
     var s = await _storyDao.getStory(userId);
     if (s != null) {
@@ -65,9 +74,9 @@ class UserService {
           return true;
         }
       }
-    } catch (e) {}
+    } catch (e) {
+      print(e.toString());
+    }
     return false;
   }
-
-
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:dog_datting_client/dao/ChatDao.dart';
 import 'package:dog_datting_client/dao/CommentDao.dart';
@@ -6,6 +7,7 @@ import 'package:dog_datting_client/dao/MessageDao.dart';
 import 'package:dog_datting_client/db/Chat.dart';
 import 'package:dog_datting_client/db/Comment.dart';
 import 'package:dog_datting_client/db/Message.dart';
+import 'package:dog_datting_client/db/MessageType.dart';
 import 'package:dog_datting_client/models/Message.dart' as M;
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
@@ -23,16 +25,41 @@ class MessageService {
   final _chatDao = GetIt.I.get<ChatDao>();
   final _httpService = GetIt.I.get<HttpService>();
 
+  Map<String, Message> _pendingMessages = {};
+
   void startConnection() {
     _client = StompClient(
       config: StompConfig(
           url: 'ws://85.214.33.87:8090/ws',
-          reconnectDelay: Duration(seconds: 1),
+          reconnectDelay: const Duration(milliseconds: 500),
+          onDisconnect: (_) {
+            print("onDisconnect");
+            // _client.deactivate();
+          },
+          onStompError: (_) {
+            // _client.deactivate();
+            print("onStompError");
+          },
+          onWebSocketError: (_) {
+            // _client.deactivate();
+            print("onWebSocketError");
+          },
+          onWebSocketDone: () {
+            // _client.deactivate();
+            print("onWebSocketDone");
+          },
           onConnect: (_) {
+            _sendPendingMessage();
             _startListener();
           }),
     );
     _client.activate();
+  }
+
+  void _sendPendingMessage() async {
+    _pendingMessages.values.forEach((element) {
+      sendMessage(element);
+    });
   }
 
   void startListenerOnComment(String postId) {
@@ -96,8 +123,36 @@ class MessageService {
   }
 
   Future<void> fetchComments(String postId) async {
-    var res = await _httpService.get('/fetchComments/${postId}');
+    var res = await _httpService.get('/fetchComments/$postId');
     _saveComments(res.data);
+  }
+
+  Future<void> fetchMessages(String chatId) async {
+    try {
+      var res = await _httpService
+          .get('/fetchMessages/${_accountRepo.currentUserId}/$chatId');
+      List<dynamic> messages = res.data;
+      for (var element in messages) {
+        try {
+          _messageDao.save(Message(
+              packetId: element["packetId"],
+              from: element["from"],
+              to: element["to"],
+              id: element["id"] as int,
+              body: element["body"],
+              isSeen: element["isSeen"] as bool,
+              chatId: chatId,
+              time: element["time"] as int,
+              type: MessageType.values
+                  .where((e) => e.name == element["type"])
+                  .first));
+        } catch (e) {
+          print(e.toString());
+        }
+      }
+    } catch (e) {
+      print(e.toString());
+    }
   }
 
   void _saveComments(dynamic data) {
@@ -105,7 +160,7 @@ class MessageService {
 
     for (var element in comments) {
       Comment comment = Comment(
-          commentId: element["commentId"],
+          commentId: "",
           body: element["body"],
           postId: element["postId"],
           from: element["from"],
@@ -126,10 +181,10 @@ class MessageService {
 
       for (var element in chats) {
         Chat chat = Chat(
-          chatId: element["chatId"] as String,
+          chatId: element["userId"] as String,
           name: element["name"] ?? '',
           lastTime: element["lastTime"] as int,
-          lastMessage: element["lastMessage"] as String,
+          lastMessage: element["message"],
         );
         _chatDao.saveChat(chat);
       }
@@ -142,10 +197,10 @@ class MessageService {
     _client.subscribe(
         destination: '/user/${_accountRepo.currentUserId}/private',
         callback: (_) async {
-          print(_.body);
           try {
             var packet = M.Packet.fromJson(jsonDecode(_.body!));
             if (packet.ack != null) {
+              _pendingMessages.remove(packet.ack!.packetId);
               var msg = await _messageDao.getMessage(
                   packet.ack!.packetId, packet.ack!.chatId);
               if (msg != null) {

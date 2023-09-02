@@ -11,15 +11,12 @@ class Post {
 
   String fileUuid;
 
-  double lat;
-
-  double lon;
+  Location location;
 
   Post(
       {required this.ownerId,
       required this.title,
-      required this.lat,
-      required this.lon,
+      required this.location,
       required this.description,
       required this.type,
       required this.fileUuid});
@@ -30,7 +27,17 @@ class Post {
         'description': description,
         'type': type.toString(),
         'fileUuid': fileUuid,
+        'location': location.toJson()
       };
+}
+
+class Location {
+  double lat;
+  double lon;
+
+  Location({required this.lat, required this.lon});
+
+  Map<String, dynamic> toJson() => {'lat': lat, 'lon': lon};
 }
 
 class Doctor {
@@ -41,17 +48,20 @@ class Doctor {
   String description;
 
   String avatarInfo;
+  Location location;
 
   Doctor(
       {required this.ownerId,
       required this.name,
       required this.description,
-      required this.avatarInfo});
+      required this.avatarInfo,
+      required this.location});
 
   Map<String, dynamic> toJson() => {
         'ownerId': ownerId,
         'name': name,
         'description': description,
         'avatarInfo': avatarInfo,
+        'location': location.toJson()
       };
 }

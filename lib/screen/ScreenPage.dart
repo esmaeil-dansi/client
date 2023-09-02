@@ -25,11 +25,12 @@ class ScreenPage extends StatefulWidget {
 class _HomePageState extends State<ScreenPage> {
   final BehaviorSubject<int> _currentIndex = BehaviorSubject.seeded(0);
   final List<Widget> _pages = <Widget>[];
+  final _accountRepo = GetIt.I.get<AccountRepo>();
 
   @override
   void initState() {
     _pages.add(const HomePage());
-    _pages.add(const ShopPage());
+    // _pages.add(const ShopPage());
     _pages.add(const DoctorPage());
     _pages.add(const SettingPage());
     super.initState();
@@ -82,7 +83,7 @@ class _HomePageState extends State<ScreenPage> {
         notchMargin: 5.0,
         clipBehavior: Clip.antiAlias,
         child: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: Colors.blue,
             border: Border(
               top: BorderSide(
@@ -98,22 +99,23 @@ class _HomePageState extends State<ScreenPage> {
                 return BottomNavigationBar(
                     currentIndex: snapshot.data!,
                     unselectedItemColor: Colors.blueGrey,
-                    backgroundColor: Colors.blue,
-                    selectedItemColor: Colors.blue,
+                    // backgroundColor: Colors.blue,
+                    // selectedItemColor: Colors.blue,
                     onTap: _currentIndex.add,
-                    items: const [
+                    items: [
                       BottomNavigationBarItem(
                           icon: Icon(Icons.home), label: 'Home'),
-                      BottomNavigationBarItem(
-                          icon: Icon(
-                              IconData(0xe59c, fontFamily: 'MaterialIcons')),
-                          label: 'Shop'),
+                      // BottomNavigationBarItem(
+                      //     icon: Icon(
+                      //         IconData(0xe59c, fontFamily: 'MaterialIcons')),
+                      //     label: 'Shop'),
                       BottomNavigationBarItem(
                           icon: Icon(
                               IconData(0xf0597, fontFamily: 'MaterialIcons')),
                           label: 'Doctor'),
                       BottomNavigationBarItem(
-                          icon: Icon(Icons.person), label: 'MyPost')
+                          icon: Avatar(_accountRepo.currentUserId,r: 25,),
+                          label: 'MyPost')
                     ]);
               }),
         ),

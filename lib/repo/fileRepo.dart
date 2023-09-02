@@ -11,10 +11,8 @@ class FileRepo {
 
   Future<File?> getFile(String uuid) async {
     var res = await _fileDao.getFile(uuid);
-    if (res != null) {
-      if (await File(res.details).exists()) {
-        return File(res.details);
-      }
+    if (res != null && (await File(res.details).exists())) {
+      return File(res.details);
     } else {
       var res = await _fileService.downloadFile(uuid);
       if (res != null) {
@@ -25,18 +23,19 @@ class FileRepo {
   }
 
   Future<String?> uploadMessageFile(String path) async {
-      return await (_fileService.uploadMessageFile(path));
+    return await (_fileService.uploadMessageFile(path));
   }
 
   Future<File?> getAvatar(String uuid) async {
     var res = await _fileDao.getFile(uuid);
     if (res != null) {
-      if (await File(res.details).exists()) {
+      if (await File(res.details).exists() &&
+          File(res.details).lengthSync() > 0) {
         return File(res.details);
       }
     } else {
       var file = await _fileService.downloadAvatar(uuid);
-      if (file != null) {
+      if (file != null && file.lengthSync() > 0) {
         await _fileDao.saveFile(FileInfo(1, uuid, file.path, ""));
         return file;
       }

@@ -1,9 +1,9 @@
 import 'package:dog_datting_client/dao/DoctorDao.dart';
 import 'package:dog_datting_client/db/Doctor.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
-import 'package:dog_datting_client/screen/NewPostPage.dart';
 import 'package:dog_datting_client/screen/newDoctorPage.dart';
 import 'package:dog_datting_client/services/doctorService.dart';
+import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -20,12 +20,13 @@ class _DoctorPageState extends State<DoctorPage> {
   final _doctorDao = GetIt.I.get<DoctorDao>();
   final _doctorService = GetIt.I.get<DoctorService>();
 
-
   @override
   void initState() {
     _doctorService.fetchDoctors();
     super.initState();
   }
+
+  final _locationUtils = GetIt.I.get<LocationUtils>();
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +81,7 @@ class _DoctorPageState extends State<DoctorPage> {
                           borderSide:
                               const BorderSide(width: 3, color: Colors.red),
                           //<-- SEE HERE
-                          borderRadius: BorderRadius.circular(20.0),
+                          borderRadius: BorderRadius.circular(30.0,),
                         ),
                         prefixIcon: const Icon(Icons.search),
                         suffix: GestureDetector(
@@ -91,7 +92,7 @@ class _DoctorPageState extends State<DoctorPage> {
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               SizedBox(
-                                  height: 30,
+                                  height: 22,
                                   child: VerticalDivider(
                                     color: Colors.blueGrey,
                                   )),
@@ -117,8 +118,8 @@ class _DoctorPageState extends State<DoctorPage> {
                               padding: const EdgeInsets.all(10.0),
                               child: Container(
                                 decoration: BoxDecoration(
-                                  border: Border.all(
-                                      width: 1, color: Colors.greenAccent),
+                                  border:
+                                      Border.all(width: 1, color: Colors.green),
                                   borderRadius:
                                       BorderRadius.circular(10), //<-- SEE HERE
                                 ),
@@ -138,18 +139,43 @@ class _DoctorPageState extends State<DoctorPage> {
                                     ),
                                     Column(
                                       children: [
-                                        Text(
-                                          d.data![i].name,
-                                          style: TextStyle(fontSize: 23),
+                                        Column(
+                                          children: [
+                                            Text(
+                                              d.data![i].name,
+                                              style:
+                                                  const TextStyle(fontSize: 23),
+                                            ),
+                                            Text(d.data![i].description),
+                                          ],
                                         ),
-                                        Text(d.data![i].description),
+                                        Row(
+                                          children: [
+                                            Icon(Icons.location_on),
+                                            FutureBuilder<String?>(
+                                                future: _locationUtils
+                                                    .getNameOfLocation(
+                                                        longitude: d.data![i]
+                                                            .location.lon,
+                                                        latitude: d.data![i]
+                                                            .location.lat),
+                                                builder: (context, snapshot) {
+                                                  return Text(snapshot
+                                                              .hasData &&
+                                                          snapshot.data != null
+                                                      ? snapshot.data!
+                                                      : "");
+                                                }),
+                                          ],
+                                        )
                                       ],
                                     ),
                                     Padding(
                                       padding: const EdgeInsets.only(
                                           right: 10, top: 2),
                                       child: RatingBarIndicator(
-                                        rating: d.data![i].rate,
+                                        rating: double.parse(
+                                            d.data![i].rate.toString()),
                                         itemBuilder: (context, index) =>
                                             const Icon(
                                           Icons.star,

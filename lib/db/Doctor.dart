@@ -1,3 +1,4 @@
+import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:hive/hive.dart';
 
@@ -9,7 +10,7 @@ class Doctor {
   int id;
 
   @HiveField(1)
-  double rate;
+  int rate;
 
   @HiveField(2)
   String description;
@@ -23,11 +24,16 @@ class Doctor {
   @HiveField(3)
   String ownerId;
 
-  Doctor(
-      {this.id = 0,
-      required this.rate,
-      required this.description,
-      required this.ownerId,
-      required this.avatarInfo,
-      required this.name});
+  @HiveField(6)
+  Location location;
+
+  Doctor({
+    this.id = 0,
+    required this.rate,
+    required this.description,
+    required this.ownerId,
+    required this.avatarInfo,
+    required this.name,
+    required this.location,
+  });
 }

@@ -24,6 +24,6 @@ class CommentDao {
 
   Future<void> save(Comment comment) async {
     var box = await _open();
-    box.put(comment.commentId, comment);
+    box.put(comment.time.toString() + comment.from.toString(), comment);
   }
 }

@@ -4,10 +4,14 @@ class AccountService {
   final _dio = Dio(BaseOptions(baseUrl: "http://85.214.33.87:8090"));
 
   Future<int> singingByEmail(
-      {required String email, required String password}) async {
+      {required String email,
+      required String password,
+      required String username}) async {
     try {
       var res = await _dio.post("/singingByEmail",
-          data: LoginByEmail(email: email, password: password).toJson());
+          data: SignupByEmail(
+                  email: email, password: password, username: username)
+              .toJson());
       return res.statusCode!;
     } catch (e) {
       print(e.toString());
@@ -50,6 +54,7 @@ class AccountService {
           data: LoginByEmail(email: email, password: password).toJson());
       return res;
     } catch (e) {
+      print(e.toString());
       return res;
     }
   }
@@ -88,6 +93,18 @@ class LoginByEmail {
         'password': password,
         'email': email,
       };
+}
+
+class SignupByEmail {
+  String email;
+  String password;
+  String username;
+
+  SignupByEmail(
+      {required this.email, required this.password, required this.username});
+
+  Map<String, dynamic> toJson() =>
+      {'password': password, 'email': email, 'username': username};
 }
 
 class Recovery {

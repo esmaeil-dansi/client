@@ -85,7 +85,7 @@ class Message {
           body: json["body"],
           time: json["time"] as int,
           id: json["id"] as int,
-          isSeen: bool.parse(json["isSeen"]));
+          isSeen: json["seen"]);
     } catch (e) {
       return null;
     }

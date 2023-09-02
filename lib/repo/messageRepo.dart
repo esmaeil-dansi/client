@@ -43,7 +43,7 @@ class MessageRepo {
         sendTextMessage(chatId: chatId, text: text);
         break;
       case cv.MessageType.image:
-        sendFileMessage(chatId: chatId, path: text);
+        sendImageMessage(chatId: chatId, path: text);
         break;
       case cv.MessageType.voice:
         sendVoiceMessage(chatId: chatId, path: text);
@@ -52,9 +52,24 @@ class MessageRepo {
   }
 
   Future<void> sendVoiceMessage(
-      {required String chatId, required String path}) async {}
+      {required String chatId, required String path}) async {
+    Message message = Message(
+        packetId: _getPacketId(chatId),
+        from: _accountRepo.currentUserId,
+        to: chatId,
+        body: path,
+        time: DateTime.now().millisecondsSinceEpoch,
+        chatId: chatId,
+        type: MessageType.VOICE);
+    _messageDao.save(message);
+    var res = await _fileRepo.uploadMessageFile(path);
+    if (res != null) {
+      message.body = "http://85.214.33.87:8090/getFile/$res";
+      _messageService.sendMessage(message);
+    }
+  }
 
-  Future<void> sendFileMessage(
+  Future<void> sendImageMessage(
       {required String chatId, required String path}) async {
     Message message = Message(
         packetId: _getPacketId(chatId),
@@ -67,7 +82,7 @@ class MessageRepo {
     _messageDao.save(message);
     var res = await _fileRepo.uploadMessageFile(path);
     if (res != null) {
-      message.body = res;
+      message.body = "http://85.214.33.87:8090/getFile/$res";
       _messageService.sendMessage(message);
     }
   }
@@ -130,6 +145,14 @@ class MessageRepo {
             id: message.packetId,
             status: _getMessageStatus(message));
       case MessageType.VOICE:
+        return cv.Message(
+            createdAt: DateTime.fromMillisecondsSinceEpoch(message.time),
+            message: message.body,
+            sendBy: message.from,
+            messageType: cv.MessageType.voice,
+            id: message.packetId,
+            status: _getMessageStatus(message));
+
       case MessageType.LOCATION:
       case MessageType.TEXT:
         return cv.Message(

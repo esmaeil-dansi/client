@@ -18,27 +18,35 @@ class MyPostPage extends StatelessWidget {
       appBar: AppBar(
         title: Text("my posts"),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: StreamBuilder<List<Post>>(
-                stream: _postRepo.watchMaPosts(_accountRepo.currentUserId),
-                builder: (c, ps) {
-                  if (ps.hasData && ps.data != null) {
-                    return ListView.builder(
-                        itemCount: ps.data!.length,
-                        itemBuilder: (c, i) => PostUi(
-                              post: ps.data![i],
-                              showFavorite: false,
-                              showDelete: true,
-                            ));
-                  }
-                  return const CircularProgressIndicator(
-                    color: Colors.green,
-                  );
-                }),
-          )
-        ],
+      body: Center(
+        child: Column(
+          children: [
+            Expanded(
+              child: StreamBuilder<List<Post>>(
+                  stream: _postRepo.watchMaPosts(_accountRepo.currentUserId),
+                  builder: (c, ps) {
+                    if (ps.hasData && ps.data != null) {
+                      return ListView.builder(
+                          itemCount: ps.data!.length,
+                          itemBuilder: (c, i) => PostUi(
+                                post: ps.data![i],
+                                showFavorite: false,
+                                showDelete: true,
+                              ));
+                    }
+                    return SizedBox(
+                      width: 40,
+                      height: 10,
+                      child: Center(
+                        child: const CircularProgressIndicator(
+                          color: Colors.green,
+                        ),
+                      ),
+                    );
+                  }),
+            )
+          ],
+        ),
       ),
     );
   }

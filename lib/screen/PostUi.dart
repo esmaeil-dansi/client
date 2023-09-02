@@ -140,7 +140,8 @@ class PostUi extends StatelessWidget {
                       ),
                       FutureBuilder<String?>(
                           future: _locationUtils.getNameOfLocation(
-                              longitude: post.lon, latitude: post.lat),
+                              longitude: post.location.lon,
+                              latitude: post.location.lat),
                           builder: (context, snapshot) {
                             return Text(
                                 snapshot.hasData && snapshot.data != null

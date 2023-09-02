@@ -8,6 +8,7 @@ import 'package:dog_datting_client/dao/MessageDao.dart';
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/dao/ShopDao.dart';
 import 'package:dog_datting_client/dao/StoryDao.dart';
+import 'package:dog_datting_client/dao/UserDao.dart';
 import 'package:dog_datting_client/db/Account.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/AnimalType.dart';
@@ -15,6 +16,7 @@ import 'package:dog_datting_client/db/Chat.dart';
 import 'package:dog_datting_client/db/Comment.dart';
 import 'package:dog_datting_client/db/Doctor.dart';
 import 'package:dog_datting_client/db/FileInfo.dart';
+import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Message.dart';
 import 'package:dog_datting_client/db/MessageType.dart';
 import 'package:dog_datting_client/db/Post.dart';
@@ -23,6 +25,7 @@ import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/I18N.dart';
+import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/repo/messageRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
@@ -38,12 +41,16 @@ import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
+import 'package:get/get.dart';
 import 'package:hive_flutter/adapters.dart';
 
 void main() async {
   await setupDI();
 
-  runApp(const MyApp());
+  runApp(GetMaterialApp(
+      debugShowMaterialGrid: false,
+      debugShowCheckedModeBanner: false,
+      home: LoadingPage()));
 }
 
 Future<void> setupDI() async {
@@ -61,11 +68,18 @@ Future<void> setupDI() async {
   Hive.registerAdapter(ChatAdapter());
   Hive.registerAdapter(DoctorAdapter());
   Hive.registerAdapter(StoryAdapter());
+  Hive.registerAdapter(LocationAdapter());
 
   GetIt.I.registerSingleton<DoctorDao>(DoctorDao());
   GetIt.I.registerSingleton<StoryDao>(StoryDao());
+  GetIt.I.registerSingleton<UserDao>(UserDao());
   GetIt.I.registerSingleton<ChatDao>(ChatDao());
   GetIt.I.registerSingleton<MessageDao>(MessageDao());
+  GetIt.I.registerSingleton<PostDao>(PostDao());
+  GetIt.I.registerSingleton<AccountDao>(AccountDao());
+  GetIt.I.registerSingleton<FileInfoDao>(FileInfoDao());
+  GetIt.I.registerSingleton<ShopDao>(ShopDao());
+  GetIt.I.registerSingleton<CommentDao>(CommentDao());
   //
   GetIt.I.registerSingleton<HttpService>(HttpService());
   GetIt.I.registerSingleton<FileService>(FileService());
@@ -73,31 +87,15 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<AccountService>(AccountService());
   GetIt.I.registerSingleton<DoctorService>(DoctorService());
   GetIt.I.registerSingleton<LocationUtils>(LocationUtils());
-
-  GetIt.I.registerSingleton<PostDao>(PostDao());
-  GetIt.I.registerSingleton<FileInfoDao>(FileInfoDao());
-  GetIt.I.registerSingleton<FileRepo>(FileRepo());
   GetIt.I.registerSingleton<PostService>(PostService());
+
+  GetIt.I.registerSingleton<FileRepo>(FileRepo());
   GetIt.I.registerSingleton<PostRepo>(PostRepo());
-  GetIt.I.registerSingleton<AccountDao>(AccountDao());
   GetIt.I.registerSingleton<AccountRepo>(AccountRepo());
-  GetIt.I.registerSingleton<CommentDao>(CommentDao());
+  GetIt.I.registerSingleton<UserRepo>(UserRepo());
+
   GetIt.I.registerSingleton<MessageService>(MessageService());
   GetIt.I.registerSingleton<I18N>(I18N());
 
   GetIt.I.registerSingleton<MessageRepo>(MessageRepo());
-  GetIt.I.registerSingleton<ShopDao>(ShopDao());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowMaterialGrid: false,
-      debugShowCheckedModeBanner: false,
-      home: LoadingPage(),
-    );
-  }
 }

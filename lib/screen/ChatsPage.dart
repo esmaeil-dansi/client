@@ -1,7 +1,11 @@
 import 'package:dog_datting_client/dao/ChatDao.dart';
 import 'package:dog_datting_client/db/Chat.dart';
+import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/messageRepo.dart';
+import 'package:dog_datting_client/screen/ChatPage.dart';
+import 'package:dog_datting_client/screen/CircleAvatr.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 // ignore: depend_on_referenced_packages
 import 'package:get_it/get_it.dart';
@@ -16,7 +20,7 @@ class ChatsPage extends StatefulWidget {
 class _ChatsPageState extends State<ChatsPage> {
   final _chatDao = GetIt.I.get<ChatDao>();
   final _messageRepo = GetIt.I.get<MessageRepo>();
-
+  final _userRepo = GetIt.I.get<UserRepo>();
 
   @override
   void initState() {
@@ -36,9 +40,64 @@ class _ChatsPageState extends State<ChatsPage> {
           builder: (c, chats) {
             if (chats.hasData && chats.data != null && chats.data!.isNotEmpty) {
               return ListView.builder(
-                  itemCount: chats.data!.length, itemBuilder: (c, index) {
-
-              });
+                  itemCount: chats.data!.length,
+                  itemBuilder: (c, index) {
+                    return Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Container(
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            color: Colors.indigo),
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (c) => ChatPage(
+                                          chatId: chats.data![index].chatId)));
+                            },
+                            behavior: HitTestBehavior.translucent,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Avatar(chats.data![index].chatId),
+                                Column(
+                                  children: [
+                                    FutureBuilder<String?>(
+                                        future: _userRepo
+                                            .getName(chats.data![index].chatId),
+                                        builder: (c, n) {
+                                          if (n.hasData && n.data != null) {
+                                            return Text(
+                                              n.data!,
+                                              style: const TextStyle(
+                                                  fontSize: 18,
+                                                  color: Colors.white),
+                                            );
+                                          }
+                                          return const SizedBox.shrink();
+                                        }),
+                                    Text(
+                                      chats.data![index].lastMessage,
+                                      style:
+                                          const TextStyle(color: Colors.black),
+                                    ),
+                                  ],
+                                ),
+                                Text(DateFormat('MM/dd/yyyy, hh:mm a')
+                                    .format(DateTime.fromMillisecondsSinceEpoch(
+                                        chats.data![index].lastTime))
+                                    .toString()),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  });
             }
             return Text("Empty");
           },

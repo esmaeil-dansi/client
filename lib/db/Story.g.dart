@@ -8,7 +8,7 @@ part of 'Story.dart';
 
 class StoryAdapter extends TypeAdapter<Story> {
   @override
-  final int typeId = 16;
+  final int typeId = 17;
 
   @override
   Story read(BinaryReader reader) {

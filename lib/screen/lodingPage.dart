@@ -2,13 +2,15 @@ import 'dart:async';
 
 import 'package:dog_datting_client/dao/AccountDao.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/screen/ScreenPage.dart';
-import 'package:dog_datting_client/screen/loginPage.dart';
+import 'package:get/get.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:get_it/get_it.dart';
+
+import 'ScreenPage.dart';
+import 'loginPage.dart';
 
 class LoadingPage extends StatefulWidget {
   const LoadingPage({super.key});
@@ -25,13 +27,11 @@ class _LoadingPageState extends State<LoadingPage> {
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(milliseconds: 500), () async {
+    Timer(const Duration(milliseconds: 200), () async {
       _animationEnded.add(true);
       var isLogin = await _accountRepo.isLogin();
       if (mounted) {
-        Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (c) {
-          return isLogin ? const ScreenPage() : const LoginPage();
-        }), (route) => false);
+        Get.to(isLogin ? const ScreenPage() : const LoginPage());
       }
     });
   }

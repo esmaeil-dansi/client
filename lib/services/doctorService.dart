@@ -1,6 +1,6 @@
-import 'package:dio/dio.dart';
 import 'package:dog_datting_client/dao/DoctorDao.dart';
 import 'package:dog_datting_client/db/Doctor.dart';
+import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/services/fileService.dart';
 import 'package:get_it/get_it.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
@@ -27,30 +27,35 @@ class DoctorService {
 
     for (var element in posts) {
       Doctor doctor = Doctor(
-          id: element["id"] as int,
           ownerId: element["ownerId"] as String,
           name: element["name"] as String,
-          rate: element["rate"] as double,
+          rate: element["rate"] as int,
+          location: Location(
+              lat: element["location"]["lat"] as double,
+              lon: element["location"]["lon"] as double),
           avatarInfo: element["avatarInfo"] as String,
           description: element["description"] as String);
       _doctorDao.save(doctor);
     }
   }
 
-  Future<int?> postNewDoctor(Doctor doctor) async {
+  Future<Doctor?> postNewDoctor(Doctor doctor) async {
     try {
       var fileUuid = doctor.avatarInfo.isNotEmpty
           ? await _fileService.uploadMessageFile(doctor.avatarInfo)
           : "";
       if (fileUuid != null) {
+        fileUuid = "http://85.214.33.87:8090/getFile/$fileUuid";
         models.Doctor model = models.Doctor(
             description: doctor.description,
-            avatarInfo: doctor.avatarInfo,
+            avatarInfo: fileUuid,
             ownerId: doctor.ownerId,
-            name: doctor.name);
+            name: doctor.name,
+            location: models.Location(
+                lon: doctor.location.lon, lat: doctor.location.lat));
 
-        final res = await _httpService.post("/savePost", model.toJson());
-        return (res.data["id"] as int);
+        await _httpService.post("/saveDoctor", model.toJson());
+        return doctor..avatarInfo = fileUuid;
       }
     } catch (e) {
       print(e.toString());

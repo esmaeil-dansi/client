@@ -1,4 +1,5 @@
 import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/messageRepo.dart';
 import 'package:dog_datting_client/screen/CircleAvatr.dart';
 import 'package:dog_datting_client/services/messageService.dart';
@@ -22,17 +23,21 @@ class _ChatPageState extends State<ChatPage> {
   final _messageRepo = GetIt.I.get<MessageRepo>();
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _messageService = GetIt.I.get<MessageService>();
+  final _userRepo = GetIt.I.get<UserRepo>();
 
   final BehaviorSubject<cv.ChatController?> _chatController =
       BehaviorSubject.seeded(null);
 
   List<cv.Message> messageList = [];
 
+  ScrollController scrollController = ScrollController();
+
   @override
   void initState() {
+    _messageService.fetchMessages(widget.chatId);
     _chatController.add(cv.ChatController(
       initialMessageList: messageList,
-      scrollController: ScrollController(),
+      scrollController: scrollController,
       chatUsers: [
         cv.ChatUser(id: widget.chatId, name: ''),
         cv.ChatUser(id: _accountRepo.currentUserId, name: '')
@@ -69,6 +74,14 @@ class _ChatPageState extends State<ChatPage> {
             const SizedBox(
               width: 10,
             ),
+            FutureBuilder<String?>(
+                future: _userRepo.getName(widget.chatId),
+                builder: (c, n) {
+                  if (n.hasData && n.data != null) {
+                    return Text(n.data!);
+                  }
+                  return const SizedBox.shrink();
+                })
             // Text(widget.chatId),
           ],
         ),
@@ -78,12 +91,21 @@ class _ChatPageState extends State<ChatPage> {
           builder: (context, snapshot) {
             if (snapshot.hasData && snapshot.data != null) {
               return cv.ChatView(
+                isLastPage: true,
+
+                loadingWidget: Text("loading"),
                 currentUser:
                     cv.ChatUser(id: _accountRepo.currentUserId, name: ''),
+                loadMoreData: () async {
+                  print("----------------");
+                },
                 sendMessageConfig: const cv.SendMessageConfiguration(
                     defaultSendButtonColor: Colors.indigo,
                     replyTitleColor: Colors.black,
                     closeIconColor: Colors.black,
+                    allowRecordingVoice: false,
+                    voiceRecordingConfiguration: cv.VoiceRecordingConfiguration(
+                        waveStyle: cv.WaveStyle()),
                     textFieldConfig: cv.TextFieldConfiguration(
                         hintStyle: TextStyle(color: Colors.black),
                         textStyle: TextStyle(color: Colors.black)),

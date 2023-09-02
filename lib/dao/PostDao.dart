@@ -46,9 +46,14 @@ class PostDao {
   Stream<List<Post>> watch() async* {
     var box = await _open();
 
-    yield box.values.toList();
+    yield sorted(box.values.toList());
 
-    yield* box.watch().map((event) => box.values.toList());
+    yield* box.watch().map((event) => sorted(box.values.toList()));
+  }
+
+  List<Post> sorted(List<Post> posts) {
+    posts.sort((a, b) => b.time - a.time);
+    return posts;
   }
 
   String _key() => "posts";

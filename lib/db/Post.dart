@@ -1,3 +1,4 @@
+import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:hive/hive.dart';
@@ -28,10 +29,7 @@ class Post {
   bool isFavorite;
 
   @HiveField(7)
-  double lat;
-
-  @HiveField(9)
-  double lon;
+  Location location;
 
   @HiveField(10)
   String title;
@@ -44,7 +42,6 @@ class Post {
       required this.time,
       required this.title,
       this.postId = 0,
-      this.lat = 0,
-      this.lon = 0,
+      required this.location,
       this.isFavorite = false});
 }

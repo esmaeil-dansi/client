@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -22,7 +21,7 @@ class FileService {
         FormData formData = FormData.fromMap({
           "file": MultipartFile.fromBytes(
             File(path).readAsBytesSync(),
-            filename: path.split("\\").last,
+            filename: _getFileName(path),
             contentType: MediaType.parse("application/octet-stream"),
           )
         });
@@ -42,12 +41,16 @@ class FileService {
     }
   }
 
+  String _getFileName(String path) => Platform.isAndroid
+      ? path.split("/").last.replaceAll(".heic", ".jpg")
+      : path.split("\\").last;
+
   Future<String?> uploadMessageFile(String path) async {
     try {
       FormData formData = FormData.fromMap({
         "file": MultipartFile.fromBytes(
           File(path).readAsBytesSync(),
-          filename: path.split("\\").last,
+          filename: _getFileName(path),
           contentType: MediaType.parse("application/octet-stream"),
         )
       });
@@ -73,7 +76,7 @@ class FileService {
       FormData formData = FormData.fromMap({
         "file": MultipartFile.fromBytes(
           File(path).readAsBytesSync(),
-          filename: path.split("\\").last,
+          filename: _getFileName(path),
           contentType: MediaType.parse("application/octet-stream"),
         )
       });
@@ -97,9 +100,11 @@ class FileService {
         "/downloadAvatar/$uuid",
         options: Options(responseType: ResponseType.bytes),
       );
-      var file = await filePath(uuid + ".jpeg");
-      await file.writeAsBytes(res.data);
-      return file;
+      if (res.statusCode == 200 && res.data != null) {
+        var file = await filePath(uuid + ".jpeg");
+        await file.writeAsBytes(res.data);
+        return file;
+      }
     } catch (e) {
       print(e.toString());
     }

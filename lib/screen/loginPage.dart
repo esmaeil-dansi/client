@@ -17,74 +17,84 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _accountRepo = GetIt.I.get<AccountRepo>();
+  String username = "";
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Container(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-          child: Column(
-            children: [
-              Expanded(
-                child: FlutterLogin(
-                    userType: LoginUserType.email,
-                    title: '',
-                    // logo: ClipRRect( child: AssetImage(
-                    //   'assets/login_image.jpg',
-                    // )),
-                    theme: LoginTheme(pageColorDark: Colors.green),
-                    onLogin: (_) async {
-                      var res = await _accountRepo.loginByEmail(
-                          email: _.name, password: _.password);
-                      if (res.$1) {
-                        Navigator.push(context, MaterialPageRoute(builder: (c) {
-                          return ScreenPage();
-                        }));
-                      } else {
-                        return res.$2;
-                      }
-                    },
-                    onConfirmSignup: (_, __) async {
-                      var res = await _accountRepo.sendVerificationCode(
-                          code: int.parse(_));
-                      if (res) {
-                        Navigator.push(context, MaterialPageRoute(builder: (c) {
-                          return ScreenPage();
-                        }));
-                      }
-                    },
-                    onConfirmRecover: (_, __) async {
-                      if (!await _accountRepo.recovery(
-                          email: __.name,
-                          password: __.password,
-                          code: int.parse(_))) {
-                        return "error";
-                      }
-                    },
-                    onResendCode: (_) {
-                      print("------------");
-                    },
-                    onSignup: (_) async {
-                      var res = await _accountRepo.singingByEmail(
-                          email: _.name!, password: _.password!);
-                      if (res) {
-                        return "";
-                      } else {
-                        return "Error";
-                      }
-                    },
-                    onSubmitAnimationCompleted: () {},
-                    onRecoverPassword: (_) async {
-                      if (!await _accountRepo.sendRecoveryEmail(email: _)) {
-                        return "error";
-                      }
-                    }),
-              ),
+      body: Container(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+        child: FlutterLogin(
+            userType: LoginUserType.email,
+            additionalSignupFields: [
+              UserFormField(
+                  keyName: "username",
+                  defaultValue: "",
+                  fieldValidator: (_) {
+                    if (_ == null || _.isEmpty) {
+                      return "select a username";
+                    }
+                    username = _;
+                  },
+                  displayName: "username")
             ],
-          ),
-        ),
+            title: 'dog date',
+            // logo: ClipRRect( child: AssetImage(
+            //   'assets/login_image.jpg',
+            // )),
+            theme: LoginTheme(
+              pageColorDark: Colors.lightGreenAccent,
+            ),
+            onLogin: (_) async {
+              try {
+                var res = await _accountRepo.loginByEmail(
+                    email: _.name, password: _.password);
+                if (res.$1) {
+                  Navigator.push(context, MaterialPageRoute(builder: (c) {
+                    return ScreenPage();
+                  }));
+                } else {
+                  return res.$2;
+                }
+              } catch (_) {
+                return "!!!";
+              }
+            },
+            onConfirmSignup: (_, __) async {
+              var res =
+                  await _accountRepo.sendVerificationCode(code: int.parse(_));
+              if (res) {
+                Navigator.push(context, MaterialPageRoute(builder: (c) {
+                  return ScreenPage();
+                }));
+              } else {
+                return "error";
+              }
+            },
+            onConfirmRecover: (_, __) async {
+              if (!await _accountRepo.recovery(
+                  email: __.name, password: __.password, code: int.parse(_))) {
+                return "error";
+              }
+            },
+            onResendCode: (_) {
+              //todo
+            },
+            onSignup: (_) async {
+              var res = await _accountRepo.singingByEmail(
+                  email: _.name!, password: _.password!, username: username);
+              if (res) {
+                return "";
+              } else {
+                return "Error";
+              }
+            },
+            onSubmitAnimationCompleted: () {},
+            onRecoverPassword: (_) async {
+              if (!await _accountRepo.sendRecoveryEmail(email: _)) {
+                return "error";
+              }
+            }),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:dog_datting_client/dao/FileInfoDao.dart';
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/FileInfo.dart';
+import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
@@ -60,15 +61,17 @@ class PostService {
 
     for (var element in posts) {
       Post post = Post(
-          ownerId: element["ownerId"] as String,
-          time: element["time"] as int,
-          description: element["description"] as String,
-          fileUuids: _extractFilePath(element["fileUuids"]),
-          type: getPostType(element["type"] as String),
-          postId: element["id"] as int,
-          title: element["title"]??"",
-          lat: element["lat"] ?? 0.0 as double,
-          lon: element["lon"] ?? 0.0 as double);
+        ownerId: element["ownerId"] as String,
+        time: element["time"] as int,
+        description: element["description"] as String,
+        fileUuids: _extractFilePath(element["fileUuids"]),
+        type: getPostType(element["type"] as String),
+        postId: element["id"] as int,
+        title: element["title"] ?? "",
+        location: Location(
+            lat: element["location"]["lat"] as double,
+            lon: element["location"]["lon"] as double),
+      );
 
       _postDao.save(post);
     }
@@ -98,8 +101,8 @@ class PostService {
         models.Post p = models.Post(
             description: post.description,
             fileUuid: fileUuid,
-            lat: post.lat,
-            lon: post.lon,
+            location:
+                models.Location(lat: post.location.lat, lon: post.location.lon),
             ownerId: post.ownerId,
             title: post.title,
             type: post.type);

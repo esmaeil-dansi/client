@@ -121,7 +121,7 @@ class _SettingPageState extends State<SettingPage> {
                             child: GestureDetector(
                               behavior: HitTestBehavior.translucent,
                               onTap: () {
-                                Get.to(ProfilePage());
+                                Get.to(()=>ProfilePage());
                               },
                               child: Container(
                                 decoration: BoxDecoration(

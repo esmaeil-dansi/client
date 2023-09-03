@@ -26,6 +26,7 @@ import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/I18N.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/repo/messageRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
@@ -74,6 +75,7 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<StoryDao>(StoryDao());
   GetIt.I.registerSingleton<UserDao>(UserDao());
   GetIt.I.registerSingleton<ChatDao>(ChatDao());
+  GetIt.I.registerSingleton<AnimalDao>(AnimalDao());
   GetIt.I.registerSingleton<MessageDao>(MessageDao());
   GetIt.I.registerSingleton<PostDao>(PostDao());
   GetIt.I.registerSingleton<AccountDao>(AccountDao());
@@ -93,6 +95,7 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<PostRepo>(PostRepo());
   GetIt.I.registerSingleton<AccountRepo>(AccountRepo());
   GetIt.I.registerSingleton<UserRepo>(UserRepo());
+  GetIt.I.registerSingleton<AnimalRepo>(AnimalRepo());
 
   GetIt.I.registerSingleton<MessageService>(MessageService());
   GetIt.I.registerSingleton<I18N>(I18N());

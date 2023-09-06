@@ -24,8 +24,6 @@ class _ProfilePageState extends State<ProfilePage>
     with TickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
 
-  var offset = 0.0;
-
   var _fileRepo = GetIt.I.get<FileRepo>();
   var _userRepo = GetIt.I.get<UserRepo>();
 
@@ -34,10 +32,9 @@ class _ProfilePageState extends State<ProfilePage>
 
   final controller = Get.put(Controller());
 
-  late Animation<double> _animateIcon;
   late Animation<double> _translateButton;
 
-  var _translateButtonValue = 28.0.obs;
+  var _translateButtonValue = (56.0).obs;
 
   late final AnimationController _animationController2 = AnimationController(
     duration: const Duration(milliseconds: 500),
@@ -57,18 +54,16 @@ class _ProfilePageState extends State<ProfilePage>
       });
     });
     _translateButton = Tween<double>(
-      begin: 28,
-      end: -28,
+      begin: 56,
+      end: -24,
     ).animate(CurvedAnimation(
       parent: _animationController2,
-      curve: Interval(
+      curve: const Interval(
         0.0,
-        0.75,
+        0.5,
         curve: Curves.easeOut,
       ),
     ));
-    _animateIcon =
-        Tween<double>(begin: 0.0, end: 1.0).animate(_animationController2);
     _scrollController.addListener(() {
       if (_scrollController.position.maxScrollExtent -
               _scrollController.position.pixels <
@@ -88,21 +83,21 @@ class _ProfilePageState extends State<ProfilePage>
     end: const Offset(2.0, 0.0),
   ).animate(CurvedAnimation(
     parent: _animationController,
-    curve: Interval(
+    curve: const Interval(
       0.00,
       1.00,
       curve: Curves.easeOut,
     ),
   ));
-  bool isOpened = false;
 
-  animate() {
-    if (!isOpened) {
+  final _currIndex = 1.obs;
+
+  _animate() {
+    if (_currIndex.value == 1) {
       _animationController2.forward();
     } else {
       _animationController2.reverse();
     }
-    isOpened = !isOpened;
   }
 
   @override
@@ -111,75 +106,78 @@ class _ProfilePageState extends State<ProfilePage>
       floatingActionButton: SlideTransition(
         position: _offsetAnimation,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            // Transform(
-            //   transform: Matrix4.translationValues(
-            //     0.0,
-            //     _translateButton.value * 3.0,
-            //     0.0,
-            //   ),
-            //   child: Text("1"),
-            // ),
-            // Obx(
-            //       () => Transform(
-            //     transform: Matrix4.translationValues(
-            //       0.0,
-            //       _translateButtonValue * 2.0,
-            //       0.0,
-            //     ),
-            //     child: Container(
-            //       child: FloatingActionButton(
-            //         onPressed: null,
-            //         tooltip: 'Image',
-            //         child: Icon(Icons.image),
-            //       ),
-            //     ),
-            //   ),
-            // ),
             Obx(
-              () => Transform(
-                transform: Matrix4.translationValues(
-                  0.0,
-                  _translateButtonValue * 2.0,
-                  0.0,
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      child: FloatingActionButton(
-                        onPressed: null,
-                        tooltip: 'Image',
-                        child: Icon(Icons.image),
+              () => _translateButtonValue.value > 0
+                  ? const SizedBox.shrink()
+                  : Transform(
+                      transform: Matrix4.translationValues(
+                        0.0,
+                        _translateButtonValue * 2,
+                        0.0,
+                      ),
+                      child: const Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: FloatingActionButton.extended(
+                            label: Text("Add photo to gallery"),
+                            onPressed: null,
+                            backgroundColor: Colors.black12,
+                            icon: Icon(
+                              CupertinoIcons.person,
+                              color: Colors.lightGreenAccent,
+                            )),
                       ),
                     ),
-                    Container(
-                      child: FloatingActionButton(
-                        onPressed: null,
-                        tooltip: 'd',
-                        child: Icon(Icons.image),
-                      ),
-                    ),
-
-                  ],
-                ),
-              ),
             ),
-            // Transform(
-            //   transform: Matrix4.translationValues(
-            //     0.0,
-            //     _translateButton.value,
-            //     0.0,
-            //   ),
-            //   child: Text("3"),
-            // ),
+            Obx(
+              () => _translateButtonValue.value > 0
+                  ? const SizedBox.shrink()
+                  : Transform(
+                      transform: Matrix4.translationValues(
+                        0.0,
+                        _translateButtonValue * 1.0,
+                        0.0,
+                      ),
+                      child: const Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: FloatingActionButton.extended(
+                            label: Text("Add photo to gallery"),
+                            onPressed: null,
+                            backgroundColor: Colors.white10,
+                            icon: Icon(CupertinoIcons.photo)),
+                      ),
+                    ),
+            ),
             FloatingActionButton(
                 backgroundColor: Colors.green,
-                onPressed: animate,
+                onPressed: _animate,
                 isExtended: true,
-                child: AnimatedIcon(
-                  icon: AnimatedIcons.menu_close,
-                  progress: _animateIcon,
+                child: IconButton(
+                  icon: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 50),
+                      transitionBuilder: (child, anim) => RotationTransition(
+                            turns: child.key == const ValueKey('icon1')
+                                ? Tween<double>(begin: 1, end: 0.75)
+                                    .animate(anim)
+                                : Tween<double>(begin: 0.75, end: 1)
+                                    .animate(anim),
+                            child: ScaleTransition(scale: anim, child: child),
+                          ),
+                      child: Obx(() => _currIndex.value == 1
+                          ? const Icon(Icons.camera_alt_outlined,
+                              key: ValueKey('icon1'))
+                          : const Icon(
+                              Icons.close,
+                              key: ValueKey('icon2'),
+                            ))),
+                  onPressed: () {
+                    _animate();
+                    _currIndex.update((val) {
+                      _currIndex.value = val == 0 ? 1 : 0;
+                    });
+                  },
                 )),
           ],
         ),
@@ -196,22 +194,22 @@ class _ProfilePageState extends State<ProfilePage>
                       (Widget child, Animation<double> animation) {
                     return ScaleTransition(scale: animation, child: child);
                   },
-                  duration: const Duration(milliseconds: 500),
-                  child: controller.offset > 150
+                  duration: const Duration(milliseconds: 100),
+                  child: controller.offset > 230
                       ? FlexibleSpaceBar(
-                          key: Key("1"),
+                          key: const Key("1"),
                           title: FutureBuilder<String?>(
                               future:
                                   _userRepo.getName(_accountRepo.currentUserId),
                               builder: (context, snapshot) {
                                 return Text(snapshot.data ?? "",
-                                    style: TextStyle(fontSize: 20),
+                                    style: const TextStyle(fontSize: 20),
                                     textScaleFactor: 1);
                               }),
                           centerTitle: false,
                         )
                       : FlexibleSpaceBar(
-                          key: Key("2"),
+                          key: const Key("2"),
                           expandedTitleScale: 2,
                           title: Container(
                               width: max(90 - controller.offset.value, 60),
@@ -399,6 +397,50 @@ class _ProfilePageState extends State<ProfilePage>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
+                              Text("My friends"),
+                              GestureDetector(
+                                  onTap: () {},
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.edit,
+                                        size: 14,
+                                      ),
+                                      SizedBox(
+                                        width: 5,
+                                      ),
+                                      Text("Edit")
+                                    ],
+                                  ))
+                            ],
+                          ),
+                          StreamBuilder<List<Animal>?>(
+                              stream: _animalRepo.watchAnimal(),
+                              builder: (c, as) {
+                                if (as.hasData && as.data != null && false) {
+                                  return Text(("data"));
+                                }
+                                return Container(
+                                  height: 60,
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    border: Border.all(color: Colors.black),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                      child: Text(
+                                    "you not have animal",
+                                    style: TextStyle(color: Colors.black26),
+                                  )),
+                                );
+                              }),
+                          SizedBox(
+                            height: 40,
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
                               Text("My interests"),
                               GestureDetector(
                                   onTap: () {},
@@ -503,7 +545,6 @@ class Controller extends GetxController {
 
   chaneOffset(double o) {
     offset.update((val) {
-      print(val);
       offset.value = o;
     });
   }

@@ -41,4 +41,11 @@ class Notifications {
       this.notificationId = 0,
       this.location,
       this.isSeen = false});
+
+  Map<String, dynamic> toJson() => {
+        "type": type.name,
+        "location": location?.toJson(),
+        "body": body,
+        "filInfo": fileId
+      };
 }

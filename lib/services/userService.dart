@@ -1,12 +1,19 @@
 import 'package:dog_datting_client/dao/AnimalDao.dart';
 import 'package:dog_datting_client/dao/StoryDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
+import 'package:dog_datting_client/db/AnimalSex.dart';
+import 'package:dog_datting_client/db/AnimalType.dart';
+import 'package:dog_datting_client/db/Gallery.dart';
+import 'package:dog_datting_client/db/Location.dart';
+import 'package:dog_datting_client/db/NotificationType.dart';
+import 'package:dog_datting_client/db/Notifications.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/models/Location.dart' as m;
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
 class UserService {
@@ -60,8 +67,27 @@ class UserService {
 
   Future<List<Animal>?> fetchAnimals(String owner) async {
     try {
-      var res = await _httpService.get("/fetchAnimals");
-      //todo
+      var res = await _httpService.get("/getAnimals");
+      List<Animal> result = [];
+      if (res.statusCode == 200) {
+        for (var a in (res.data as List<dynamic>)) {
+          result.add(
+            Animal(
+                name: a["name"],
+                type: AnimalType.values.firstWhere(
+                    (element) => element.name == a["type"] as String),
+                birthDay: a["birthDay"],
+                breed: a["breed"],
+                passed: a["passed"] as bool,
+                avatarId: a["avatarId"],
+                neutered: a["neutered"] as bool,
+                death: a["death"],
+                sex: AnimalSex.values
+                    .firstWhere((element) => element == a["sex"]),
+                description: a["description"]),
+          );
+        }
+      }
     } catch (e) {
       print(e);
     }
@@ -131,6 +157,124 @@ class UserService {
       }
     }
     return null;
+  }
+
+  Future<void> createNotification(
+      Notifications notifications, String sender) async {
+    try {
+      var res = await _httpService.post(
+          "/createNotification/$sender", notifications.toJson());
+    } catch (e) {
+      if (kDebugMode) {
+        print(e);
+      }
+    }
+  }
+
+  Future<List<Notifications>?> getNotifications(String user) async {
+    try {
+      var res = await _httpService.get("/getAllNotifications/$user");
+      if (res.statusCode == 200) {
+        List<Notifications> result = [];
+        for (var n in (res.data as List<dynamic>)) {
+          result.add(Notifications(
+              senderId: n["sender"],
+              time: n["time"] as int,
+              fileId: n["fileInfo"],
+              location: n["location"] != null
+                  ? Location(
+                      lon: n["location"]["lon"] as double,
+                      lat: n["location"]["lat"] as double)
+                  : null,
+              type: NotificationType.values
+                  .firstWhere((element) => element.name == n["type"]),
+              body: n["body"]));
+        }
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<List<String>?> getFriend(String user) async {
+    try {
+      var r = await _httpService.get("/getFriends/$user");
+      if (r.statusCode == 200) {
+        return (r.data as List<dynamic>).map((e) => e.toString()).toList();
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<Gallery?> updateGallery(Gallery gallery) async {
+    try {
+      var fileInfo = await _fileService.uploadMessageFile(gallery.fileInfo);
+      if (fileInfo != null) {
+        gallery.fileInfo = fileInfo;
+        var res = await _httpService.post(
+            "/updateGallery/${gallery.ownerId}", gallery.toJson());
+        if (res.statusCode == 200) {
+          gallery.id = res.data as int;
+          return gallery;
+        }
+      }
+    } catch (e) {
+      print(e.toString());
+    }
+    return null;
+  }
+
+  Future<User?> getUser(String user) async {
+    try {
+      var res = await _httpService.get("/getUser");
+      if (res.statusCode == 200) {
+        return User(
+            userId: user,
+            name: res.data["firstname"],
+            myFriend: true,
+            interests: (res.data["interests"] as String).split(",").toList(),
+            info: res.data["info"]);
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<List<Gallery>?> fetchGallery(String user) async {
+    try {
+      var res = await _httpService.get("getGallery/$user");
+      if (res.statusCode == 200) {
+        List<Gallery> result = [];
+        for (var g in res.data as List<dynamic>) {
+          result.add(Gallery(
+              id: g["id"] as int,
+              ownerId: g["user"],
+              fileInfo: g["fileInfo"],
+              time: g["time"] as int,
+              comment: g["comment"]));
+        }
+        return result;
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<bool> addFriend(String owner, String user) async {
+    try {
+      var res = await _httpService.post("/addFriend/$owner/$user", "");
+      if (res.statusCode == 200) {
+        return true;
+      }
+    } catch (e) {
+      print(e);
+    }
+    return false;
   }
 
   Future<bool> saveStory(Story story) async {

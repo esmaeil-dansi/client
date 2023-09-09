@@ -30,4 +30,9 @@ class Gallery {
       required this.time,
       this.comment = "",
       this.likedId = const []});
+
+  Map<String, dynamic> toJson() => {
+        'fileInfo': fileInfo,
+        'comment': comment,
+      };
 }

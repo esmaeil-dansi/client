@@ -59,9 +59,12 @@ class AccountService {
     }
   }
 
-  void shareLocation({required double latitude, required double longitude,required String uid}) {
-    _dio.post("/shareLocation/${uid}",
-        data: ShareLocation(longitude: longitude, latitude: latitude).toJson());
+  void shareLocation(
+      {required double latitude,
+      required double longitude,
+      required String uid}) {
+    _dio.post("/shareLocation/$uid",
+        data: ShareLocation(lon: longitude, lat: latitude).toJson());
 
     try {} catch (e) {}
   }
@@ -131,13 +134,13 @@ class SendVerificationCode {
 }
 
 class ShareLocation {
-  double latitude;
-  double longitude;
+  double lat;
+  double lon;
 
-  ShareLocation({required this.latitude, required this.longitude});
+  ShareLocation({required this.lat, required this.lon});
 
   Map<String, dynamic> toJson() => {
-        'latitude': latitude,
-        'longitude': longitude,
+        'lat': lat,
+        'lon': lon,
       };
 }

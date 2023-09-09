@@ -20,28 +20,49 @@ class AnimalAdapter extends TypeAdapter<Animal> {
       id: fields[0] as int,
       name: fields[1] as String,
       type: fields[2] as AnimalType,
-      ownerId: fields[3] as int,
-      createTime: fields[6] as int,
-      isDeleted: fields[5] as bool,
+      owner: fields[8] as String,
+      breed: fields[3] as String,
+      birthDay: fields[4] as String,
+      death: fields[9] as String,
+      uid: fields[13] as String,
+      neutered: fields[11] as bool,
+      avatarId: fields[6] as String,
+      passed: fields[10] as bool,
+      description: fields[7] as String,
+      sex: fields[5] as AnimalSex,
     );
   }
 
   @override
   void write(BinaryWriter writer, Animal obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(13)
+      ..writeByte(8)
+      ..write(obj.owner)
       ..writeByte(0)
       ..write(obj.id)
+      ..writeByte(13)
+      ..write(obj.uid)
       ..writeByte(1)
       ..write(obj.name)
       ..writeByte(2)
       ..write(obj.type)
       ..writeByte(3)
-      ..write(obj.ownerId)
+      ..write(obj.breed)
+      ..writeByte(4)
+      ..write(obj.birthDay)
       ..writeByte(5)
-      ..write(obj.isDeleted)
+      ..write(obj.sex)
       ..writeByte(6)
-      ..write(obj.createTime);
+      ..write(obj.avatarId)
+      ..writeByte(7)
+      ..write(obj.description)
+      ..writeByte(10)
+      ..write(obj.passed)
+      ..writeByte(9)
+      ..write(obj.death)
+      ..writeByte(11)
+      ..write(obj.neutered);
   }
 
   @override

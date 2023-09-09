@@ -59,8 +59,8 @@ class AccountService {
     }
   }
 
-  void shareLocation({required double latitude, required double longitude}) {
-    _dio.post("/shareLocation",
+  void shareLocation({required double latitude, required double longitude,required String uid}) {
+    _dio.post("/shareLocation/${uid}",
         data: ShareLocation(longitude: longitude, latitude: latitude).toJson());
 
     try {} catch (e) {}

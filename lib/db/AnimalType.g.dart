@@ -19,8 +19,8 @@ class AnimalTypeAdapter extends TypeAdapter<AnimalType> {
         return AnimalType.DOG;
       case 2:
         return AnimalType.HORSE;
-      case 3:
-        return AnimalType.OTHERS;
+      case 5:
+        return AnimalType.RABBIT;
       default:
         return AnimalType.CAT;
     }
@@ -38,8 +38,8 @@ class AnimalTypeAdapter extends TypeAdapter<AnimalType> {
       case AnimalType.HORSE:
         writer.writeByte(2);
         break;
-      case AnimalType.OTHERS:
-        writer.writeByte(3);
+      case AnimalType.RABBIT:
+        writer.writeByte(5);
         break;
     }
   }

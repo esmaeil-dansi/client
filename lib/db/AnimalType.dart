@@ -11,6 +11,6 @@ enum AnimalType {
   DOG,
   @HiveField(2)
   HORSE,
-  @HiveField(3)
-  OTHERS,
+  @HiveField(5)
+  RABBIT,
 }

@@ -1,20 +1,37 @@
 import 'dart:async';
-import 'dart:ffi';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:dog_datting_client/db/Animal.dart';
+import 'package:dog_datting_client/db/Gallery.dart';
+import 'package:dog_datting_client/db/Post.dart';
+import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:dog_datting_client/repo/postRepo.dart';
+import 'package:dog_datting_client/screen/AboutMePage.dart';
 import 'package:dog_datting_client/screen/CircleAvatr.dart';
+import 'package:dog_datting_client/screen/InterestsPage.dart';
+import 'package:dog_datting_client/screen/NewAnimal/NewAnimalFirstPage.dart';
+import 'package:dog_datting_client/screen/NewPostPage.dart';
+import 'package:animate_gradient/animate_gradient.dart';
+import 'package:dog_datting_client/screen/galleryComment.dart';
+import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
+import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
+import 'package:shimmer/shimmer.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({Key? key}) : super(key: key);
+  final String userId;
+  final String name;
+
+  const ProfilePage({required this.userId, required this.name, Key? key})
+      : super(key: key);
 
   @override
   _ProfilePageState createState() => _ProfilePageState();
@@ -29,12 +46,13 @@ class _ProfilePageState extends State<ProfilePage>
 
   var _accountRepo = GetIt.I.get<AccountRepo>();
   var _animalRepo = GetIt.I.get<AnimalRepo>();
+  var _postRepo = GetIt.I.get<PostRepo>();
 
   final controller = Get.put(Controller());
 
   late Animation<double> _translateButton;
 
-  var _translateButtonValue = (56.0).obs;
+  final _translateButtonValue = (56.0).obs;
 
   late final AnimationController _animationController2 = AnimationController(
     duration: const Duration(milliseconds: 500),
@@ -118,15 +136,17 @@ class _ProfilePageState extends State<ProfilePage>
                         _translateButtonValue * 2,
                         0.0,
                       ),
-                      child: const Directionality(
+                      child: Directionality(
                         textDirection: TextDirection.rtl,
                         child: FloatingActionButton.extended(
-                            label: Text("Add photo to gallery"),
-                            onPressed: null,
-                            backgroundColor: Colors.black12,
-                            icon: Icon(
+                            label: const Text("change profile"),
+                            onPressed: () {
+                              showSelectImage(setAvatar: true);
+                            },
+                            backgroundColor: Colors.blue,
+                            icon: const Icon(
                               CupertinoIcons.person,
-                              color: Colors.lightGreenAccent,
+                              color: Colors.white,
                             )),
                       ),
                     ),
@@ -140,18 +160,20 @@ class _ProfilePageState extends State<ProfilePage>
                         _translateButtonValue * 1.0,
                         0.0,
                       ),
-                      child: const Directionality(
+                      child: Directionality(
                         textDirection: TextDirection.rtl,
                         child: FloatingActionButton.extended(
-                            label: Text("Add photo to gallery"),
-                            onPressed: null,
-                            backgroundColor: Colors.white10,
-                            icon: Icon(CupertinoIcons.photo)),
+                            label: const Text("Add photo to gallery"),
+                            onPressed: () {
+                              showSelectImage(setAvatar: false);
+                            },
+                            backgroundColor: Colors.blueAccent,
+                            icon: const Icon(CupertinoIcons.photo)),
                       ),
                     ),
             ),
             FloatingActionButton(
-                backgroundColor: Colors.green,
+                backgroundColor: Colors.indigo,
                 onPressed: _animate,
                 isExtended: true,
                 child: IconButton(
@@ -186,355 +208,548 @@ class _ProfilePageState extends State<ProfilePage>
         controller: _scrollController,
         slivers: <Widget>[
           SliverAppBar(
-              pinned: true,
+              leading: SizedBox.shrink(),
+              pinned: false,
               expandedHeight: 300.0,
-              backgroundColor: Colors.blueGrey,
-              flexibleSpace: Obx(() => AnimatedSwitcher(
-                  transitionBuilder:
-                      (Widget child, Animation<double> animation) {
-                    return ScaleTransition(scale: animation, child: child);
-                  },
-                  duration: const Duration(milliseconds: 100),
-                  child: controller.offset > 230
-                      ? FlexibleSpaceBar(
-                          key: const Key("1"),
-                          title: FutureBuilder<String?>(
-                              future:
-                                  _userRepo.getName(_accountRepo.currentUserId),
-                              builder: (context, snapshot) {
-                                return Text(snapshot.data ?? "",
-                                    style: const TextStyle(fontSize: 20),
-                                    textScaleFactor: 1);
-                              }),
-                          centerTitle: false,
-                        )
-                      : FlexibleSpaceBar(
-                          key: const Key("2"),
-                          expandedTitleScale: 2,
-                          title: Container(
-                              width: max(90 - controller.offset.value, 60),
-                              height: max(90 - controller.offset.value, 60),
-                              child: Avatar(
-                                _accountRepo.currentUserId,
-                                r: 50,
-                              )),
-                          centerTitle: true,
-                        )))),
-          SliverToBoxAdapter(
-            child: Container(
-              color: Colors.blueGrey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: <Widget>[
-                  Container(
-                    width: double.infinity,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(20.0),
-                        topRight: Radius.circular(20.0),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(10.0),
-                      child: Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(3.0),
-                            child: Align(
-                              alignment: Alignment.topLeft,
-                              child: FutureBuilder<String?>(
-                                future: _userRepo
-                                    .getName(_accountRepo.currentUserId),
-                                builder: (c, s) {
-                                  return Text(
-                                    s.data ?? "",
-                                    style: TextStyle(
-                                        fontSize: 20,
-                                        fontStyle: FontStyle.italic,
-                                        fontWeight: FontWeight.bold),
-                                  );
-                                },
+              // backgroundColor: Colors.lightGreen,
+              flexibleSpace: Obx(() => FlexibleSpaceBar(
+                    key: const Key("1"),
+                    titlePadding:
+                        controller.offset > 240 ? null : EdgeInsets.zero,
+                    expandedTitleScale: 1.6,
+                    collapseMode: CollapseMode.parallax,
+                    title: controller.offset > 240
+                        ? const SizedBox()
+                        : GestureDetector(
+                            onTap: () {
+                              showSelectImage(setAvatar: true);
+                            },
+                            child: AnimateGradient(
+                              primaryColors: [
+                                Colors.greenAccent,
+                                Colors.green.shade100,
+                                Colors.white,
+                              ],
+                              secondaryColors: const [
+                                Colors.greenAccent,
+                                Colors.blueAccent,
+                                Colors.white,
+                              ],
+                              child: Stack(
+                                children: [
+                                  Obx(() => Positioned(
+                                        bottom: -controller.offset.value / 2,
+                                        left: 0,
+                                        right: 0,
+                                        child: Center(
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(8.0),
+                                            child: SizedBox(
+                                                width: max(
+                                                    120 -
+                                                        controller.offset.value,
+                                                    150),
+                                                height: max(
+                                                    125 -
+                                                        controller.offset.value,
+                                                    150),
+                                                child: Avatar(
+                                                  _accountRepo.currentUserId,
+                                                  r: 60,
+                                                )),
+                                          ),
+                                        ),
+                                      )),
+                                  // SizedBox(height: 20,)
+                                ],
                               ),
                             ),
                           ),
-                          SizedBox(
-                            height: 40,
+                    centerTitle: controller.offset < 240,
+                  ))),
+          SliverToBoxAdapter(
+            child: Container(
+              color: Colors.white,
+              child: StreamBuilder<User?>(
+                  stream: _userRepo.watchUser(_accountRepo.currentUserId),
+                  builder: (context, userSnapshot) {
+                    User user = userSnapshot.data ??
+                        User(userId: widget.userId, name: widget.name);
+                    return Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: <Widget>[
+                        Container(
+                          width: double.infinity,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(20.0),
+                              topRight: Radius.circular(20.0),
+                            ),
                           ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text("My Animal"),
-                              GestureDetector(
-                                  onTap: () {},
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        IconData(0xe4a1,
-                                            fontFamily: 'MaterialIcons'),
-                                        size: 14,
-                                      ),
-                                      SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text("add")
-                                    ],
-                                  ))
-                            ],
-                          ),
-                          StreamBuilder<List<Animal>?>(
-                              stream: _animalRepo.watchAnimal(),
-                              builder: (c, as) {
-                                if (as.hasData && as.data != null && false) {
-                                  return Text(("data"));
-                                }
-                                return Container(
-                                  height: 60,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(color: Colors.black),
-                                    borderRadius: BorderRadius.circular(10),
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 10, right: 10),
+                            child: Column(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(3.0),
+                                  child: Align(
+                                    alignment: Alignment.topLeft,
+                                    child: Text(
+                                      widget.name,
+                                      style: const TextStyle(
+                                          fontSize: 20,
+                                          fontStyle: FontStyle.italic,
+                                          fontWeight: FontWeight.bold),
+                                    ),
                                   ),
-                                  child: Center(
-                                      child: Text(
-                                    "you not have animal",
-                                    style: TextStyle(color: Colors.black26),
-                                  )),
-                                );
-                              }),
-                          SizedBox(
-                            height: 40,
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text("About me"),
-                              GestureDetector(
-                                  onTap: () {},
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.edit,
-                                        size: 14,
+                                ),
+                                const SizedBox(
+                                  height: 20,
+                                ),
+                                _buildSection(
+                                    title: "My Animal",
+                                    buttonText: "add",
+                                    body: StreamBuilder<List<Animal>?>(
+                                        stream: _animalRepo.watchMyAnimal(),
+                                        builder: (c, as) {
+                                          if (as.hasData &&
+                                              as.data != null &&
+                                              as.data!.isNotEmpty) {
+                                            return LimitedBox(
+                                              maxHeight: 290,
+                                              child: ListView.builder(
+                                                  scrollDirection:
+                                                      Axis.horizontal,
+                                                  itemCount: as.data!.length,
+                                                  shrinkWrap: true,
+                                                  itemBuilder: (c, i) {
+                                                    return _buildAnimalUi(
+                                                        as.data![i]);
+                                                  }),
+                                            );
+                                          }
+                                          return Container(
+                                            height: 60,
+                                            width: double.infinity,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              border: Border.all(
+                                                  color: Colors.black),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                            child: const Center(
+                                                child: Text(
+                                              "you not have animal",
+                                              style: TextStyle(
+                                                  color: Colors.black26),
+                                            )),
+                                          );
+                                        }),
+                                    iconData: const IconData(0xe4a1,
+                                        fontFamily: 'MaterialIcons'),
+                                    onTap: () =>
+                                        Get.to(() => NewAnimalFirstPage())),
+                                _buildSection(
+                                    title: "About me",
+                                    buttonText: "Edit",
+                                    body: Container(
+                                      height: 60,
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        border: Border.all(color: Colors.black),
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
-                                      SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text("Edit")
-                                    ],
-                                  ))
-                            ],
+                                      child: Center(
+                                          child: Text(
+                                        (user.info?.isNotEmpty ?? false)
+                                            ? user.info!
+                                            : "your description",
+                                        style: const TextStyle(
+                                            color: Colors.black),
+                                      )),
+                                    ),
+                                    iconData: Icons.edit,
+                                    onTap: () => Get.to(() => AboutMePage(
+                                          text: user.info??"",
+                                        ))),
+                                StreamBuilder<List<Gallery>?>(
+                                    stream: _userRepo.watchGallery(
+                                        _accountRepo.currentUserId),
+                                    builder: (context, snapshot) {
+                                      return _buildSection(
+                                          title: "My gallery",
+                                          buttonText: "Add a photo",
+                                          body: snapshot.hasData &&
+                                                  snapshot.data != null &&
+                                                  snapshot.data!.isNotEmpty
+                                              ? LimitedBox(
+                                                  maxHeight: 200,
+                                                  child: ListView.builder(
+                                                      scrollDirection:
+                                                          Axis.horizontal,
+                                                      itemCount:
+                                                          snapshot.data!.length,
+                                                      itemBuilder: (c, index) {
+                                                        return _buildGalleryUi(
+                                                            snapshot
+                                                                .data![index]);
+                                                      }),
+                                                )
+                                              : Container(
+                                                  height: 60,
+                                                  width: double.infinity,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white,
+                                                    border: Border.all(
+                                                        color: Colors.black),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
+                                                  ),
+                                                  child: const Center(
+                                                      child: Text(
+                                                    "your gallery is empty",
+                                                    style: TextStyle(
+                                                        color: Colors.black26),
+                                                  )),
+                                                ),
+                                          iconData: Icons.camera_alt,
+                                          onTap: () {
+                                            showSelectImage();
+                                          });
+                                    }),
+                                _buildSection(
+                                    title: "My friends",
+                                    buttonText: "Add a friends",
+                                    body: StreamBuilder<List<Animal>?>(
+                                        stream: _animalRepo.watchMyAnimal(),
+                                        builder: (c, as) {
+                                          if (as.hasData &&
+                                              as.data != null &&
+                                              false) {
+                                            return Text(("data"));
+                                          }
+                                          return Container(
+                                            height: 60,
+                                            width: double.infinity,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              border: Border.all(
+                                                  color: Colors.black),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                            child: const Center(
+                                                child: Text(
+                                              "you not have animal",
+                                              style: TextStyle(
+                                                  color: Colors.black26),
+                                            )),
+                                          );
+                                        }),
+                                    iconData: Icons.edit,
+                                    onTap: () => Get.to(() => AboutMePage(
+                                          text: "",
+                                        ))),
+                                _buildSection(
+                                    title: "My interests",
+                                    buttonText: "Edit",
+                                    body: user.interests?.isNotEmpty ?? false
+                                        ? Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              border: Border.all(
+                                                  color: Colors.black),
+                                              borderRadius:
+                                                  BorderRadius.circular(5),
+                                            ),
+                                            child: LimitedBox(
+                                              maxHeight: 100,
+                                              child: ListView.builder(
+                                                  itemCount:
+                                                      user.interests!.length,
+                                                  itemBuilder: (c, index) {
+                                                    return Text(
+                                                        user.interests![index]);
+                                                  }),
+                                            ),
+                                          )
+                                        : Container(
+                                            height: 60,
+                                            width: double.infinity,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              border: Border.all(
+                                                  color: Colors.black),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                            child: const Center(
+                                                child: Text(
+                                              "you not have animal",
+                                              style: TextStyle(
+                                                  color: Colors.black26),
+                                            )),
+                                          ),
+                                    iconData: Icons.edit,
+                                    onTap: () => Get.to(() => InterestsPage(
+                                          user: user,
+                                        ))),
+                                _buildSection(
+                                    title: "My posts",
+                                    buttonText: "Add new post",
+                                    body: StreamBuilder<List<Post>?>(
+                                        stream: _postRepo.watchMaPosts(
+                                            _accountRepo.currentUserId),
+                                        builder: (c, as) {
+                                          if (as.hasData &&
+                                              as.data != null &&
+                                              as.data!.isNotEmpty) {
+                                            return LimitedBox(
+                                              maxHeight: 200,
+                                              maxWidth: double.infinity,
+                                              child: ListView.builder(
+                                                  scrollDirection:
+                                                      Axis.horizontal,
+                                                  itemCount: as.data!.length,
+                                                  itemBuilder: (c, index) {
+                                                    return SizedBox(
+                                                        width: 250,
+                                                        child: _buildPostUi(
+                                                            as.data![index]));
+                                                  }),
+                                            );
+                                          }
+                                          return Container(
+                                            height: 60,
+                                            width: double.infinity,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              border: Border.all(
+                                                  color: Colors.black),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                            child: const Center(
+                                                child: Text(
+                                              "you not have a post",
+                                              style: TextStyle(
+                                                  color: Colors.black26),
+                                            )),
+                                          );
+                                        }),
+                                    iconData: Icons.edit,
+                                    onTap: () =>
+                                        Get.to(() => const NewPostPage())),
+                                const SizedBox(
+                                  height: 50,
+                                )
+                              ],
+                            ),
                           ),
-                          StreamBuilder<List<Animal>?>(
-                              stream: _animalRepo.watchAnimal(),
-                              builder: (c, as) {
-                                if (as.hasData && as.data != null && false) {
-                                  return Text(("data"));
-                                }
-                                return Container(
-                                  height: 60,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(color: Colors.black),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Center(
-                                      child: Text(
-                                    "you not have animal",
-                                    style: TextStyle(color: Colors.black26),
-                                  )),
-                                );
-                              }),
-                          SizedBox(
-                            height: 40,
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text("My gallery"),
-                              GestureDetector(
-                                  onTap: () {},
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.camera_alt_outlined,
-                                        size: 14,
-                                      ),
-                                      SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text("Add a photo")
-                                    ],
-                                  ))
-                            ],
-                          ),
-                          StreamBuilder<List<Animal>?>(
-                              stream: _animalRepo.watchAnimal(),
-                              builder: (c, as) {
-                                if (as.hasData && as.data != null && false) {
-                                  return Text(("data"));
-                                }
-                                return Container(
-                                  height: 80,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(color: Colors.black),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Center(
-                                      child: Text(
-                                    "you not have animal",
-                                    style: TextStyle(color: Colors.black26),
-                                  )),
-                                );
-                              }),
-                          SizedBox(
-                            height: 40,
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text("My friends"),
-                              GestureDetector(
-                                  onTap: () {},
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.edit,
-                                        size: 14,
-                                      ),
-                                      SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text("Edit")
-                                    ],
-                                  ))
-                            ],
-                          ),
-                          StreamBuilder<List<Animal>?>(
-                              stream: _animalRepo.watchAnimal(),
-                              builder: (c, as) {
-                                if (as.hasData && as.data != null && false) {
-                                  return Text(("data"));
-                                }
-                                return Container(
-                                  height: 60,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(color: Colors.black),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Center(
-                                      child: Text(
-                                    "you not have animal",
-                                    style: TextStyle(color: Colors.black26),
-                                  )),
-                                );
-                              }),
-                          SizedBox(
-                            height: 40,
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text("My interests"),
-                              GestureDetector(
-                                  onTap: () {},
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.edit,
-                                        size: 14,
-                                      ),
-                                      SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text("Edit")
-                                    ],
-                                  ))
-                            ],
-                          ),
-                          StreamBuilder<List<Animal>?>(
-                              stream: _animalRepo.watchAnimal(),
-                              builder: (c, as) {
-                                if (as.hasData && as.data != null && false) {
-                                  return Text(("data"));
-                                }
-                                return Container(
-                                  height: 80,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(color: Colors.black),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Center(
-                                      child: Text(
-                                    "you not have animal",
-                                    style: TextStyle(color: Colors.black26),
-                                  )),
-                                );
-                              }),
-                          SizedBox(
-                            height: 40,
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text("My posts"),
-                              GestureDetector(
-                                  onTap: () {},
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.edit,
-                                        size: 14,
-                                      ),
-                                      SizedBox(
-                                        width: 5,
-                                      ),
-                                      Text("Edit")
-                                    ],
-                                  ))
-                            ],
-                          ),
-                          StreamBuilder<List<Animal>?>(
-                              stream: _animalRepo.watchAnimal(),
-                              builder: (c, as) {
-                                if (as.hasData && as.data != null && false) {
-                                  return Text(("data"));
-                                }
-                                return Container(
-                                  height: 80,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(color: Colors.black),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Center(
-                                      child: Text(
-                                    "you not have animal",
-                                    style: TextStyle(color: Colors.black26),
-                                  )),
-                                );
-                              }),
-                          SizedBox(
-                            height: 80,
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                        ),
+                      ],
+                    );
+                  }),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void showSelectImage({bool setAvatar = false}) {
+    showSelectImageBottomSheet((path) {
+      if (setAvatar) {
+        _accountRepo.changeAvatar(path);
+      } else {
+        // Get.back();
+        Get.to(() => GalleryComment(
+              filePath: path,
+            ));
+      }
+    });
+  }
+
+  Widget _buildSection(
+      {required String title,
+      required String buttonText,
+      required Widget body,
+      required IconData iconData,
+      required Function onTap}) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 17),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(title),
+              GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () => onTap(),
+                  child: Row(
+                    children: [
+                      Icon(
+                        iconData,
+                        size: 21,
+                      ),
+                      const SizedBox(
+                        width: 5,
+                      ),
+                      Text(
+                        buttonText,
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.normal),
+                      )
+                    ],
+                  ))
+            ],
+          ),
+          body
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGalleryUi(Gallery gallery) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(
+            //<-- SEE HERE
+            width: 1,
+          ),
+        ),
+        child: gallery.fileInfo.startsWith("http")
+            ? Image.network(gallery.fileInfo)
+            : Stack(
+                alignment: Alignment.center,
+                children: [
+                  ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: Image.file(File(gallery.fileInfo))),
+                  const Center(
+                    child: CircularProgressIndicator(),
+                  )
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildPostUi(Post post) {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(
+            //<-- SEE HERE
+            width: 1,
+          ),
+        ),
+        child: ImageSlideshow(
+          autoPlayInterval: 4000,
+          isLoop: true,
+          children: post.fileUuids
+              .map((e) => ClipRRect(
+                  borderRadius: BorderRadius.circular(5),
+                  child: FutureBuilder<File?>(
+                    future: _fileRepo.getFile(e),
+                    builder: (c, f) {
+                      if (f.hasData && f.data != null) {
+                        return Image(
+                          image: Image.file(f.data!).image,
+                          fit: BoxFit.fill,
+                        );
+                      }
+                      return _buildLoader();
+                    },
+                  )))
+              .toList(),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnimalUi(Animal animal) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Colors.black),
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            animal.id == 0
+                ? Stack(
+                    fit: StackFit.passthrough,
+                    alignment: Alignment.center,
+                    children: [
+                      Image.file(
+                        File(
+                          animal.avatarId,
+                        ),
+                        height: 180,
+                        fit: BoxFit.fill,
+                        width: 220,
+                      ),
+                      const Align(
+                        alignment: Alignment.center,
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    ],
+                  )
+                : Image.network(animal.avatarId),
+            Padding(
+              padding: const EdgeInsets.only(
+                top: 10,
+                left: 3,
+              ),
+              child: Text(
+                animal.name,
+                style: const TextStyle(color: Colors.black, fontSize: 18),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(
+                top: 10,
+                left: 3,
+              ),
+              child: Text(
+                "${animal.type}\n${animal.sex.name},${animal.breed}\n${animal.birthDay}",
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoader() {
+    return Shimmer.fromColors(
+      baseColor: Colors.blueGrey,
+      highlightColor: Colors.blueGrey.shade100,
+      child: Container(
+        decoration: BoxDecoration(
+            color: Colors.blueGrey, borderRadius: BorderRadius.circular(5)),
+        width: 200.0,
+        height: 150.0,
+        child: const SizedBox(
+          width: 200.0,
+          height: 150.0,
+        ),
       ),
     );
   }

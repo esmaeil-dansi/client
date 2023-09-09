@@ -11,11 +11,16 @@ import 'package:dog_datting_client/dao/StoryDao.dart';
 import 'package:dog_datting_client/dao/UserDao.dart';
 import 'package:dog_datting_client/db/Account.dart';
 import 'package:dog_datting_client/db/Animal.dart';
+import 'package:dog_datting_client/db/AnimalSex.dart';
 import 'package:dog_datting_client/db/AnimalType.dart';
 import 'package:dog_datting_client/db/Chat.dart';
 import 'package:dog_datting_client/db/Comment.dart';
 import 'package:dog_datting_client/db/Doctor.dart';
 import 'package:dog_datting_client/db/FileInfo.dart';
+import 'package:dog_datting_client/db/Gallery.dart';
+import 'package:dog_datting_client/db/NotificationType.dart';
+import 'package:dog_datting_client/db/Notifications.dart';
+import 'package:dog_datting_client/db/Interests.dart';
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Message.dart';
 import 'package:dog_datting_client/db/MessageType.dart';
@@ -70,6 +75,11 @@ Future<void> setupDI() async {
   Hive.registerAdapter(DoctorAdapter());
   Hive.registerAdapter(StoryAdapter());
   Hive.registerAdapter(LocationAdapter());
+  Hive.registerAdapter(AnimalSexAdapter());
+  Hive.registerAdapter(GalleryAdapter());
+  Hive.registerAdapter(InterestsAdapter());
+  Hive.registerAdapter(NotificationsAdapter());
+  Hive.registerAdapter(NotificationTypeAdapter());
 
   GetIt.I.registerSingleton<DoctorDao>(DoctorDao());
   GetIt.I.registerSingleton<StoryDao>(StoryDao());

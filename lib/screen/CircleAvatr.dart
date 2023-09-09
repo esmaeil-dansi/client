@@ -31,7 +31,7 @@ class Avatar extends StatelessWidget {
           }
           return CircleAvatar(
             maxRadius: r,
-            child: Icon(CupertinoIcons.person),
+            child: Icon(CupertinoIcons.person,size: r,),
           );
         });
   }

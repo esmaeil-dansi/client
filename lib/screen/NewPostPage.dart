@@ -9,6 +9,7 @@ import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/I18N.dart';
 import 'package:dog_datting_client/screen/stateSelectionPage.dart';
 import 'package:dog_datting_client/services/postService.dart';
+import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -225,23 +226,9 @@ class _NewPostPageState extends State<NewPostPage> {
                             color: Colors.black12),
                         child: IconButton(
                             onPressed: () {
-                              final RelativeRect position =
-                                  buttonMenuPosition(context);
-                              showMenu(
-                                  context: context,
-                                  position: position,
-                                  items: [
-                                    PopupMenuItem<int>(
-                                      value: 0,
-                                      child:
-                                          Text(_i18n.get("select-gallery")),
-                                    ),
-                                    PopupMenuItem<int>(
-                                      value: 1,
-                                      child: Text(_i18n.get("open_camera")),
-                                    ),
-                                  ]).then(
-                                  (value) => _handelAttachImage(value ?? 2));
+                              showSelectImageBottomSheet((_) {
+                                _handelAttachImage(_);
+                              });
                             },
                             icon: const Center(
                               child: Icon(
@@ -313,8 +300,8 @@ class _NewPostPageState extends State<NewPostPage> {
                                                   decoration: BoxDecoration(
                                                       color: Colors.white60,
                                                       borderRadius:
-                                                          BorderRadius
-                                                              .circular(50)),
+                                                          BorderRadius.circular(
+                                                              50)),
                                                   child: IconButton(
                                                     icon: const Icon(
                                                       CupertinoIcons.clear,
@@ -326,8 +313,7 @@ class _NewPostPageState extends State<NewPostPage> {
                                                           _selectedFilePaths
                                                               .value;
                                                       p.removeAt(index);
-                                                      _selectedFilePaths
-                                                          .add(p);
+                                                      _selectedFilePaths.add(p);
                                                     },
                                                   ),
                                                 ),
@@ -338,8 +324,7 @@ class _NewPostPageState extends State<NewPostPage> {
                                   )
                                 : SizedBox(
                                     height:
-                                        MediaQuery.of(context).size.height /
-                                            2,
+                                        MediaQuery.of(context).size.height / 2,
                                     child: const Center(
                                         child: Text(
                                             "not have image to your post")),
@@ -371,8 +356,7 @@ class _NewPostPageState extends State<NewPostPage> {
                                 Location(lat: coords!.lat, lon: coords!.lon),
                             type: postType,
                           );
-                          var res =
-                              await _postService.uploadPostToServer(post);
+                          var res = await _postService.uploadPostToServer(post);
                           _startUploadPost.add(false);
                           if (res != null) {
                             _postDao.save(post
@@ -386,7 +370,7 @@ class _NewPostPageState extends State<NewPostPage> {
                                 backgroundColor: Colors.blueAccent,
                                 textColor: Colors.white,
                                 fontSize: 16.0);
-                            Navigator.of(context);
+                            Navigator.of(context).pop();
                           } else {
                             Fluttertoast.showToast(
                                 msg: "error ! please try later",
@@ -410,7 +394,7 @@ class _NewPostPageState extends State<NewPostPage> {
                               }
                               return Text(
                                 _i18n.get("Submit Post"),
-                                style: TextStyle(fontSize: 18),
+                                style: const TextStyle(fontSize: 18),
                               );
                             })),
                   ),
@@ -423,37 +407,9 @@ class _NewPostPageState extends State<NewPostPage> {
     );
   }
 
-  void _handelAttachImage(int key) async {
-    if (key == 0) {
-      FilePickerResult? result =
-          await FilePicker.platform.pickFiles(allowMultiple: true);
-
-      if (result != null && result.files.isNotEmpty) {
-        _selectedFilePaths.add(result.files.map((e) => e.path!).toList());
-      }
-      ;
-    } else if (key == 1) {
-      var res = await ImagePicker().pickImage(source: ImageSource.camera);
-      if (res != null) {
-        List<String> f = _selectedFilePaths.value;
-        f.add(res.path);
-        _selectedFilePaths.add(f);
-      }
-    }
-  }
-
-  RelativeRect buttonMenuPosition(BuildContext context) {
-    final RenderBox bar = context.findRenderObject() as RenderBox;
-    final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox;
-    const Offset offset = Offset.zero;
-    final RelativeRect position = RelativeRect.fromRect(
-      Rect.fromPoints(
-        bar.localToGlobal(bar.size.bottomLeft(offset), ancestor: overlay),
-        bar.localToGlobal(bar.size.bottomLeft(offset), ancestor: overlay),
-      ),
-      offset & overlay.size,
-    );
-    return position;
+  void _handelAttachImage(String path) {
+    List<String> f = _selectedFilePaths.value;
+    f.add(path);
+    _selectedFilePaths.add(f);
   }
 }

@@ -1,3 +1,4 @@
+import 'package:dog_datting_client/db/AnimalSex.dart';
 import 'package:dog_datting_client/db/AnimalType.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
 
@@ -7,8 +8,14 @@ part 'Animal.g.dart';
 
 @HiveType(typeId: ANIMAL_DB_ID)
 class Animal {
+  @HiveField(8)
+  String owner;
+
   @HiveField(0)
   int id;
+
+  @HiveField(13)
+  String uid;
 
   @HiveField(1)
   String name;
@@ -17,19 +24,54 @@ class Animal {
   AnimalType type;
 
   @HiveField(3)
-  int ownerId;
+  String breed;
+
+  @HiveField(4)
+  String birthDay;
 
   @HiveField(5)
-  bool isDeleted;
+  AnimalSex sex;
 
   @HiveField(6)
-  int createTime;
+  String avatarId;
+
+  @HiveField(7)
+  String description;
+
+  @HiveField(10)
+  bool passed;
+
+  @HiveField(9)
+  String death;
+
+  @HiveField(11)
+  bool neutered;
 
   Animal(
-      {required this.id,
-      required this.name,
-      required this.type,
-      required this.ownerId,
-      required this.createTime,
-      this.isDeleted = false});
+      {this.id = 0,
+      this.name = "",
+      this.type = AnimalType.CAT,
+      this.owner = "",
+      this.breed = "",
+      this.birthDay = '',
+      this.death = '',
+      this.uid = "",
+      this.neutered = false,
+      this.avatarId = "",
+      this.passed = false,
+      this.description = "",
+      this.sex = AnimalSex.Female});
+
+  Map<String, dynamic> toJson() => {
+        'owner': owner,
+        'name': name,
+        'description': description,
+        'type': type.name,
+        'avatarId': avatarId,
+        'breed': breed,
+        "sex": sex.name,
+        "passed": passed,
+        "death": death,
+        "birthDay": birthDay
+      };
 }

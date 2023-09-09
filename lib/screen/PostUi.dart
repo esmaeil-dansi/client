@@ -24,6 +24,7 @@ class PostUi extends StatelessWidget {
   final bool showFavorite;
   final bool showDelete;
   final bool showAvatar;
+  final bool showComment;
 
   PostUi(
       {super.key,
@@ -31,7 +32,8 @@ class PostUi extends StatelessWidget {
       this.showSendMessage = false,
       this.showDelete = false,
       this.showFavorite = true,
-      this.showAvatar = true});
+      this.showAvatar = true,
+      this.showComment = true});
 
   final _fileRepo = GetIt.I.get<FileRepo>();
   final _userService = GetIt.I.get<UserService>();
@@ -151,37 +153,38 @@ class PostUi extends StatelessWidget {
                     ],
                   ),
                 ),
-                Center(child: Text(post.description)),
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      IconButton(
-                        tooltip: "comment",
-                        icon: const Icon(CupertinoIcons.chat_bubble_2),
-                        onPressed: () {
-                          Navigator.of(context).push(MaterialPageRoute(
-                              builder: (c) => CommentsPage(
-                                  postId: post.postId!.toString())));
-                        },
-                      ),
-                      if (showSendMessage)
+                if (showComment) Center(child: Text(post.description)),
+                if (showComment)
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
                         IconButton(
-                          tooltip: "message",
-                          icon: const Icon(
-                            CupertinoIcons.conversation_bubble,
-                            size: 20,
-                          ),
+                          tooltip: "comment",
+                          icon: const Icon(CupertinoIcons.chat_bubble_2),
                           onPressed: () {
                             Navigator.of(context).push(MaterialPageRoute(
-                                builder: (c) =>
-                                    ChatPage(chatId: post.ownerId)));
+                                builder: (c) => CommentsPage(
+                                    postId: post.postId!.toString())));
                           },
                         ),
-                    ],
-                  ),
-                )
+                        if (showSendMessage)
+                          IconButton(
+                            tooltip: "message",
+                            icon: const Icon(
+                              CupertinoIcons.conversation_bubble,
+                              size: 20,
+                            ),
+                            onPressed: () {
+                              Navigator.of(context).push(MaterialPageRoute(
+                                  builder: (c) =>
+                                      ChatPage(chatId: post.ownerId)));
+                            },
+                          ),
+                      ],
+                    ),
+                  )
               ],
             )
           ],

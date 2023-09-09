@@ -7,9 +7,12 @@ import 'package:dog_datting_client/screen/CircleAvatr.dart';
 import 'package:dog_datting_client/screen/DoctorPage.dart';
 import 'package:dog_datting_client/screen/HomePage.dart';
 import 'package:dog_datting_client/screen/MyPostPage.dart';
+import 'package:dog_datting_client/screen/NotificationPage.dart';
+import 'package:dog_datting_client/screen/ProfilePage.dart';
 import 'package:dog_datting_client/screen/SettingPage.dart';
 import 'package:dog_datting_client/screen/ShopPage.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
+import 'package:get/get.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:rxdart/rxdart.dart';
@@ -27,12 +30,24 @@ class _HomePageState extends State<ScreenPage> {
   final List<Widget> _pages = <Widget>[];
   final _accountRepo = GetIt.I.get<AccountRepo>();
 
+  final _locationUtils = GetIt.I.get<LocationUtils>();
+
+  final _locationEnabled = false.obs;
+
+  Future<void> _checkLocation() async {
+    var res = await _locationUtils.shareLocation();
+    _locationEnabled.update((val) {
+      _locationEnabled.value = res;
+    });
+  }
+
   @override
   void initState() {
+    _checkLocation();
     _pages.add(const HomePage());
     // _pages.add(const ShopPage());
     _pages.add(const DoctorPage());
-    _pages.add(const SettingPage());
+    _pages.add(ProfilePage(userId: _accountRepo.currentUserId ?? "", name: ""));
     super.initState();
   }
 
@@ -43,25 +58,20 @@ class _HomePageState extends State<ScreenPage> {
         backgroundColor: Colors.indigoAccent,
         leading: GestureDetector(
           child: Padding(
-            padding: EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(8.0),
             child: Avatar(GetIt.I.get<AccountRepo>().currentUserId),
           ),
           // onTap: () => Navigator.push(
           //     context, MaterialPageRoute(builder: (c) => const SettingPage())),
         ),
         actions: [
-          FutureBuilder<bool>(
-              future: GetIt.I.get<LocationUtils>().shareLocation(),
-              builder: (context, snapshot) {
-                return IconButton(
-                    onPressed: () {},
-                    icon: Icon(
-                      CupertinoIcons.location_solid,
-                      color: (snapshot.hasData && (snapshot.data ?? false))
-                          ? Colors.limeAccent
-                          : Colors.white30,
-                    ));
-              }),
+          Obx(() => IconButton(
+              onPressed: () {},
+              icon: Icon(
+                CupertinoIcons.location_solid,
+                color:
+                    _locationEnabled.value ? Colors.limeAccent : Colors.white30,
+              ))),
           IconButton(
               onPressed: () {
                 Navigator.push(context,
@@ -69,6 +79,14 @@ class _HomePageState extends State<ScreenPage> {
               },
               icon: const Icon(
                 CupertinoIcons.chat_bubble_2_fill,
+                color: Colors.amberAccent,
+              )),
+          IconButton(
+              onPressed: () {
+                Get.to(() => NotificationPage());
+              },
+              icon: const Icon(
+                Icons.notifications,
                 color: Colors.amberAccent,
               )),
         ],
@@ -83,7 +101,7 @@ class _HomePageState extends State<ScreenPage> {
         notchMargin: 5.0,
         clipBehavior: Clip.antiAlias,
         child: Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: Colors.blue,
             border: Border(
               top: BorderSide(
@@ -114,7 +132,10 @@ class _HomePageState extends State<ScreenPage> {
                               IconData(0xf0597, fontFamily: 'MaterialIcons')),
                           label: 'Doctor'),
                       BottomNavigationBarItem(
-                          icon: Avatar(_accountRepo.currentUserId,r: 25,),
+                          icon: Avatar(
+                            _accountRepo.currentUserId,
+                            r: 25,
+                          ),
                           label: 'MyPost')
                     ]);
               }),

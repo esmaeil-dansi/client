@@ -17,19 +17,31 @@ class UserAdapter extends TypeAdapter<User> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return User(
-      fields[0] as int,
-      fields[1] as String,
+      userId: fields[0] as String,
+      name: fields[1] as String?,
+      myFriend: fields[2] as bool?,
+      info: fields[3] as String?,
+      lastUpdateTime: fields[6] as int?,
+      interests: (fields[5] as List?)?.cast<String>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, User obj) {
     writer
-      ..writeByte(2)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.userId)
       ..writeByte(1)
-      ..write(obj.name);
+      ..write(obj.name)
+      ..writeByte(2)
+      ..write(obj.myFriend)
+      ..writeByte(3)
+      ..write(obj.info)
+      ..writeByte(5)
+      ..write(obj.interests)
+      ..writeByte(6)
+      ..write(obj.lastUpdateTime);
   }
 
   @override

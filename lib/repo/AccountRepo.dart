@@ -1,5 +1,7 @@
 import 'package:dog_datting_client/dao/AccountDao.dart';
 import 'package:dog_datting_client/db/Account.dart';
+import 'package:dog_datting_client/db/User.dart';
+import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/services/accountService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
@@ -56,6 +58,12 @@ class AccountRepo {
   Future<bool> isLogin() async {
     var account = await _accountDao.getAccount();
     currentUserId = account?.id ?? '';
+    if (currentUserId.isNotEmpty) {
+      GetIt.I
+          .get<UserRepo>()
+          .saveUser(User(userId: currentUserId, name: account?.name ?? ""));
+    }
+
     return account?.isLogged ?? false;
   }
 
@@ -66,6 +74,9 @@ class AccountRepo {
     if (res != null) {
       if (res.statusCode == 200 && res.data != null) {
         currentUserId = res.data["id"].toString();
+        GetIt.I
+            .get<UserRepo>()
+            .saveUser(User(userId: currentUserId, name: res.data["username"]));
         _accountDao.save(Account(
             email: email,
             name: res.data["username"],

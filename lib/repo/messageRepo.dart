@@ -82,7 +82,7 @@ class MessageRepo {
     _messageDao.save(message);
     var res = await _fileRepo.uploadMessageFile(path);
     if (res != null) {
-      message.body = "http://85.214.33.87:8090/getFile/$res";
+      message.body = res;
       _messageService.sendMessage(message);
     }
   }

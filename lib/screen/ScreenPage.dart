@@ -1,5 +1,6 @@
 import 'package:dog_datting_client/db/Chat.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
 import 'package:dog_datting_client/screen/ChatsPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
@@ -11,11 +12,13 @@ import 'package:dog_datting_client/screen/NotificationPage.dart';
 import 'package:dog_datting_client/screen/ProfilePage.dart';
 import 'package:dog_datting_client/screen/SettingPage.dart';
 import 'package:dog_datting_client/screen/ShopPage.dart';
+import 'package:dog_datting_client/screen/loginPage.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:get/get.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:lottie/lottie.dart';
 import 'package:get_it/get_it.dart';
 
 class ScreenPage extends StatefulWidget {
@@ -26,9 +29,10 @@ class ScreenPage extends StatefulWidget {
 }
 
 class _HomePageState extends State<ScreenPage> {
-  final BehaviorSubject<int> _currentIndex = BehaviorSubject.seeded(0);
+  final BehaviorSubject<int> _currentIndex = BehaviorSubject.seeded(2);
   final List<Widget> _pages = <Widget>[];
   final _accountRepo = GetIt.I.get<AccountRepo>();
+  final _userRepo = GetIt.I.get<UserRepo>();
 
   final _locationUtils = GetIt.I.get<LocationUtils>();
 
@@ -48,21 +52,227 @@ class _HomePageState extends State<ScreenPage> {
     // _pages.add(const ShopPage());
     _pages.add(const DoctorPage());
     _pages.add(ProfilePage(userId: _accountRepo.currentUserId ?? "", name: ""));
+    _userRepo.fetchNotifications();
     super.initState();
   }
+
+  bool _activeNotification = false;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: Container(
+        width: MediaQuery.of(context).size.width * 8 / 10,
+        child: Drawer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              DrawerHeader(
+                padding: EdgeInsets.zero,
+                decoration: BoxDecoration(
+                  color: Colors.deepPurple,
+                ),
+                child: SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        height: 20,
+                      ),
+                      Avatar(
+                        _accountRepo.currentUserId,
+                        r: 40,
+                      ),
+                      SizedBox(
+                        height: 10,
+                      ),
+                      FutureBuilder<String?>(
+                          future: _accountRepo.getUsername(),
+                          builder: (c, f) => Text(f.data ?? ""))
+                    ],
+                  ),
+                ),
+              ),
+              Center(
+                child: Lottie.asset('assets/wellcom.json',
+                    width: MediaQuery.of(context).size.width / 2,
+                    height: MediaQuery.of(context).size.height / 3,
+                    repeat: true),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 0),
+                child: Column(
+                  // crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Card(
+                      color: Colors.white70,
+                      margin:
+                          const EdgeInsets.only(left: 1, right: 1, bottom: 10),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30)),
+                      child: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _activeNotification = !_activeNotification;
+                          });
+                        },
+                        child: ListTile(
+                          leading: Icon(
+                            Icons.notifications_active,
+                            color: Colors.blue,
+                          ),
+                          title: Text(
+                            'Notification',
+                            style: TextStyle(
+                              fontSize: 15,
+                            ),
+                          ),
+                          trailing: CupertinoSwitch(
+                            value: _activeNotification,
+                            onChanged: (value) {
+                              setState(() {
+                                _activeNotification = value;
+                              });
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    // Card(
+                    //   color: Colors.white70,
+                    //   margin:
+                    //       const EdgeInsets.only(left: 1, right: 1, bottom: 10),
+                    //   shape: RoundedRectangleBorder(
+                    //       borderRadius: BorderRadius.circular(30)),
+                    //   child: const ListTile(
+                    //     leading: Icon(
+                    //       Icons.add_reaction_sharp,
+                    //       color: Colors.black54,
+                    //     ),
+                    //     title: Text(
+                    //       'Invite a Friend',
+                    //       style:
+                    //           TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    //     ),
+                    //     trailing: Icon(
+                    //       Icons.arrow_forward_ios_outlined,
+                    //       color: Colors.black54,
+                    //     ),
+                    //   ),
+                    // ),
+                    // const SizedBox(
+                    //   height: 10,
+                    // ),
+                    Card(
+                      color: Colors.white70,
+                      margin:
+                          const EdgeInsets.only(left: 1, right: 1, bottom: 10),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30)),
+                      child: ListTile(
+                          leading: Icon(
+                            Icons.language,
+                            color: Colors.blue,
+                          ),
+                          title: Text(
+                            'Language',
+                            style: TextStyle(fontSize: 15),
+                          ),
+                          trailing: DropdownMenu(
+                              enableSearch: false,
+                              onSelected: (t) {},
+                              dropdownMenuEntries: [
+                                DropdownMenuEntry(
+                                    value: "EN", label: "English"),
+                                DropdownMenuEntry(value: "GR", label: "Germany")
+                              ])),
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    Card(
+                      color: Colors.white70,
+                      margin:
+                          const EdgeInsets.only(left: 1, right: 1, bottom: 10),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30)),
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.logout,
+                          color: Colors.blue,
+                        ),
+                        onTap: () async {
+                          await _accountRepo.delete();
+                          Get.offAll(() => LoginPage());
+                        },
+                        title: Text(
+                          'Logout',
+                          style: TextStyle(
+                            fontSize: 15,
+                          ),
+                        ),
+                        // trailing: Icon(Icons.arrow_forward_ios_outlined),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 5,
+                    ),
+                    Card(
+                      color: Colors.white70,
+                      margin:
+                          const EdgeInsets.only(left: 1, right: 1, bottom: 10),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30)),
+                      child: ListTile(
+                        leading: Icon(Icons.info),
+                        onTap: () async {
+                          // await _accountDao.delete();
+                          // Navigator.of(context).push(MaterialPageRoute(
+                          //     builder: (c) => const LoginPage()));
+                        },
+                        title: const Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Version',
+                              style: TextStyle(
+                                fontSize: 16,
+                              ),
+                            ),
+                            Text("1.0.0")
+                          ],
+                        ),
+                        // trailing: Icon(Icons.arrow_forward_ios_outlined),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 20,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
       appBar: AppBar(
         backgroundColor: Colors.indigoAccent,
-        leading: GestureDetector(
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Avatar(GetIt.I.get<AccountRepo>().currentUserId),
+        leading: Builder(
+          builder: (c) => GestureDetector(
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Avatar(GetIt.I.get<AccountRepo>().currentUserId),
+            ),
+            onTap: () {
+              Scaffold.of(c).openDrawer();
+            },
           ),
-          // onTap: () => Navigator.push(
-          //     context, MaterialPageRoute(builder: (c) => const SettingPage())),
         ),
         actions: [
           Obx(() => IconButton(
@@ -92,9 +302,9 @@ class _HomePageState extends State<ScreenPage> {
         ],
       ),
       body: StreamBuilder<int>(
-        initialData: 0,
+        initialData: 2,
         stream: _currentIndex.stream,
-        builder: (c, s) => _pages[s.data ?? 0],
+        builder: (c, s) => _pages[s.data ?? 2],
       ),
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
@@ -136,7 +346,7 @@ class _HomePageState extends State<ScreenPage> {
                             _accountRepo.currentUserId,
                             r: 25,
                           ),
-                          label: 'MyPost')
+                          label: 'My Profile')
                     ]);
               }),
         ),

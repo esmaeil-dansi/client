@@ -46,8 +46,9 @@ class _ChatsPageState extends State<ChatsPage> {
                       padding: const EdgeInsets.all(8.0),
                       child: Container(
                         decoration: BoxDecoration(
+                            border: Border.all(color: Colors.black),
                             borderRadius: BorderRadius.circular(10),
-                            color: Colors.indigo),
+                            color: Colors.white30),
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: GestureDetector(
@@ -60,7 +61,7 @@ class _ChatsPageState extends State<ChatsPage> {
                             },
                             behavior: HitTestBehavior.translucent,
                             child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
+                              // crossAxisAlignment: CrossAxisAlignment.center,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Avatar(chats.data![index].chatId),
@@ -87,10 +88,13 @@ class _ChatsPageState extends State<ChatsPage> {
                                     ),
                                   ],
                                 ),
-                                Text(DateFormat('MM/dd/yyyy, hh:mm a')
-                                    .format(DateTime.fromMillisecondsSinceEpoch(
-                                        chats.data![index].lastTime))
-                                    .toString()),
+                                Align(
+                                  alignment: Alignment.topRight,
+                                  child: Text(DateFormat('MM/dd/yyyy, hh:mm a')
+                                      .format(DateTime.fromMillisecondsSinceEpoch(
+                                          chats.data![index].lastTime))
+                                      .toString()),
+                                ),
                               ],
                             ),
                           ),

@@ -48,4 +48,23 @@ class Notifications {
         "body": body,
         "filInfo": fileId
       };
+
+  static Notifications? fromJsom(dynamic data) {
+    try {
+      return Notifications(
+          senderId: data["sender"],
+          time: data["time"] as int,
+          fileId: data["fileInfo"],
+          type: NotificationType.values
+              .firstWhere((element) => element.name == data["type"]),
+          location: data["location"] != null
+              ? Location(
+                  lat: data["location"]["lat"], lon: data["location"]["lon"])
+              : null,
+          notificationId: data["id"] as int,
+          body: data["body"]);
+    } catch (e) {
+      return null;
+    }
+  }
 }

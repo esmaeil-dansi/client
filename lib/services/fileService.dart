@@ -62,7 +62,7 @@ class FileService {
             validateStatus: (status) => true,
           ));
       if (res.statusCode == 200) {
-        return res.data.toString();
+        return "http://85.214.33.87:8090/getFile/${res.data.toString()}";
       }
       return null;
     } catch (e) {

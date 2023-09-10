@@ -21,11 +21,17 @@ class GalleryComment extends StatelessWidget {
         title: const Text('New photo'),
       ),
       body: Stack(
+        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Image.file(File(filePath)),
+          Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Column(
+              children: [
+                Image.file(
+                  File(filePath), fit: BoxFit.fitWidth,
+                  // width: 200,
+                ),
+              ],
             ),
           ),
           Padding(
@@ -38,23 +44,29 @@ class GalleryComment extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: TextField(
-                      controller: _textController,
-                      maxLines: 4,
-                      minLines: 4,
-                      decoration: InputDecoration(
-                        labelText: "description",
-                        border: OutlineInputBorder(
-                          borderSide: const BorderSide(width: 3, color: Colors.red),
-                          //<-- SEE HERE
-                          borderRadius: BorderRadius.circular(5.0),
+                    child: Container(
+                      color: Colors.black26,
+                      child: TextField(
+                        controller: _textController,
+                        maxLines: 3,style: TextStyle(color: Colors.white),
+
+                        minLines: 2,
+                        decoration: InputDecoration(
+                          labelText: "description",
+                          border: OutlineInputBorder(
+                            borderSide:
+                                const BorderSide(width: 3, color: Colors.white),
+                            //<-- SEE HERE
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
                         ),
                       ),
                     ),
                   ),
                   ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                          minimumSize: Size(MediaQuery.of(context).size.width, 55),
+                          minimumSize:
+                              Size(MediaQuery.of(context).size.width, 55),
                           backgroundColor: Colors.green),
                       child: const Text(
                         "Save",

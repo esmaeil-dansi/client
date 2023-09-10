@@ -14,6 +14,7 @@ import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/AboutMePage.dart';
 import 'package:dog_datting_client/screen/AddFriendPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatr.dart';
+import 'package:dog_datting_client/screen/FriendProfilePage.dart';
 import 'package:dog_datting_client/screen/InterestsPage.dart';
 import 'package:dog_datting_client/screen/NewAnimal/NewAnimalFirstPage.dart';
 import 'package:dog_datting_client/screen/NewPostPage.dart';
@@ -142,6 +143,10 @@ class _ProfilePageState extends State<ProfilePage>
                         child: FloatingActionButton.extended(
                             label: const Text("change profile"),
                             onPressed: () {
+                              _animate();
+                              _currIndex.update((val) {
+                                _currIndex.value = val == 0 ? 1 : 0;
+                              });
                               showSelectImage(setAvatar: true);
                             },
                             backgroundColor: Colors.blue,
@@ -166,6 +171,10 @@ class _ProfilePageState extends State<ProfilePage>
                         child: FloatingActionButton.extended(
                             label: const Text("Add photo to gallery"),
                             onPressed: () {
+                              _animate();
+                              _currIndex.update((val) {
+                                _currIndex.value = val == 0 ? 1 : 0;
+                              });
                               showSelectImage(setAvatar: false);
                             },
                             backgroundColor: Colors.blueAccent,
@@ -212,7 +221,7 @@ class _ProfilePageState extends State<ProfilePage>
               leading: SizedBox.shrink(),
               pinned: false,
               expandedHeight: 300.0,
-               backgroundColor: Colors.transparent,
+              backgroundColor: Colors.transparent,
               flexibleSpace: Obx(() => controller.offset > 240
                   ? SizedBox.shrink()
                   : FlexibleSpaceBar(
@@ -368,14 +377,23 @@ class _ProfilePageState extends State<ProfilePage>
                                         border: Border.all(color: Colors.black),
                                         borderRadius: BorderRadius.circular(10),
                                       ),
-                                      child: Center(
-                                          child: Text(
-                                        (user.info?.isNotEmpty ?? false)
-                                            ? user.info!
-                                            : "your description",
-                                        style: const TextStyle(
-                                            color: Colors.black),
-                                      )),
+                                      child: user.info != null &&
+                                              user.info!.isNotEmpty
+                                          ? Padding(
+                                              padding:
+                                                  const EdgeInsets.all(8.0),
+                                              child: Text(
+                                                user.info!,
+                                                style: const TextStyle(
+                                                    color: Colors.black),
+                                              ),
+                                            )
+                                          : const Center(
+                                              child: Text(
+                                              "your description",
+                                              style: TextStyle(
+                                                  color: Colors.black),
+                                            )),
                                     ),
                                     iconData: Icons.edit,
                                     onTap: () => Get.to(() => AboutMePage(
@@ -435,8 +453,31 @@ class _ProfilePageState extends State<ProfilePage>
                                         builder: (c, as) {
                                           if (as.hasData &&
                                               as.data != null &&
-                                              false) {
-                                            return Text(("data"));
+                                              as.data!.isNotEmpty) {
+                                            return Container(
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                border: Border.all(
+                                                    color: Colors.black),
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
+                                              ),
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.all(8.0),
+                                                child: LimitedBox(
+                                                  maxHeight: 100,
+                                                  child: ListView.builder(
+                                                      shrinkWrap: true,
+                                                      itemCount:
+                                                          as.data!.length,
+                                                      itemBuilder: (c, index) {
+                                                        return _buildFriendPage(
+                                                            as.data![index]);
+                                                      }),
+                                                ),
+                                              ),
+                                            );
                                           }
                                           return Container(
                                             height: 60,
@@ -470,15 +511,19 @@ class _ProfilePageState extends State<ProfilePage>
                                               borderRadius:
                                                   BorderRadius.circular(5),
                                             ),
-                                            child: LimitedBox(
-                                              maxHeight: 100,
-                                              child: ListView.builder(
-                                                  itemCount:
-                                                      user.interests!.length,
-                                                  itemBuilder: (c, index) {
-                                                    return Text(
-                                                        user.interests![index]);
-                                                  }),
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.all(8.0),
+                                              child: LimitedBox(
+                                                maxHeight: 100,
+                                                child: ListView.builder(
+                                                    itemCount:
+                                                        user.interests!.length,
+                                                    itemBuilder: (c, index) {
+                                                      return Text(user
+                                                          .interests![index]);
+                                                    }),
+                                              ),
                                             ),
                                           )
                                         : Container(
@@ -493,7 +538,7 @@ class _ProfilePageState extends State<ProfilePage>
                                             ),
                                             child: const Center(
                                                 child: Text(
-                                              "you not have animal",
+                                              "you not have interests",
                                               style: TextStyle(
                                                   color: Colors.black26),
                                             )),
@@ -506,7 +551,7 @@ class _ProfilePageState extends State<ProfilePage>
                                     title: "My posts",
                                     buttonText: "Add new post",
                                     body: StreamBuilder<List<Post>?>(
-                                        stream: _postRepo.watchMaPosts(
+                                        stream: _postRepo.watchMyPosts(
                                             _accountRepo.currentUserId),
                                         builder: (c, as) {
                                           if (as.hasData &&
@@ -570,7 +615,6 @@ class _ProfilePageState extends State<ProfilePage>
       if (setAvatar) {
         _accountRepo.changeAvatar(path);
       } else {
-        // Get.back();
         Get.to(() => GalleryComment(
               filePath: path,
             ));
@@ -587,6 +631,8 @@ class _ProfilePageState extends State<ProfilePage>
     return Padding(
       padding: const EdgeInsets.only(top: 17),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        // mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -613,6 +659,9 @@ class _ProfilePageState extends State<ProfilePage>
                   ))
             ],
           ),
+          const SizedBox(
+            height: 3,
+          ),
           body
         ],
       ),
@@ -637,7 +686,13 @@ class _ProfilePageState extends State<ProfilePage>
                 children: [
                   ClipRRect(
                       borderRadius: BorderRadius.circular(5),
-                      child: Image.file(File(gallery.fileInfo))),
+                      child: Image.file(
+                        File(
+                          gallery.fileInfo,
+                        ),
+                        cacheHeight: 180,
+                        cacheWidth: 220,
+                      )),
                   const Center(
                     child: CircularProgressIndicator(),
                   )
@@ -669,7 +724,11 @@ class _ProfilePageState extends State<ProfilePage>
                     builder: (c, f) {
                       if (f.hasData && f.data != null) {
                         return Image(
-                          image: Image.file(f.data!).image,
+                          image: Image.file(
+                            f.data!,
+                            cacheHeight: 180,
+                            cacheWidth: 220,
+                          ).image,
                           fit: BoxFit.fill,
                         );
                       }
@@ -682,11 +741,48 @@ class _ProfilePageState extends State<ProfilePage>
     );
   }
 
+  Widget _buildFriendPage(User user) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () {
+        Get.to(() => FriendProfilePage(
+              user: user,
+            ));
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Colors.black),
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(4.0),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Avatar(
+                user.userId,
+                r: 17,
+              ),
+              SizedBox(
+                width: 5,
+              ),
+              Text(
+                user.name ?? "",
+                style: TextStyle(fontSize: 16),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildAnimalUi(Animal animal) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Container(
-        alignment: Alignment.topLeft,
+        // alignment: Alignment.topLeft,
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border.all(color: Colors.black),
@@ -706,6 +802,8 @@ class _ProfilePageState extends State<ProfilePage>
                         File(
                           animal.avatarId,
                         ),
+                        cacheHeight: 180,
+                        cacheWidth: 220,
                         height: 180,
                         fit: BoxFit.fill,
                         width: 220,
@@ -716,7 +814,9 @@ class _ProfilePageState extends State<ProfilePage>
                       )
                     ],
                   )
-                : Image.network(animal.avatarId),
+                : Image.network(
+                    animal.avatarId,
+                  ),
             Padding(
               padding: const EdgeInsets.only(
                 top: 10,
@@ -733,13 +833,20 @@ class _ProfilePageState extends State<ProfilePage>
                 left: 3,
               ),
               child: Text(
-                "${animal.type}\n${animal.sex.name},${animal.breed}\n${animal.birthDay}",
+                "${animal.type.name}\n${animal.sex.name},${animal.breed}\n${getB(DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(int.parse(animal.birthDay))).inDays)}",
               ),
             )
           ],
         ),
       ),
     );
+  }
+
+  String getB(int d) {
+    var y = d / 365;
+    var m = y.floor();
+
+    return "${y.round()}\t year ${m}\t month";
   }
 
   Widget _buildLoader() {

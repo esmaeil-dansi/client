@@ -16,7 +16,7 @@ class PostRepo {
     return _postDao.getUserPosts(userId);
   }
 
-  Stream<List<Post>> watchMaPosts(String userId) {
+  Stream<List<Post>> watchMyPosts(String userId) {
     return _postDao.watchOnUserPost(userId);
   }
 

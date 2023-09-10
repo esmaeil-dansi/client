@@ -23,7 +23,7 @@ class MyPostPage extends StatelessWidget {
           children: [
             Expanded(
               child: StreamBuilder<List<Post>>(
-                  stream: _postRepo.watchMaPosts(_accountRepo.currentUserId),
+                  stream: _postRepo.watchMyPosts(_accountRepo.currentUserId),
                   builder: (c, ps) {
                     if (ps.hasData && ps.data != null) {
                       return ListView.builder(

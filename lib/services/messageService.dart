@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:dog_datting_client/dao/ChatDao.dart';
 import 'package:dog_datting_client/dao/CommentDao.dart';
 import 'package:dog_datting_client/dao/MessageDao.dart';
+import 'package:dog_datting_client/dao/UserDao.dart';
 import 'package:dog_datting_client/db/Chat.dart';
 import 'package:dog_datting_client/db/Comment.dart';
 import 'package:dog_datting_client/db/Message.dart';
@@ -140,7 +141,7 @@ class MessageService {
               to: element["to"],
               id: element["id"] as int,
               body: element["body"],
-              isSeen: element["isSeen"] as bool,
+              isSeen: element["seen"] as bool,
               chatId: chatId,
               time: element["time"] as int,
               type: MessageType.values
@@ -216,6 +217,8 @@ class MessageService {
               }
             } else if (packet.message != null) {
               _messageDao.save(packet.message!.toDBMessage());
+            } else if (packet.notifications != null) {
+              GetIt.I.get<UserDao>().saveNotification(packet.notifications!);
             }
           } catch (e) {
             print(e);

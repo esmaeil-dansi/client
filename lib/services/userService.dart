@@ -4,8 +4,6 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/AnimalSex.dart';
 import 'package:dog_datting_client/db/AnimalType.dart';
 import 'package:dog_datting_client/db/Gallery.dart';
-import 'package:dog_datting_client/db/Location.dart';
-import 'package:dog_datting_client/db/NotificationType.dart';
 import 'package:dog_datting_client/db/Notifications.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
@@ -179,10 +177,18 @@ class UserService {
     return null;
   }
 
+  Future<void> updateMyInfo(User user) async {
+    //todo
+  }
+
   Future<void> createNotification(
       Notifications notifications, String sender) async {
     try {
-      var res = await _httpService.post(
+      if (notifications.fileId.isNotEmpty) {
+        var res = await _fileService.uploadMessageFile(notifications.fileId);
+        notifications.fileId = res!;
+      }
+      await _httpService.post(
           "/createNotification/$sender", notifications.toJson());
     } catch (e) {
       if (kDebugMode) {
@@ -197,18 +203,7 @@ class UserService {
       if (res.statusCode == 200) {
         List<Notifications> result = [];
         for (var n in (res.data as List<dynamic>)) {
-          result.add(Notifications(
-              senderId: n["sender"],
-              time: n["time"] as int,
-              fileId: n["fileInfo"],
-              location: n["location"] != null
-                  ? Location(
-                      lon: n["location"]["lon"] as double,
-                      lat: n["location"]["lat"] as double)
-                  : null,
-              type: NotificationType.values
-                  .firstWhere((element) => element.name == n["type"]),
-              body: n["body"]));
+          result.add(Notifications.fromJsom(n)!);
         }
       }
     } catch (e) {

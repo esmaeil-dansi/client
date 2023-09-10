@@ -39,122 +39,130 @@ class _InterestsPageState extends State<InterestsPage> {
       ),
       body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: 'My interests',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10.0),
+          SingleChildScrollView(child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 8,right: 8,bottom: 50,top: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: 'My interests',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10.0),
+                        ),
                       ),
-                    ),
-                    child: LimitedBox(
-                      maxHeight: 200,
-                      child: ListView.builder(
-                        itemCount: widget.user.interests?.length ?? 0,
-                        itemBuilder: (c, index) {
-                          return Padding(
-                            padding: const EdgeInsets.only(left: 5),
-                            child: TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  String text = widget.user.interests![index];
-                                  widget.user.interests!.remove(text);
-                                  _userRepo.saveUser(widget.user);
-                                });
-                              },
-                              child: Row(
-                                children: [
-                                  Text(
-                                    widget.user.interests![index],
-                                    style: const TextStyle(fontSize: 14),
-                                  ),
-                                  IconButton(
-                                      onPressed: () {
-                                        setState(() {
-                                          String text =
+                      child: LimitedBox(
+                        maxHeight: 150,
+                        child: ListView.builder(
+                          itemCount: widget.user.interests?.length ?? 0,
+                          itemBuilder: (c, index) {
+                            return Container(
+                              height: 40,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 5),
+                                child: TextButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      String text = widget.user.interests![index];
+                                      widget.user.interests!.remove(text);
+                                      _userRepo.saveUser(widget.user);
+                                    });
+                                  },
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        widget.user.interests![index],
+                                        style: const TextStyle(fontSize: 14),
+                                      ),
+                                      IconButton(
+                                          onPressed: () {
+                                            setState(() {
+                                              String text =
                                               widget.user.interests![index];
-                                          widget.user.interests!.remove(text);
-                                          _userRepo.saveUser(widget.user);
-                                        });
-                                      },
-                                      icon: const Icon(Icons.close))
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  height: 30,
-                ),
-                SizedBox(
-                  height: 80,
-                  child: TextFormField(
-                    controller: _nameTextController,
-                    maxLines: 1,
-                    minLines: 1,
-                    maxLength: 20,
-                    decoration: InputDecoration(
-                      hintText: "Add topic",
-                      border: OutlineInputBorder(
-                        borderSide:
-                            const BorderSide(width: 3, color: Colors.black12),
-                        borderRadius: BorderRadius.circular(5.0),
-                      ),
-                    ),
-                  ),
-                ),
-                Obx(() => _topic.isNotEmpty
-                    ? Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                if (widget.user.interests != null) {
-                                  widget.user.interests?.add(_topic.value);
-                                } else {
-                                  widget.user.interests = [_topic.value];
-                                }
-                                _userRepo.saveUser(widget.user);
-                              });
-                              _nameTextController.clear();
-                            },
-                            child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  border: Border.all(color: Colors.black),
-                                  borderRadius: BorderRadius.circular(7),
+                                              widget.user.interests!.remove(text);
+                                              _userRepo.saveUser(widget.user);
+                                            });
+                                          },
+                                          icon: const Icon(Icons.close))
+                                    ],
+                                  ),
                                 ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Text(_nameTextController.value.text),
-                                )),
-                          ),
-                          TextButton(
-                              onPressed: () {
-                                _userRepo.saveInterests(
-                                    _nameTextController.value.text);
-                                _nameTextController.clear();
-                              },
-                              child: const Text("+ create new topic"))
-                        ],
-                      )
-                    : const SizedBox.shrink())
-              ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 30,
+                  ),
+                  SizedBox(
+                    height: 80,
+                    child: TextFormField(
+                      controller: _nameTextController,
+                      maxLines: 1,
+                      minLines: 1,
+                      maxLength: 20,
+                      decoration: InputDecoration(
+                        hintText: "Add topic",
+                        border: OutlineInputBorder(
+                          borderSide:
+                          const BorderSide(width: 3, color: Colors.black12),
+                          borderRadius: BorderRadius.circular(5.0),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Obx(() => _topic.isNotEmpty
+                      ? Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            if (widget.user.interests != null) {
+                              widget.user.interests?.add(_topic.value);
+                            } else {
+                              widget.user.interests = [_topic.value];
+                            }
+                            _userRepo.saveUser(widget.user);
+                          });
+                          _nameTextController.clear();
+                        },
+                        child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: Colors.black),
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Text(_nameTextController.value.text),
+                            )),
+                      ),
+                      TextButton(
+                          onPressed: () {
+                            _userRepo.saveInterests(
+                                _nameTextController.value.text);
+                            _nameTextController.clear();
+                          },
+                          child: const Text("+ create new topic"))
+                    ],
+                  )
+                      : const SizedBox.shrink()),
+                  SizedBox(height: 50,),
+                ],
+              ),
             ),
-          ),
+          ],),),
+
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Align(

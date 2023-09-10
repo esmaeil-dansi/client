@@ -1,6 +1,7 @@
 import 'package:dog_datting_client/db/Message.dart' as DB;
 import 'package:dog_datting_client/db/MessageType.dart';
 import 'package:dog_datting_client/db/Comment.dart' as DBC;
+import 'package:dog_datting_client/db/Notifications.dart';
 
 class Seen {
   int messageId;
@@ -165,14 +166,16 @@ class Packet {
   Seen? seen;
   Ack? ack;
   Comment? comment;
+  Notifications? notifications;
 
-  Packet({this.message, this.seen, this.ack, this.comment});
+  Packet({this.message, this.seen, this.ack, this.comment, this.notifications});
 
   static Packet fromJson(dynamic json) {
     return Packet(
         message: Message.fromJson(json["message"]),
         seen: Seen.fromJson(json["seen"]),
         ack: Ack.fromJson(json["ack"]),
+        notifications: Notifications.fromJsom(json["notification"]),
         comment: Comment.fromJson(json["comment"]));
   }
 

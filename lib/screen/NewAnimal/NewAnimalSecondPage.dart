@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/AnimalSex.dart';
 import 'package:dog_datting_client/db/AnimalType.dart';
-import 'package:dog_datting_client/screen/ProfilePage.dart';
 import 'package:dog_datting_client/screen/animalBreedSelectionPage.dart';
 import 'package:dog_datting_client/services/userService.dart';
 import 'package:flutter/cupertino.dart';
@@ -166,7 +165,9 @@ class NewAnimalSecondPage extends StatelessWidget {
                               if (pickedDate != null) {
                                 _birthController.text =
                                     DateFormat('yyyy-MM-dd').format(pickedDate);
-                                animal.birthDay = _breedController.text;
+                                animal.birthDay = pickedDate
+                                    .millisecondsSinceEpoch
+                                    .toString();
                               }
                             },
                           )),

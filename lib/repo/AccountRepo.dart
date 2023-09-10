@@ -105,4 +105,8 @@ class AccountRepo {
 
     return false;
   }
+
+  delete() {
+    _accountDao.delete();
+  }
 }

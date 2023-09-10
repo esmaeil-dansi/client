@@ -22,29 +22,51 @@ class UserRepo {
         comment: comment,
         time: DateTime.now().millisecondsSinceEpoch);
     _userDao.updateGallery(gallery);
+    var g = await _userService.updateGallery(gallery);
+    if (g != null) {
+      _userDao.updateGallery(gallery);
+    }
+  }
 
-    //todo
+  void fetchNotifications() async {
+    var res = await _userService.getNotifications(_accountRepo.currentUserId);
+    if (res != null) {
+      res.forEach((element) {
+        _userDao.saveNotification(element);
+      });
+    }
   }
 
   Stream<List<Notifications>?> watchNotification() =>
       _userDao.watchNotifications();
 
-  Future<void> fetchNotifications() async {
-    //todo
-  }
-
-  Future<void> createNotification(Notifications notifications) async {
+  Future<void> addFriends(List<String> friends) async {
     try {
-      _userDao.saveNotification(notifications);
-      //todo
+      friends.forEach((element) async {
+        await _userService.addFriend(_accountRepo.currentUserId, element);
+        _userDao.save(User(userId: element, myFriend: true));
+      });
     } catch (e) {
       print(e.toString());
     }
   }
 
+  Future<void> createNotification(Notifications notifications) async {
+    try {
+      _userDao.saveNotification(notifications);
+      _userService.createNotification(
+          notifications, _accountRepo.currentUserId);
+    } catch (e) {
+      print(e.toString());
+    }
+  }
+
+  Future<void> createTopic() async {
+    //todo
+  }
+
   Future<void> saveInterests(String s) async {
     _userDao.saveInterests(Interests(name: s));
-    //todo
   }
 
   Future<List<Interests>?> getAllInterests() => _userDao.getAllInterests();
@@ -79,6 +101,6 @@ class UserRepo {
   void updateMyInfo(String text) async {
     User? user = await _userDao.get(_accountRepo.currentUserId);
     _userDao.save(user!..info = text);
-    //todo
+    _userService.updateMyInfo(user);
   }
 }

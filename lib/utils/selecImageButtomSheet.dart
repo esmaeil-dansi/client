@@ -59,17 +59,16 @@ void _handelAttachImage(
   if (key == 0) {
     FilePickerResult? result =
         await FilePicker.platform.pickFiles(allowMultiple: false);
-
     if (result != null && result.files.isNotEmpty) {
       String path = result.files.first.path!;
-      onSelected(path);
       Get.back();
+      onSelected(path);
     }
   } else if (key == 1) {
     var res = await ImagePicker().pickImage(source: ImageSource.camera);
     if (res != null) {
-      onSelected(res.path);
       Get.back();
+      onSelected(res.path);
     }
   }
 }

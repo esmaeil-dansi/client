@@ -20,6 +20,7 @@ class NewAnimalSecondPage extends StatelessWidget {
   final _sex = AnimalSex.Male.obs;
   final _passed = false.obs;
   final _neutered = false.obs;
+  final _lost = false.obs;
 
   final _birthController = TextEditingController();
   final _deathController = TextEditingController();
@@ -172,7 +173,21 @@ class NewAnimalSecondPage extends StatelessWidget {
                             },
                           )),
                           Padding(
-                            padding: const EdgeInsets.only(top: 15),
+                            padding: const EdgeInsets.only(top: 17),
+                            child: Row(
+                              children: [
+                                const Text("Lose"),
+                                Obx(() => Checkbox(
+                                    value: _lost.value,
+                                    onChanged: (v) => _lost.update((val) {
+                                          // animal.neutered = !_neutered.value;
+                                          _lost.value = !_lost.value;
+                                        })))
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1),
                             child: Row(
                               children: [
                                 const Text("Already passed away"),

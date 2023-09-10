@@ -12,6 +12,7 @@ import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/AboutMePage.dart';
+import 'package:dog_datting_client/screen/AddFriendPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatr.dart';
 import 'package:dog_datting_client/screen/InterestsPage.dart';
 import 'package:dog_datting_client/screen/NewAnimal/NewAnimalFirstPage.dart';
@@ -211,62 +212,67 @@ class _ProfilePageState extends State<ProfilePage>
               leading: SizedBox.shrink(),
               pinned: false,
               expandedHeight: 300.0,
-              // backgroundColor: Colors.lightGreen,
-              flexibleSpace: Obx(() => FlexibleSpaceBar(
-                    key: const Key("1"),
-                    titlePadding:
-                        controller.offset > 240 ? null : EdgeInsets.zero,
-                    expandedTitleScale: 1.6,
-                    collapseMode: CollapseMode.parallax,
-                    title: controller.offset > 240
-                        ? const SizedBox()
-                        : GestureDetector(
-                            onTap: () {
-                              showSelectImage(setAvatar: true);
-                            },
-                            child: AnimateGradient(
-                              primaryColors: [
-                                Colors.greenAccent,
-                                Colors.green.shade100,
-                                Colors.white,
-                              ],
-                              secondaryColors: const [
-                                Colors.greenAccent,
-                                Colors.blueAccent,
-                                Colors.white,
-                              ],
-                              child: Stack(
-                                children: [
-                                  Obx(() => Positioned(
-                                        bottom: -controller.offset.value / 2,
-                                        left: 0,
-                                        right: 0,
-                                        child: Center(
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(8.0),
-                                            child: SizedBox(
-                                                width: max(
-                                                    120 -
-                                                        controller.offset.value,
-                                                    150),
-                                                height: max(
-                                                    125 -
-                                                        controller.offset.value,
-                                                    150),
-                                                child: Avatar(
-                                                  _accountRepo.currentUserId,
-                                                  r: 60,
-                                                )),
-                                          ),
-                                        ),
-                                      )),
-                                  // SizedBox(height: 20,)
+               backgroundColor: Colors.transparent,
+              flexibleSpace: Obx(() => controller.offset > 240
+                  ? SizedBox.shrink()
+                  : FlexibleSpaceBar(
+                      key: const Key("1"),
+                      titlePadding:
+                          controller.offset > 240 ? null : EdgeInsets.zero,
+                      expandedTitleScale: 1.6,
+                      collapseMode: CollapseMode.pin,
+                      title: controller.offset > 240
+                          ? const SizedBox.shrink()
+                          : GestureDetector(
+                              onTap: () {
+                                showSelectImage(setAvatar: true);
+                              },
+                              child: AnimateGradient(
+                                primaryColors: [
+                                  Colors.greenAccent,
+                                  Colors.green.shade100,
+                                  Colors.white,
                                 ],
+                                secondaryColors: const [
+                                  Colors.greenAccent,
+                                  Colors.blueAccent,
+                                  Colors.white,
+                                ],
+                                child: Stack(
+                                  children: [
+                                    Obx(() => Positioned(
+                                          bottom: -controller.offset.value / 2,
+                                          left: 0,
+                                          right: 0,
+                                          child: Center(
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.all(8.0),
+                                              child: SizedBox(
+                                                  width: max(
+                                                      120 -
+                                                          controller
+                                                              .offset.value,
+                                                      150),
+                                                  height: max(
+                                                      125 -
+                                                          controller
+                                                              .offset.value,
+                                                      150),
+                                                  child: Avatar(
+                                                    _accountRepo.currentUserId,
+                                                    r: 60,
+                                                  )),
+                                            ),
+                                          ),
+                                        )),
+                                    // SizedBox(height: 20,)
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                    centerTitle: controller.offset < 240,
-                  ))),
+                      centerTitle: controller.offset < 240,
+                    ))),
           SliverToBoxAdapter(
             child: Container(
               color: Colors.white,
@@ -373,7 +379,7 @@ class _ProfilePageState extends State<ProfilePage>
                                     ),
                                     iconData: Icons.edit,
                                     onTap: () => Get.to(() => AboutMePage(
-                                          text: user.info??"",
+                                          text: user.info ?? "",
                                         ))),
                                 StreamBuilder<List<Gallery>?>(
                                     stream: _userRepo.watchGallery(
@@ -424,8 +430,8 @@ class _ProfilePageState extends State<ProfilePage>
                                 _buildSection(
                                     title: "My friends",
                                     buttonText: "Add a friends",
-                                    body: StreamBuilder<List<Animal>?>(
-                                        stream: _animalRepo.watchMyAnimal(),
+                                    body: StreamBuilder<List<User>?>(
+                                        stream: _userRepo.watchFriends(),
                                         builder: (c, as) {
                                           if (as.hasData &&
                                               as.data != null &&
@@ -444,16 +450,14 @@ class _ProfilePageState extends State<ProfilePage>
                                             ),
                                             child: const Center(
                                                 child: Text(
-                                              "you not have animal",
+                                              "you not have friend",
                                               style: TextStyle(
                                                   color: Colors.black26),
                                             )),
                                           );
                                         }),
                                     iconData: Icons.edit,
-                                    onTap: () => Get.to(() => AboutMePage(
-                                          text: "",
-                                        ))),
+                                    onTap: () => Get.to(() => AddFriendPage())),
                                 _buildSection(
                                     title: "My interests",
                                     buttonText: "Edit",
@@ -682,6 +686,7 @@ class _ProfilePageState extends State<ProfilePage>
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Container(
+        alignment: Alignment.topLeft,
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border.all(color: Colors.black),

@@ -159,6 +159,26 @@ class UserService {
     return null;
   }
 
+  Future<List<User>?> getAllUser() async {
+    try {
+      var res = await _httpService.get("/getAllUser");
+      if (res.statusCode == 200) {
+        List<User> result = [];
+        for (var u in (res.data as List<dynamic>)) {
+          result.add(User(
+              userId: u["uuid"],
+              name: u["firstname"],
+              info: u["info"],
+              interests: (u["interests"] as String).split(",")));
+        }
+        return result;
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
   Future<void> createNotification(
       Notifications notifications, String sender) async {
     try {

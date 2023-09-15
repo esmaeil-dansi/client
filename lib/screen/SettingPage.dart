@@ -3,7 +3,7 @@ import 'package:dog_datting_client/dao/AccountDao.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/screen/MyPostPage.dart';
 import 'package:dog_datting_client/screen/NewStoryPage.dart';
-import 'package:dog_datting_client/screen/ProfilePage.dart';
+import 'package:dog_datting_client/screen/profile/ProfilePage.dart';
 import 'package:dog_datting_client/services/userService.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';

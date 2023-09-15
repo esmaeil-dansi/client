@@ -35,7 +35,7 @@ class _InterestsPageState extends State<InterestsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("My interests"),
+        title: const Text("My interests"),
       ),
       body: Stack(
         children: [

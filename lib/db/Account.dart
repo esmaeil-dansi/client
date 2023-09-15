@@ -17,9 +17,13 @@ class Account {
   @HiveField(3)
   bool isLogged;
 
+  @HiveField(4)
+  String username;
+
   Account(
       {this.id = "",
       this.name = "",
       required this.email,
+      this.username = "",
       this.isLogged = false});
 }

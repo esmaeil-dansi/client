@@ -19,6 +19,7 @@ class UserAdapter extends TypeAdapter<User> {
     return User(
       userId: fields[0] as String,
       name: fields[1] as String?,
+      username: fields[7] as String,
       myFriend: fields[2] as bool?,
       info: fields[3] as String?,
       lastUpdateTime: fields[6] as int?,
@@ -29,7 +30,7 @@ class UserAdapter extends TypeAdapter<User> {
   @override
   void write(BinaryWriter writer, User obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.userId)
       ..writeByte(1)
@@ -41,7 +42,9 @@ class UserAdapter extends TypeAdapter<User> {
       ..writeByte(5)
       ..write(obj.interests)
       ..writeByte(6)
-      ..write(obj.lastUpdateTime);
+      ..write(obj.lastUpdateTime)
+      ..writeByte(7)
+      ..write(obj.username);
   }
 
   @override

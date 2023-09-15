@@ -9,6 +9,9 @@ class FileRepo {
   final _fileDao = GetIt.I.get<FileInfoDao>();
   final _fileService = GetIt.I.get<FileService>();
 
+  Future<void> saveLocalFile(String path) async =>
+      await _fileDao.saveFile(FileInfo(0, path, path, ""));
+
   Future<File?> getFile(String uuid) async {
     var res = await _fileDao.getFile(uuid);
     if (res != null && (await File(res.details).exists())) {
@@ -20,7 +23,11 @@ class FileRepo {
         return res;
       }
     }
+    return null;
   }
+
+  Future<String?> uploadFile(String path) async =>
+      await (_fileService.uploadFile(path));
 
   Future<String?> uploadMessageFile(String path) async {
     return await (_fileService.uploadMessageFile(path));

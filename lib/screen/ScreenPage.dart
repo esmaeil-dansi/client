@@ -9,9 +9,10 @@ import 'package:dog_datting_client/screen/DoctorPage.dart';
 import 'package:dog_datting_client/screen/HomePage.dart';
 import 'package:dog_datting_client/screen/MyPostPage.dart';
 import 'package:dog_datting_client/screen/NotificationPage.dart';
-import 'package:dog_datting_client/screen/ProfilePage.dart';
+import 'package:dog_datting_client/screen/profile/ProfilePage.dart';
 import 'package:dog_datting_client/screen/SettingPage.dart';
 import 'package:dog_datting_client/screen/ShopPage.dart';
+import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/loginPage.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:get/get.dart';
@@ -70,27 +71,39 @@ class _HomePageState extends State<ScreenPage> {
             children: [
               DrawerHeader(
                 padding: EdgeInsets.zero,
-                decoration: BoxDecoration(
-                  color: Colors.deepPurple,
-                ),
-                child: SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        height: 20,
-                      ),
-                      Avatar(
-                        _accountRepo.currentUserId,
-                        r: 40,
-                      ),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      FutureBuilder<String?>(
-                          future: _accountRepo.getUsername(),
-                          builder: (c, f) => Text(f.data ?? ""))
-                    ],
+                // decoration: BoxDecoration(
+                //   color: Colors.deepPurple,
+                // ),
+                child: AnimateGradient(
+                  primaryColors: [
+                    Colors.black54,
+                    Colors.green.shade200,
+                    Colors.white
+                  ],
+                  secondaryColors: [
+                    Colors.black12,
+                    Colors.green.shade200,
+                    Colors.green.shade400,
+                  ],
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width,
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: 20,
+                        ),
+                        Avatar(
+                          _accountRepo.currentUserId,
+                          r: 40,
+                        ),
+                        SizedBox(
+                          height: 10,
+                        ),
+                        FutureBuilder<String?>(
+                            future: _accountRepo.getUsername(),
+                            builder: (c, f) => Text(f.data ?? ""))
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -331,13 +344,13 @@ class _HomePageState extends State<ScreenPage> {
                     // selectedItemColor: Colors.blue,
                     onTap: _currentIndex.add,
                     items: [
-                      BottomNavigationBarItem(
+                      const BottomNavigationBarItem(
                           icon: Icon(Icons.home), label: 'Home'),
                       // BottomNavigationBarItem(
                       //     icon: Icon(
                       //         IconData(0xe59c, fontFamily: 'MaterialIcons')),
                       //     label: 'Shop'),
-                      BottomNavigationBarItem(
+                      const BottomNavigationBarItem(
                           icon: Icon(
                               IconData(0xf0597, fontFamily: 'MaterialIcons')),
                           label: 'Doctor'),

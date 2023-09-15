@@ -6,12 +6,30 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 
-class AddFriendPage extends StatelessWidget {
+class AddFriendPage extends StatefulWidget {
   AddFriendPage({super.key});
 
+  @override
+  State<AddFriendPage> createState() => _AddFriendPageState();
+}
+
+class _AddFriendPageState extends State<AddFriendPage> {
   final _userRepo = GetIt.I.get<UserRepo>();
 
   final RxList<String> _selected = (<String>[]).obs;
+
+  void _fetch() async {
+    var res = await _userRepo.getFriends();
+    if (res != null) _selected.addAll(res.map((e) => e.userId));
+  }
+
+  @override
+  void initState() {
+    _fetch();
+
+    _userRepo.getAllUser();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +45,11 @@ class AddFriendPage extends StatelessWidget {
                 Get.back();
               },
             )
-          : SizedBox.shrink()),
+          : const SizedBox.shrink()),
       body: Column(
         children: [
-          FutureBuilder(
-              future: _userRepo.getAll(),
+          StreamBuilder(
+              stream: _userRepo.watchAll(),
               builder: (c, u) {
                 if (u.hasData && u.data != null && u.data!.isNotEmpty) {
                   return Expanded(

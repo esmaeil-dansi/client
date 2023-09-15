@@ -6,7 +6,7 @@ part 'AnimalSex.g.dart';
 @HiveType(typeId: ANIMAL_SEX_DB_ID)
 enum AnimalSex {
   @HiveField(0)
-  Female,
+  FEMALE,
   @HiveField(1)
-  Male,
+  MALE,
 }

@@ -95,13 +95,13 @@ Future<void> setupDI() async {
   //
   GetIt.I.registerSingleton<HttpService>(HttpService());
   GetIt.I.registerSingleton<FileService>(FileService());
+  GetIt.I.registerSingleton<FileRepo>(FileRepo());
   GetIt.I.registerSingleton<UserService>(UserService());
   GetIt.I.registerSingleton<AccountService>(AccountService());
   GetIt.I.registerSingleton<DoctorService>(DoctorService());
   GetIt.I.registerSingleton<LocationUtils>(LocationUtils());
   GetIt.I.registerSingleton<PostService>(PostService());
 
-  GetIt.I.registerSingleton<FileRepo>(FileRepo());
   GetIt.I.registerSingleton<PostRepo>(PostRepo());
   GetIt.I.registerSingleton<AccountRepo>(AccountRepo());
   GetIt.I.registerSingleton<UserRepo>(UserRepo());

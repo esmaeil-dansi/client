@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/AnimalSex.dart';
 import 'package:dog_datting_client/db/AnimalType.dart';
+import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/screen/animalBreedSelectionPage.dart';
-import 'package:dog_datting_client/services/userService.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -14,10 +14,10 @@ import 'package:intl/intl.dart';
 class NewAnimalSecondPage extends StatelessWidget {
   final Animal animal;
   final Function onSubmit;
-  final _userService = GetIt.I.get<UserService>();
+  final _userRepo = GetIt.I.get<UserRepo>();
 
   final _type = AnimalType.DOG.obs;
-  final _sex = AnimalSex.Male.obs;
+  final _sex = AnimalSex.MALE.obs;
   final _passed = false.obs;
   final _neutered = false.obs;
   final _lost = false.obs;
@@ -164,11 +164,11 @@ class NewAnimalSecondPage extends StatelessWidget {
                                   lastDate: DateTime(2100));
 
                               if (pickedDate != null) {
+                                animal.birthDay =
+                                    pickedDate.millisecondsSinceEpoch;
                                 _birthController.text =
                                     DateFormat('yyyy-MM-dd').format(pickedDate);
-                                animal.birthDay = pickedDate
-                                    .millisecondsSinceEpoch
-                                    .toString();
+
                               }
                             },
                           )),
@@ -227,7 +227,8 @@ class NewAnimalSecondPage extends StatelessWidget {
                                       _deathController.text =
                                           DateFormat('yyyy-MM-dd')
                                               .format(pickedDate);
-                                      animal.death = _deathController.text;
+                                      animal.death =
+                                          pickedDate.millisecondsSinceEpoch;
                                     }
                                   },
                                 ))
@@ -307,7 +308,7 @@ class NewAnimalSecondPage extends StatelessWidget {
                   ),
                   onPressed: () {
                     if (_key.currentState?.validate() ?? false) {
-                      _userService.addNewAnimal(animal);
+                      _userRepo.addNewAnimal(animal);
                       Get.back();
                       onSubmit();
                     }

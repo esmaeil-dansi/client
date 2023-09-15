@@ -6,11 +6,15 @@ class AccountService {
   Future<int> singingByEmail(
       {required String email,
       required String password,
-      required String username}) async {
+      required String username,
+      required String name}) async {
     try {
       var res = await _dio.post("/singingByEmail",
           data: SignupByEmail(
-                  email: email, password: password, username: username)
+                  email: email,
+                  password: password,
+                  username: username,
+                  name: name)
               .toJson());
       return res.statusCode!;
     } catch (e) {
@@ -63,10 +67,22 @@ class AccountService {
       {required double latitude,
       required double longitude,
       required String uid}) {
-    _dio.post("/shareLocation/$uid",
-        data: ShareLocation(lon: longitude, lat: latitude).toJson());
+    try {
+      _dio.post("/shareLocation/$uid",
+          data: ShareLocation(lon: longitude, lat: latitude).toJson());
+    } catch (e) {
+      print(e);
+    }
+  }
 
-    try {} catch (e) {}
+  Future<bool> usernameExit(String username) async {
+    try {
+      var res = await _dio.get("/checkUsername/$username");
+      return res.statusCode == 200 && res.data as bool;
+    } catch (e) {
+      print(e.toString());
+    }
+    return false;
   }
 
   Future<String?> sendVerificationCode(
@@ -102,12 +118,16 @@ class SignupByEmail {
   String email;
   String password;
   String username;
+  String name;
 
   SignupByEmail(
-      {required this.email, required this.password, required this.username});
+      {required this.email,
+      required this.password,
+      required this.username,
+      this.name = ""});
 
   Map<String, dynamic> toJson() =>
-      {'password': password, 'email': email, 'username': username};
+      {'password': password, 'email': email, 'username': username, name: name};
 }
 
 class Recovery {

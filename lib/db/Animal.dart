@@ -27,7 +27,7 @@ class Animal {
   String breed;
 
   @HiveField(4)
-  String birthDay;
+  int birthDay;
 
   @HiveField(5)
   AnimalSex sex;
@@ -42,10 +42,13 @@ class Animal {
   bool passed;
 
   @HiveField(9)
-  String death;
+  int death;
 
   @HiveField(11)
   bool neutered;
+
+  @HiveField(12)
+  bool lose;
 
   Animal(
       {this.id = 0,
@@ -53,14 +56,15 @@ class Animal {
       this.type = AnimalType.CAT,
       this.owner = "",
       this.breed = "",
-      this.birthDay = '',
-      this.death = '',
+      this.birthDay = 0,
+      this.death = 0,
       this.uid = "",
       this.neutered = false,
       this.avatarId = "",
       this.passed = false,
       this.description = "",
-      this.sex = AnimalSex.Female});
+      this.lose = false,
+      this.sex = AnimalSex.FEMALE});
 
   Map<String, dynamic> toJson() => {
         'owner': owner,
@@ -72,6 +76,9 @@ class Animal {
         "sex": sex.name,
         "passed": passed,
         "death": death,
-        "birthDay": birthDay
+        "birthDay": birthDay,
+        "neutered": neutered,
+        "lose": lose,
+        "id": id
       };
 }

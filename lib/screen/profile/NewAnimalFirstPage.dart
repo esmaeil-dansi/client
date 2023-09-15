@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/screen/NewAnimal/NewAnimalSecondPage.dart';
+import 'package:dog_datting_client/screen/profile/NewAnimalSecondPage.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

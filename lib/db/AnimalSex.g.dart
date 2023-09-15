@@ -14,21 +14,21 @@ class AnimalSexAdapter extends TypeAdapter<AnimalSex> {
   AnimalSex read(BinaryReader reader) {
     switch (reader.readByte()) {
       case 0:
-        return AnimalSex.Female;
+        return AnimalSex.FEMALE;
       case 1:
-        return AnimalSex.Male;
+        return AnimalSex.MALE;
       default:
-        return AnimalSex.Female;
+        return AnimalSex.FEMALE;
     }
   }
 
   @override
   void write(BinaryWriter writer, AnimalSex obj) {
     switch (obj) {
-      case AnimalSex.Female:
+      case AnimalSex.FEMALE:
         writer.writeByte(0);
         break;
-      case AnimalSex.Male:
+      case AnimalSex.MALE:
         writer.writeByte(1);
         break;
     }

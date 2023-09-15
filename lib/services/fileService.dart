@@ -18,21 +18,7 @@ class FileService {
     try {
       String filePacketUuid = _uuid.v4();
       for (String path in paths) {
-        FormData formData = FormData.fromMap({
-          "file": MultipartFile.fromBytes(
-            File(path).readAsBytesSync(),
-            filename: _getFileName(path),
-            contentType: MediaType.parse("application/octet-stream"),
-          )
-        });
-
-        await _dio.post("/upload/$filePacketUuid",
-            data: formData,
-            options: Options(
-              followRedirects: false,
-              // will not throw errors
-              validateStatus: (status) => true,
-            ));
+        await _upload(path, "/uploadGroupFile/$filePacketUuid");
       }
       return filePacketUuid;
     } catch (e) {
@@ -47,51 +33,52 @@ class FileService {
 
   Future<String?> uploadMessageFile(String path) async {
     try {
-      FormData formData = FormData.fromMap({
-        "file": MultipartFile.fromBytes(
-          File(path).readAsBytesSync(),
-          filename: _getFileName(path),
-          contentType: MediaType.parse("application/octet-stream"),
-        )
-      });
-
-      var res = await _dio.post("/uploadMessageFile",
-          data: formData,
-          options: Options(
-            followRedirects: false,
-            validateStatus: (status) => true,
-          ));
-      if (res.statusCode == 200) {
+      var res = await _upload(path, "/uploadMessageFile");
+      if (res != null && res.statusCode == 200) {
         return "http://85.214.33.87:8090/getFile/${res.data.toString()}";
       }
-      return null;
     } catch (e) {
       print(e.toString());
-      return null;
     }
+    return null;
   }
 
   Future<bool> uploadAvatar(String path, String uuid) async {
     try {
-      FormData formData = FormData.fromMap({
-        "file": MultipartFile.fromBytes(
-          File(path).readAsBytesSync(),
-          filename: _getFileName(path),
-          contentType: MediaType.parse("application/octet-stream"),
-        )
-      });
-
-      await _dio.post("/saveAvatar/$uuid",
-          data: formData,
-          options: Options(
-            followRedirects: false,
-            validateStatus: (status) => true,
-          ));
-
-      return true;
+      var res = await _upload(path, "/saveAvatar/$uuid");
+      return res != null && res.statusCode == 200;
     } catch (e) {
-      return false;
+      print(e);
     }
+    return false;
+  }
+
+  Future<String?> uploadFile(String path) async {
+    try {
+      var res = await _upload(path, "/uploadFile");
+      if (res != null && res.statusCode == 200) {
+        return res.data.toString();
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<Response<dynamic>?> _upload(String path, String uri) async {
+    FormData formData = FormData.fromMap({
+      "file": MultipartFile.fromBytes(
+        File(path).readAsBytesSync(),
+        filename: _getFileName(path),
+        contentType: MediaType.parse("application/octet-stream"),
+      )
+    });
+    return await _dio.post(uri,
+        data: formData,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) => true,
+        ));
   }
 
   Future<File?> downloadAvatar(String uuid) async {

@@ -82,6 +82,11 @@ class UserDao {
     }
   }
 
+  Future<List<User>?> getFriends() async {
+    var box = await _open();
+    return box.values.where((element) => element.myFriend == true).toList();
+  }
+
   Stream<List<User>?> watchFriends() async* {
     var box = await _open();
     yield box.values.where((element) => element.myFriend == true).toList();
@@ -93,6 +98,13 @@ class UserDao {
   Future<List<User>?> getAll() async {
     var box = await _open();
     return box.values.toList();
+  }
+
+  Stream<List<User>?> watchAllUser() async* {
+    var box = await _open();
+    yield box.values.toList();
+
+    yield* box.watch().map((e) => box.values.toList());
   }
 
   Future<User?> get(String userId) async {
@@ -115,9 +127,15 @@ class UserDao {
     return box.values.toList();
   }
 
-  Future<void> updateGallery(Gallery gallery) async {
+  Future<void> deleteGallery(Gallery gallery) async {
     var box = await _openGallery(gallery.ownerId);
-    box.put(gallery.time.toString(), gallery);
+    box.delete(gallery.ownerId);
+  }
+
+  Future<void> saveGallery(Gallery gallery) async {
+    var box = await _openGallery(gallery.ownerId);
+    await box.delete(gallery.time.toString());
+    box.put(gallery.id > 0 ? gallery.id : gallery.time.toString(), gallery);
   }
 
   Stream<List<Gallery>?> watchGallery(String uid) async* {

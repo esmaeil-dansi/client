@@ -17,11 +17,16 @@ class AccountRepo {
   Future<bool> singingByEmail(
       {required String email,
       required String password,
-      required String username}) async {
+      required String username,
+      required String name}) async {
     var res = await _accountService.singingByEmail(
-        email: email, password: password, username: username);
+        email: email, password: password, username: username, name: name);
     if (res == 200) {
-      _accountDao.save(Account(email: email, name: username));
+      _accountDao.save(Account(
+        email: email,
+        username: username,
+        name: name,
+      ));
       return true;
     }
     return false;
@@ -74,14 +79,13 @@ class AccountRepo {
     if (res != null) {
       if (res.statusCode == 200 && res.data != null) {
         currentUserId = res.data["id"].toString();
-        GetIt.I
-            .get<UserRepo>()
-            .saveUser(User(userId: currentUserId, name: res.data["username"]));
         _accountDao.save(Account(
             email: email,
-            name: res.data["username"],
+            username: res.data["username"],
+            name: res.data["name"],
             isLogged: true,
             id: res.data["id"]));
+        GetIt.I.get<UserRepo>().fetchCurrentUsrInfo();
         return (true, "");
       } else if (res.statusCode == 400) {
         return (false, "password not correct");
@@ -89,6 +93,9 @@ class AccountRepo {
     }
     return (false, "error");
   }
+
+  Future<bool> usernameIsExit(String username) =>
+      _accountService.usernameExit(username);
 
   Future<bool> sendVerificationCode({required int code}) async {
     var account = await _accountDao.getAccount();

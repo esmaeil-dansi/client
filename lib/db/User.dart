@@ -23,9 +23,13 @@ class User {
   @HiveField(6)
   int? lastUpdateTime;
 
+  @HiveField(7)
+  String username;
+
   User(
       {required this.userId,
       this.name,
+      this.username = "",
       this.myFriend,
       this.info,
       this.lastUpdateTime,
@@ -37,11 +41,13 @@ class User {
           bool? myFriend,
           List<String>? interests,
           String? info,
+          String? username,
           int? lastUpdateTime}) =>
       User(
           userId: userId,
           name: name ?? this.name,
           info: info ?? this.info,
+          username: username ?? this.username,
           myFriend: myFriend ?? this.myFriend,
           interests: interests ?? this.interests,
           lastUpdateTime: lastUpdateTime ?? this.lastUpdateTime);

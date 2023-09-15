@@ -46,7 +46,7 @@ class Notifications {
         "type": type.name,
         "location": location?.toJson(),
         "body": body,
-        "filInfo": fileId
+        "fileInfo": fileId
       };
 
   static Notifications? fromJsom(dynamic data) {

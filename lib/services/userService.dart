@@ -152,13 +152,7 @@ class UserService {
     return false;
   }
 
-  fetchMyFriends() async {
-    var res = await _httpService
-        .get("/fetchFriends/${GetIt.I.get<AccountRepo>().currentUserId}");
-    if (res.statusCode == 200) {
-      //todo
-    }
-  }
+
 
   Future<Story?> getStory(String userId) async {
     var s = await _storyDao.getStory(userId);

@@ -24,9 +24,14 @@ class AnimalDao {
   Stream<List<Animal>> watchAllAnimal(String owner) async* {
     var box = await _open(owner);
 
-    yield box.values.toList();
+    yield sorted(box.values.toList());
 
-    yield* box.watch().map((event) => box.values.toList());
+    yield* box.watch().map((event) =>sorted(box.values.toList()));
+  }
+
+  List<Animal> sorted(List<Animal> a) {
+    a.sort((a, b) => b.id - a.id);
+    return a;
   }
 
   Future<void> save(Animal animal) async {

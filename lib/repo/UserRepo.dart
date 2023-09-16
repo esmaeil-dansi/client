@@ -1,4 +1,4 @@
-import 'dart:ui';
+
 
 import 'package:dog_datting_client/dao/AnimalDao.dart';
 import 'package:dog_datting_client/dao/UserDao.dart';
@@ -86,6 +86,13 @@ class UserRepo {
     return false;
   }
 
+  Future<void> fetchFriends(String user) async {
+    var res = await _userService.getFriend(user);
+    if (res != null) {
+      res.forEach((g) => _userDao.save(User(userId: g, myFriend: true)));
+    }
+  }
+
   Future<void> fetchAnimals(String user) async {
     var res = await _userService.fetchAnimals(user);
     if (res != null) {
@@ -103,9 +110,12 @@ class UserRepo {
   void fetchProfile(String user) {
     fetchGallery(user);
     fetchAnimals(user);
+    fetchFriends(user);
+
   }
 
   Future<void> addNewAnimal(Animal animal) async {
+    print(animal.birthDay);
     if (animal.avatarId.isNotEmpty) {
       await _fileRepo.saveLocalFile(animal.avatarId);
     }

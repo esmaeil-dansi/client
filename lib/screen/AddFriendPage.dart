@@ -35,6 +35,20 @@ class _AddFriendPageState extends State<AddFriendPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        flexibleSpace: Container(
+          decoration:  BoxDecoration(
+            gradient: LinearGradient(
+              begin: FractionalOffset(0.0, 0.0),
+              end: FractionalOffset(1.0, 1.0),
+              colors: <Color>[
+                Colors.deepPurple.shade400,
+                Colors.blue,
+              ],
+              stops: <double>[0.0, 1.0],
+              tileMode: TileMode.decal,
+            ),
+          ),
+        ),
         title: const Text("Add Friends"),
       ),
       floatingActionButton: Obx(() => _selected.isNotEmpty

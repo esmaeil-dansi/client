@@ -153,7 +153,11 @@ class PostUi extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (showComment) Center(child: Text(post.description)),
+                if (showComment)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 20,left: 10),
+                    child: Text(post.description),
+                  ),
                 if (showComment)
                   Align(
                     alignment: Alignment.bottomRight,

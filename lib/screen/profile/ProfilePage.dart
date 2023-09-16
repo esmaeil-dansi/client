@@ -241,8 +241,7 @@ class _ProfilePageState extends State<ProfilePage>
                   ? const SizedBox.shrink()
                   : FlexibleSpaceBar(
                       key: const Key("1"),
-                      titlePadding:
-                          offset > 300 ? null : EdgeInsets.zero,
+                      titlePadding: offset > 300 ? null : EdgeInsets.zero,
                       expandedTitleScale: 1.4,
                       collapseMode: CollapseMode.pin,
                       title: offset > 300
@@ -274,13 +273,9 @@ class _ProfilePageState extends State<ProfilePage>
                                                   const EdgeInsets.all(8.0),
                                               child: SizedBox(
                                                   width: max(
-                                                      120 -
-                                                          offset.value,
-                                                      150),
+                                                      120 - offset.value, 150),
                                                   height: max(
-                                                      125 -
-                                                          offset.value,
-                                                      200),
+                                                      125 - offset.value, 200),
                                                   child: Avatar(
                                                     _accountRepo.currentUserId,
                                                     r: 60,

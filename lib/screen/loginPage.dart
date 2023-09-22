@@ -71,7 +71,7 @@ class _LoginPageState extends State<LoginPage> {
               //   'assets/login_image.jpg',
               // )),
               theme: LoginTheme(
-                pageColorDark: Colors.lightGreenAccent,
+                pageColorDark: Colors.green,
               ),
               onLogin: (_) async {
                 try {

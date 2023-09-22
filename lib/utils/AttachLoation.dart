@@ -40,114 +40,115 @@ class PointToLatlngPage extends State<PointToLatLngPage> {
     return Scaffold(
       backgroundColor: theme.colorScheme.surfaceVariant,
       body: ListView(
+        shrinkWrap: true,
         children: [
           LimitedBox(
-            maxHeight: 300,
+            maxHeight: MediaQuery.of(context).size.height/2,
             child: Stack(
               children: [
-                SizedBox(
-                  height: 300,
-                  child: FlutterMap(
-                    mapController: mapController,
-                    options: MapOptions(
-                      onMapEvent: (event) {
-                        updatePoint(null, context);
-                      },
-                      center: pointerLocation,
-                      // zoom: DEFAULT_ZOOM_LEVEL,
-                      // minZoom: DEFAULT_ZOOM_LEVEL,
+                FlutterMap(
+                  mapController: mapController,
+                  options: MapOptions(
+                    onMapEvent: (event) {
+                      updatePoint(null, context);
+                    },
+                    center: pointerLocation,
+                    // zoom: DEFAULT_ZOOM_LEVEL,
+                    // minZoom: DEFAULT_ZOOM_LEVEL,
+                  ),
+                  children: [
+                    TileLayer(
+                      // tilesContainerBuilder: settings.themeIsDark.value
+                      //     ? darkModeTilesContainerBuilder
+                      //     : null,
+                      urlTemplate:
+                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      subdomains: const ['a', 'b', 'c'],
                     ),
-                    children: [
-                      TileLayer(
-                        // tilesContainerBuilder: settings.themeIsDark.value
-                        //     ? darkModeTilesContainerBuilder
-                        //     : null,
-                        urlTemplate:
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        subdomains: const ['a', 'b', 'c'],
-                      ),
-                      MarkerLayer(
-                        markers: [
-                          Marker(
-                            point: currentLocation,
-                            builder: (_) {
-                              return Container(
-                                padding: const EdgeInsets.all(8),
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: currentLocation,
+                          builder: (_) {
+                            return Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                // borderRadius: BorderRadius.circular(48.0),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: (theme.colorScheme.primary
+                                        .withOpacity(0.7)),
+                                    blurRadius: 20.0,
+                                  )
+                                ],
+                              ),
+                              child: Container(
+                                width: 20,
+                                // height: 200,
+                                // padding: EdgeInsets.all(20),
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  // borderRadius: BorderRadius.circular(48.0),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: (theme.colorScheme.primary
-                                          .withOpacity(0.7)),
-                                      blurRadius: 20.0,
-                                    )
-                                  ],
+                                  border: Border.all(color: Colors.white),
+                                  color: theme.colorScheme.primary,
                                 ),
-                                child: Container(
-                                  width: 20,
-                                  // height: 200,
-                                  // padding: EdgeInsets.all(20),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.white),
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                          Marker(
-                            point: pointerLocation,
-                            builder: (_) {
-                              return GestureDetector(
-                                child: Icon(
-                                  Icons.location_pin,
-                                  color: Theme.of(context).colorScheme.error,
-                                  size: 28,
-                                ),
-                              );
-                            },
-                          )
-                        ],
-                      ),
-                    ],
-                  ),
+                              ),
+                            );
+                          },
+                        ),
+                        Marker(
+                          point: pointerLocation,
+                          builder: (_) {
+                            return GestureDetector(
+                              child: Icon(
+                                Icons.location_pin,
+                                color: Theme.of(context).colorScheme.error,
+                                size: 28,
+                              ),
+                            );
+                          },
+                        )
+                      ],
+                    ),
+                  ],
                 ),
                 Align(
                   alignment: Alignment.bottomRight,
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: FloatingActionButton(
-                      child: Icon(
-                        Icons.send_outlined,
-                        color: Colors.white,
-                        size: 30,
-                      ),
-                      onPressed: () {
-                        widget.onSelected(LatLng(pointerLocation.latitude,
-                            pointerLocation.longitude));
-                        Get.back();
-                      },
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              pointerLocation = currentLocation;
+                            });
+                          },
+                          icon: Icon(
+                            Icons.my_location,
+                            color: Colors.indigo,
+                            size: 30,
+                          ),
+                          color: Colors.white,
+                        ),
+                        SizedBox(height: 20,),
+                        FloatingActionButton(
+                          child: Icon(
+                            Icons.send_outlined,
+                            color: Colors.white,
+                            size: 30,
+                          ),
+                          onPressed: () {
+                            widget.onSelected(LatLng(pointerLocation.latitude,
+                                pointerLocation.longitude));
+                            Get.back();
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                Align(
-                  alignment: Alignment.bottomLeft,
-                  child: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        pointerLocation = currentLocation;
-                      });
-                    },
-                    icon: Icon(
-                      Icons.my_location,
-                      color: Colors.indigo,
-                      size: 30,
-                    ),
-                    color: Colors.white,
-                  ),
-                )
               ],
             ),
           ),
@@ -176,42 +177,61 @@ class AttachLocation {
   AttachLocation(this.onSelected);
 
   void showLocation() {
-    Get.bottomSheet(FutureBuilder<LocationPermission>(
-      future: Geolocator.checkPermission(),
-      builder: (context, havePermission) {
-        if (havePermission.hasData &&
-            havePermission.data != null &&
-            havePermission.data! == LocationPermission.always) {
-          return FutureBuilder<Position>(
-            future: Geolocator.getCurrentPosition(),
-            builder: (c, position) {
-              if (position.hasData && position.data != null) {
-                return PointToLatLngPage(
+    Get.bottomSheet(
+        FutureBuilder<LocationPermission>(
+          future: Geolocator.checkPermission(),
+          builder: (context, havePermission) {
+            if (havePermission.hasData &&
+                havePermission.data != null &&
+                havePermission.data! == LocationPermission.always) {
+              return FutureBuilder<Position>(
+                future: Geolocator.getCurrentPosition(),
+                builder: (c, position) {
+                  if (position.hasData && position.data != null) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: Colors.black),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      height: MediaQuery.of(context).size.height/2,
+                      child: PointToLatLngPage(
+                        onSelected: onSelected,
+                        position: position.data!,
+                      ),
+                    );
+                  } else {
+                    return const SizedBox.shrink();
+                  }
+                },
+              );
+            } else {
+              const defaultPosition = Position(
+                longitude: 51.338113116657055,
+                latitude: 35.699693143116974,
+                timestamp: null,
+                accuracy: 0.0,
+                altitude: 0.0,
+                heading: 0.0,
+                speed: 0.0,
+                speedAccuracy: 0.0,
+              );
+              return Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                height: MediaQuery.of(context).size.height/3,
+                child:
+                PointToLatLngPage(
+                  position: defaultPosition,
                   onSelected: onSelected,
-                  position: position.data!,
-                );
-              } else {
-                return const SizedBox.shrink();
-              }
-            },
-          );
-        } else {
-          const defaultPosition = Position(
-            longitude: 51.338113116657055,
-            latitude: 35.699693143116974,
-            timestamp: null,
-            accuracy: 0.0,
-            altitude: 0.0,
-            heading: 0.0,
-            speed: 0.0,
-            speedAccuracy: 0.0,
-          );
-          return PointToLatLngPage(
-            position: defaultPosition,
-            onSelected: onSelected,
-          );
-        }
-      },
-    ));
+                ),
+              );
+            }
+          },
+        ),
+        );
   }
 }

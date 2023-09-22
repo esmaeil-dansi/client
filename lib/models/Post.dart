@@ -1,5 +1,7 @@
 import 'package:dog_datting_client/db/PostType.dart';
 
+import '../db/Location.dart';
+
 class Post {
   String ownerId;
 
@@ -13,31 +15,31 @@ class Post {
 
   Location location;
 
+  Location? locationInfo;
+
   Post(
       {required this.ownerId,
       required this.title,
       required this.location,
       required this.description,
       required this.type,
-      required this.fileUuid});
+      required this.fileUuid,
+      this.locationInfo});
 
-  Map<String, dynamic> toJson() => {
-        'ownerId': ownerId,
-        'title': title,
-        'description': description,
-        'type': type.toString(),
-        'fileUuid': fileUuid,
-        'location': location.toJson()
-      };
-}
-
-class Location {
-  double lat;
-  double lon;
-
-  Location({required this.lat, required this.lon});
-
-  Map<String, dynamic> toJson() => {'lat': lat, 'lon': lon};
+  Map<String, dynamic> toJson() {
+    Map<String, dynamic> res = {
+      'ownerId': ownerId,
+      'title': title,
+      'description': description,
+      'type': type.toString(),
+      'fileUuid': fileUuid,
+      'location': location.toJson(),
+    };
+    if (locationInfo != null) {
+      res["locationInfo"] = locationInfo!.toJson();
+    }
+    return res;
+  }
 }
 
 class Doctor {
@@ -49,19 +51,27 @@ class Doctor {
 
   String avatarInfo;
   Location location;
+  Location? locationInfo;
 
   Doctor(
       {required this.ownerId,
       required this.name,
       required this.description,
       required this.avatarInfo,
-      required this.location});
+      required this.location,
+      this.locationInfo});
 
-  Map<String, dynamic> toJson() => {
-        'ownerId': ownerId,
-        'name': name,
-        'description': description,
-        'avatarInfo': avatarInfo,
-        'location': location.toJson()
-      };
+  Map<String, dynamic> toJson() {
+    Map<String, dynamic> res = {
+      'ownerId': ownerId,
+      'name': name,
+      'description': description,
+      'avatarInfo': avatarInfo,
+      'location': location.toJson(),
+    };
+    if (locationInfo != null) {
+      res["locationInfo"] = locationInfo!.toJson();
+    }
+    return res;
+  }
 }

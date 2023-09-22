@@ -1,32 +1,30 @@
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
-import 'package:dog_datting_client/repo/messageRepo.dart';
+
 import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/NewPostPage.dart';
 import 'package:dog_datting_client/screen/PostUi.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:get/get.dart';
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class PostsPage extends StatefulWidget {
+  const PostsPage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<PostsPage> createState() => _PostsPageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _PostsPageState extends State<PostsPage> {
   final _postRepo = GetIt.I.get<PostRepo>();
   final _postDao = GetIt.I.get<PostDao>();
 
   @override
   void initState() {
-    _messageRepo.startConnection();
     _postRepo.fetchPosts();
     super.initState();
   }
-
-  final MessageRepo _messageRepo = GetIt.I.get<MessageRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -38,31 +36,7 @@ class _HomePageState extends State<HomePage> {
               backgroundColor: Colors.green,
               child: const Icon(Icons.add),
               onPressed: () {
-                _postRepo.fetchPosts();
-                Navigator.push(
-                  context,
-                  PageRouteBuilder(
-                    transitionsBuilder:
-                        (context, animation, secondaryAnimation, child) {
-                      return ScaleTransition(
-                        alignment: Alignment.bottomCenter,
-                        scale: Tween<double>(begin: 0, end: 1).animate(
-                          CurvedAnimation(
-                            parent: animation,
-                            curve: Curves.easeInCubic,
-                          ),
-                        ),
-                        child: child,
-                      );
-                    },
-                    transitionDuration: const Duration(milliseconds: 300),
-                    pageBuilder: (BuildContext context,
-                        Animation<double> animation,
-                        Animation<double> secondaryAnimation) {
-                      return const NewPostPage();
-                    },
-                  ),
-                );
+                Get.to(() => const NewPostPage(), transition: Transition.size);
               }),
         ),
         body: StreamBuilder<List<Post>>(
@@ -121,7 +95,9 @@ class _HomePageState extends State<HomePage> {
                           showSendMessage: true,
                         ),
                         separatorBuilder: (BuildContext context, int index) {
-                          return Divider(height: 2,);
+                          return Divider(
+                            height: 2,
+                          );
                         },
                       ),
                     ),

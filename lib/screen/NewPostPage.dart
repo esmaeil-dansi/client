@@ -15,9 +15,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:get/get.dart';
 
 class NewPostPage extends StatefulWidget {
   const NewPostPage({super.key});
@@ -48,7 +47,7 @@ class _NewPostPageState extends State<NewPostPage> {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration:  BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: FractionalOffset(0.0, 0.0),
               end: FractionalOffset(1.0, 1.0),
@@ -67,201 +66,205 @@ class _NewPostPageState extends State<NewPostPage> {
         ),
         title: Text(_i18n.get("New post")),
       ),
-      body: Column(
-        // mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      body: Stack(
         children: [
-          Column(
-            children: [
-              Row(
+          Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 5),
-                    child: Icon(Icons.group),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8, right: 8),
-                      child: DropdownButtonFormField<String>(
-                        decoration: InputDecoration(
-                          labelText: "grouping",
-                          border: OutlineInputBorder(
-                            borderSide:
-                                const BorderSide(width: 3, color: Colors.red),
-                            //<-- SEE HERE
-                            borderRadius: BorderRadius.circular(20.0),
+                  Column(
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 20),
+                            child: Icon(Icons.group),
                           ),
-                        ),
-                        items: PostType.values
-                            .map((e) => DropdownMenuItem<String>(
-                                  value: e.name,
-                                  child: Text(e.name.toLowerCase()),
-                                ))
-                            .toList(),
-                        onChanged: (value) {
-                          postType = PostType.values
-                              .where((element) => element.name == value)
-                              .first;
-                        },
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 8, right: 8),
+                              child: DropdownButtonFormField<String>(
+                                decoration: InputDecoration(
+                                  labelText: "grouping",
+                                  border: OutlineInputBorder(
+                                    borderSide: const BorderSide(
+                                        width: 3, color: Colors.red),
+                                    //<-- SEE HERE
+                                    borderRadius: BorderRadius.circular(5.0),
+                                  ),
+                                ),
+                                items: PostType.values
+                                    .map((e) => DropdownMenuItem<String>(
+                                          value: e.name,
+                                          child: Text(e.name.toLowerCase()),
+                                        ))
+                                    .toList(),
+                                onChanged: (value) {
+                                  postType = PostType.values
+                                      .where((element) => element.name == value)
+                                      .first;
+                                },
+                              ),
+                            ),
+                          )
+                        ],
                       ),
-                    ),
-                  )
-                ],
-              ),
-              SizedBox(
-                height: 20,
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 5),
-                    child: Icon(Icons.title),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8, right: 8),
-                      child: TextField(
-                        controller: _titleTextController,
-                        maxLines: 2,
-                        minLines: 1,
-                        decoration: InputDecoration(
-                          labelText: "title",
-                          border: OutlineInputBorder(
-                            borderSide:
-                                const BorderSide(width: 3, color: Colors.red),
-                            //<-- SEE HERE
-                            borderRadius: BorderRadius.circular(20.0),
-                          ),
-                        ),
+                      SizedBox(
+                        height: 20,
                       ),
-                    ),
-                  )
-                ],
-              ),
-              SizedBox(
-                height: 30,
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 5),
-                    child: Icon(Icons.location_on),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8, right: 8),
-                      child: TextFormField(
-                        controller: _locationController,
-                        readOnly: true,
-                        focusNode: FocusNode(canRequestFocus: false),
-                        decoration: InputDecoration(
-                          hintText: "location",
-                          suffixIcon: Icon(Icons.arrow_drop_down),
-                          border: OutlineInputBorder(
-                            borderSide:
-                                const BorderSide(width: 3, color: Colors.red),
-                            //<-- SEE HERE
-                            borderRadius: BorderRadius.circular(20.0),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Icon(Icons.title),
                           ),
-                        ),
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (c) => StateSelectionPage(
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 8, right: 8),
+                              child: TextField(
+                                controller: _titleTextController,
+                                maxLines: 2,
+                                minLines: 1,
+                                decoration: InputDecoration(
+                                  labelText: "title",
+                                  border: OutlineInputBorder(
+                                    borderSide: const BorderSide(
+                                        width: 3, color: Colors.red),
+                                    //<-- SEE HERE
+                                    borderRadius: BorderRadius.circular(5.0),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                      const SizedBox(
+                        height: 30,
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 5),
+                            child: Icon(Icons.location_on),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 8, right: 8),
+                              child: TextFormField(
+                                controller: _locationController,
+                                readOnly: true,
+                                focusNode: FocusNode(canRequestFocus: false),
+                                decoration: InputDecoration(
+                                  hintText: "location",
+                                  suffixIcon: const Icon(Icons.arrow_drop_down),
+                                  border: OutlineInputBorder(
+                                    borderSide: const BorderSide(
+                                        width: 3, color: Colors.red),
+                                    //<-- SEE HERE
+                                    borderRadius: BorderRadius.circular(5.0),
+                                  ),
+                                ),
+                                onTap: () {
+                                  Get.to(() => StateSelectionPage(
                                         onSelected: (_) {
                                           coords = _.coords;
                                           _locationController.text =
                                               "${_.state}-${_.name}";
                                         },
-                                      )));
-                        },
-                      ),
-                    ),
-                  )
-                ],
-              ),
-              SizedBox(
-                height: 30,
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 5),
-                    child: Icon(CupertinoIcons.captions_bubble),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8, right: 8),
-                      child: TextField(
-                        maxLines: 6,
-                        minLines: 4,
-                        controller: _descriptionTextController,
-                        maxLength: 800,
-                        decoration: InputDecoration(
-                          labelText: "Whats in your mind?",
-                          border: OutlineInputBorder(
-                            borderSide:
-                                const BorderSide(width: 3, color: Colors.red),
-                            //<-- SEE HERE
-                            borderRadius: BorderRadius.circular(20.0),
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                ],
-              ),
-              SizedBox(
-                height: 30,
-              ),
-            ],
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                const Divider(),
-                SizedBox(
-                  height: 120,
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(50),
-                            color: Colors.black12),
-                        child: IconButton(
-                            onPressed: () {
-                              showSelectImageBottomSheet((_) {
-                                _handelAttachImage(_);
-                              });
-                            },
-                            icon: const Center(
-                              child: Icon(
-                                Icons.add_a_photo_outlined,
-                                size: 25,
+                                      ));
+                                },
                               ),
-                            )),
+                            ),
+                          )
+                        ],
                       ),
-                      const SizedBox(
-                        width: 20,
+                      SizedBox(
+                        height: 30,
                       ),
-                      StreamBuilder(
-                        stream: _selectedFilePaths.stream,
-                        builder: (c, s) {
-                          return Container(
-                            child: s.hasData &&
-                                    s.data != null &&
-                                    s.data!.length > 0
-                                ? Expanded(
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Icon(CupertinoIcons.captions_bubble),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 8, right: 8),
+                              child: TextField(
+                                maxLines: 6,
+                                minLines: 4,
+                                controller: _descriptionTextController,
+                                maxLength: 800,
+                                decoration: InputDecoration(
+                                  labelText: "Whats in your mind?",
+                                  border: OutlineInputBorder(
+                                    borderSide: const BorderSide(
+                                        width: 3, color: Colors.red),
+                                    //<-- SEE HERE
+                                    borderRadius: BorderRadius.circular(5.0),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                      SizedBox(
+                        height: 30,
+                      ),
+
+                    ],
+                  ),
+                  Align(alignment: Alignment.bottomCenter,child:  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      const Divider(),
+                      SizedBox(
+                        height: 120,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 80,
+                              height: 80,
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(50),
+                                  color: Colors.black12),
+                              child: IconButton(
+                                  onPressed: () {
+                                    showSelectImageBottomSheet(
+                                          (_) {
+                                        _handelAttachImage(_);
+                                      },
+                                      multi: true,
+                                    );
+                                  },
+                                  icon: const Center(
+                                    child: Icon(
+                                      Icons.add_a_photo_outlined,
+                                      size: 25,
+                                    ),
+                                  )),
+                            ),
+                            const SizedBox(
+                              width: 20,
+                            ),
+                            StreamBuilder(
+                              stream: _selectedFilePaths.stream,
+                              builder: (c, s) {
+                                return Container(
+                                  child: s.hasData &&
+                                      s.data != null &&
+                                      s.data!.length > 0
+                                      ? Expanded(
                                     child: ListView.builder(
                                         itemCount: s.data?.length,
                                         scrollDirection: Axis.horizontal,
@@ -270,64 +273,71 @@ class _NewPostPageState extends State<NewPostPage> {
                                             children: [
                                               Padding(
                                                 padding:
-                                                    const EdgeInsets.all(5),
+                                                const EdgeInsets.all(
+                                                    5),
                                                 child: GestureDetector(
                                                   child: ClipRRect(
                                                     borderRadius:
-                                                        BorderRadius.circular(
-                                                            4.0),
+                                                    BorderRadius
+                                                        .circular(
+                                                        4.0),
                                                     child: Image(
-                                                      image: Image.file(File(
-                                                              s.data![index]))
+                                                      image: Image.file(
+                                                          File(s.data![
+                                                          index]))
                                                           .image,
                                                       fit: BoxFit.cover,
                                                     ),
                                                   ),
                                                   onTap: () {
-                                                    Navigator.push(context,
-                                                        MaterialPageRoute(
-                                                            builder: (c) {
-                                                      return Scaffold(
-                                                        appBar: AppBar(),
-                                                        body: Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .all(8.0),
-                                                          child: Image(
-                                                            image: Image.file(
-                                                                    File(s.data![
-                                                                        index]))
-                                                                .image,
-                                                            fit: BoxFit.fill,
-                                                          ),
+                                                    Get.to(() => Scaffold(
+                                                      appBar:
+                                                      AppBar(),
+                                                      body: Padding(
+                                                        padding:
+                                                        const EdgeInsets
+                                                            .all(
+                                                            8.0),
+                                                        child: Image(
+                                                          image: Image.file(
+                                                              File(s.data![index]))
+                                                              .image,
+                                                          fit: BoxFit
+                                                              .fill,
                                                         ),
-                                                      );
-                                                    }));
+                                                      ),
+                                                    ));
                                                   },
                                                 ),
                                               ),
                                               Align(
-                                                alignment: Alignment.topLeft,
+                                                alignment:
+                                                Alignment.topLeft,
                                                 child: Container(
                                                   width: 20,
                                                   height: 20,
                                                   decoration: BoxDecoration(
-                                                      color: Colors.white60,
+                                                      color:
+                                                      Colors.white60,
                                                       borderRadius:
-                                                          BorderRadius.circular(
-                                                              50)),
+                                                      BorderRadius
+                                                          .circular(
+                                                          50)),
                                                   child: IconButton(
                                                     icon: const Icon(
-                                                      CupertinoIcons.clear,
+                                                      CupertinoIcons
+                                                          .clear,
                                                       size: 16,
-                                                      color: Colors.redAccent,
+                                                      color: Colors
+                                                          .redAccent,
                                                     ),
                                                     onPressed: () {
                                                       List<String> p =
                                                           _selectedFilePaths
                                                               .value;
                                                       p.removeAt(index);
-                                                      _selectedFilePaths.add(p);
+                                                      _selectedFilePaths
+                                                          .add(p);
                                                     },
                                                   ),
                                                 ),
@@ -336,84 +346,92 @@ class _NewPostPageState extends State<NewPostPage> {
                                           );
                                         }),
                                   )
-                                : SizedBox(
-                                    height:
-                                        MediaQuery.of(context).size.height / 2,
+                                      : SizedBox(
+                                    height: MediaQuery.of(context)
+                                        .size
+                                        .height /
+                                        2,
                                     child: const Center(
                                         child: Text(
                                             "not have image to your post")),
                                   ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                Divider(),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 40,
-                    child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green),
-                        onPressed: () async {
-                          _startUploadPost.add(true);
-                          Post post = Post(
-                            title: _titleTextController.text,
-                            time: DateTime.now().millisecondsSinceEpoch,
-                            ownerId: _accountRepo.currentUserId,
-                            description: _descriptionTextController.text,
-                            fileUuids: _selectedFilePaths.value,
-                            location:
-                                Location(lat: coords!.lat, lon: coords!.lon),
-                            type: postType,
-                          );
-                          var res = await _postService.uploadPostToServer(post);
-                          _startUploadPost.add(false);
-                          if (res != null) {
-                            _postDao.save(post
-                              ..postId = res.$1
-                              ..time = res.$2);
-                            Fluttertoast.showToast(
-                                msg: "your post is  successful",
-                                toastLength: Toast.LENGTH_SHORT,
-                                gravity: ToastGravity.CENTER,
-                                timeInSecForIosWeb: 1,
-                                backgroundColor: Colors.blueAccent,
-                                textColor: Colors.white,
-                                fontSize: 16.0);
-                            Navigator.of(context).pop();
-                          } else {
-                            Fluttertoast.showToast(
-                                msg: "error ! please try later",
-                                toastLength: Toast.LENGTH_SHORT,
-                                gravity: ToastGravity.CENTER,
-                                timeInSecForIosWeb: 1,
-                                backgroundColor: Colors.blueAccent,
-                                textColor: Colors.red,
-                                fontSize: 16.0);
-                          }
-                        },
-                        child: StreamBuilder<bool>(
-                            stream: _startUploadPost,
-                            builder: (context, snapshot) {
-                              if (snapshot.hasData &&
-                                  snapshot.data != null &&
-                                  snapshot.data!) {
-                                return const Center(
-                                  child: CircularProgressIndicator(),
                                 );
-                              }
-                              return Text(
-                                _i18n.get("Submit Post"),
-                                style: const TextStyle(fontSize: 18),
-                              );
-                            })),
-                  ),
-                )
-              ],
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      Divider(),
+                    ],
+                  ),)
+
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                      minimumSize: Size(MediaQuery.of(context).size.width, 55),
+                      backgroundColor: Colors.green),
+                  onPressed: () async {
+                    _startUploadPost.add(true);
+                    Post post = Post(
+                      title: _titleTextController.text,
+                      time: DateTime.now().millisecondsSinceEpoch,
+                      ownerId: _accountRepo.currentUserId,
+                      description: _descriptionTextController.text,
+                      fileUuids: _selectedFilePaths.value,
+                      location: Location(lat: coords!.lat, lon: coords!.lon),
+                      type: postType,
+                    );
+                    var res = await _postService.uploadPostToServer(post);
+                    _startUploadPost.add(false);
+                    if (res != null) {
+                      _postDao.save(post
+                        ..postId = res.$1
+                        ..time = res.$2);
+                      Fluttertoast.showToast(
+                          msg: "your post is  successful",
+                          toastLength: Toast.LENGTH_SHORT,
+                          gravity: ToastGravity.CENTER,
+                          timeInSecForIosWeb: 1,
+                          backgroundColor: Colors.blueAccent,
+                          textColor: Colors.white,
+                          fontSize: 16.0);
+                      Get.back();
+                    } else {
+                      Fluttertoast.showToast(
+                          msg: "error ! please try later",
+                          toastLength: Toast.LENGTH_SHORT,
+                          gravity: ToastGravity.CENTER,
+                          timeInSecForIosWeb: 1,
+                          backgroundColor: Colors.blueAccent,
+                          textColor: Colors.red,
+                          fontSize: 16.0);
+                    }
+                  },
+                  child: StreamBuilder<bool>(
+                      stream: _startUploadPost,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasData &&
+                            snapshot.data != null &&
+                            snapshot.data!) {
+                          return const SizedBox(
+                            height: 30,
+                            child: Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
+                        }
+                        return Text(
+                          _i18n.get("Submit Post"),
+                          style: const TextStyle(fontSize: 18),
+                        );
+                      })),
             ),
           )
         ],
@@ -421,9 +439,9 @@ class _NewPostPageState extends State<NewPostPage> {
     );
   }
 
-  void _handelAttachImage(String path) {
+  void _handelAttachImage(List<String> paths) {
     List<String> f = _selectedFilePaths.value;
-    f.add(path);
+    f.addAll(paths);
     _selectedFilePaths.add(f);
   }
 }

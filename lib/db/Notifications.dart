@@ -32,12 +32,16 @@ class Notifications {
   @HiveField(6)
   bool isSeen;
 
+  @HiveField(7)
+  String packetId;
+
   Notifications(
       {required this.senderId,
       required this.time,
       required this.fileId,
       required this.type,
       required this.body,
+      required this.packetId,
       this.notificationId = 0,
       this.location,
       this.isSeen = false});
@@ -46,7 +50,8 @@ class Notifications {
         "type": type.name,
         "location": location?.toJson(),
         "body": body,
-        "fileInfo": fileId
+        "fileInfo": fileId,
+        "packetId": packetId
       };
 
   static Notifications? fromJsom(dynamic data) {
@@ -54,12 +59,12 @@ class Notifications {
       return Notifications(
           senderId: data["sender"],
           time: data["time"] as int,
+          packetId: data["packetId"] ?? "",
           fileId: data["fileInfo"],
           type: NotificationType.values
               .firstWhere((element) => element.name == data["type"]),
           location: data["location"] != null
-              ? Location(
-                  lat: data["location"]["lat"], lon: data["location"]["lon"])
+              ? Location.fromJson(data["location"])
               : null,
           notificationId: data["id"] as int,
           body: data["body"]);

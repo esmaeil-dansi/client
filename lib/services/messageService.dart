@@ -9,9 +9,11 @@ import 'package:dog_datting_client/db/Chat.dart';
 import 'package:dog_datting_client/db/Comment.dart';
 import 'package:dog_datting_client/db/Message.dart';
 import 'package:dog_datting_client/db/MessageType.dart';
+import 'package:dog_datting_client/db/Notifications.dart';
 import 'package:dog_datting_client/models/Message.dart' as M;
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
+import 'package:dog_datting_client/services/notificationService.dart';
 import 'package:stomp_dart_client/stomp.dart';
 import 'package:stomp_dart_client/stomp_config.dart';
 import 'package:get_it/get_it.dart';
@@ -25,8 +27,9 @@ class MessageService {
   final _commentDao = GetIt.I.get<CommentDao>();
   final _chatDao = GetIt.I.get<ChatDao>();
   final _httpService = GetIt.I.get<HttpService>();
+  final _notificationService = GetIt.I.get<NotificationService>();
 
-  Map<String, Message> _pendingMessages = {};
+  final Map<String, Message> _pendingMessages = {};
 
   void startConnection() {
     _client = StompClient(
@@ -128,10 +131,10 @@ class MessageService {
     _saveComments(res.data);
   }
 
-  Future<void> fetchMessages(String chatId) async {
+  Future<int> fetchMessages(String chatId, int lastMessageId) async {
     try {
-      var res = await _httpService
-          .get('/fetchMessages/${_accountRepo.currentUserId}/$chatId');
+      var res = await _httpService.get(
+          '/fetchMessages/${_accountRepo.currentUserId}/$chatId/$lastMessageId');
       List<dynamic> messages = res.data;
       for (var element in messages) {
         try {
@@ -150,10 +153,15 @@ class MessageService {
         } catch (e) {
           print(e.toString());
         }
+        if (messages.isNotEmpty) {
+          return messages[0]["id"] as int;
+        }
+        return lastMessageId;
       }
     } catch (e) {
       print(e.toString());
     }
+    return lastMessageId;
   }
 
   void _saveComments(dynamic data) {
@@ -182,11 +190,11 @@ class MessageService {
 
       for (var element in chats) {
         Chat chat = Chat(
-          chatId: element["userId"] as String,
-          name: element["name"] ?? '',
-          lastTime: element["lastTime"] as int,
-          lastMessage: element["message"],
-        );
+            chatId: element["userId"] as String,
+            name: element["name"] ?? '',
+            lastTime: element["lastTime"] as int,
+            lastMessage: element["message"],
+            lastMessageId: element["lastMessageId"]);
         _chatDao.saveChat(chat);
       }
     } catch (e) {
@@ -217,8 +225,14 @@ class MessageService {
               }
             } else if (packet.message != null) {
               _messageDao.save(packet.message!.toDBMessage());
+              _notificationService.showNotificationWithActions(
+                  title: packet.message!.messageType.toLowerCase(),
+                  text: packet.message!.body);
             } else if (packet.notifications != null) {
               GetIt.I.get<UserDao>().saveNotification(packet.notifications!);
+              _notificationService.showNotificationWithActions(
+                  title: packet.notifications!.type.name.toLowerCase(),
+                  text: packet.notifications!.body);
             }
           } catch (e) {
             print(e);

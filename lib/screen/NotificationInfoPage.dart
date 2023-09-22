@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dog_datting_client/db/Notifications.dart';
+import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -21,13 +22,13 @@ class NotificationInfoPage extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            SizedBox(
+            const SizedBox(
               height: 10,
             ),
             Padding(
               padding: const EdgeInsets.only(left: 20, right: 20),
               child: InputDecorator(
-                decoration: InputDecoration(labelText: "description"),
+                decoration: const InputDecoration(labelText: "description"),
                 child: Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(5),
@@ -96,18 +97,15 @@ class NotificationInfoPage extends StatelessWidget {
             SizedBox(
               height: 10,
             ),
-            if (notifications.fileId != null && notifications.fileId.isNotEmpty)
+            if (notifications.fileId.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: InputDecorator(
                   decoration: InputDecoration(labelText: "image"),
                   child: ClipRRect(
                       borderRadius: BorderRadius.circular(5),
-                      child: Image(
-                        image: notifications.fileId.startsWith("http")
-                            ? Image.network(notifications.fileId).image
-                            : Image.file(File(notifications.fileId)).image,
-                        fit: BoxFit.fitWidth,
+                      child: ImageUi(
+                        fileUid: notifications.fileId,
                       )),
                 ),
               ),

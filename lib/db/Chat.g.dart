@@ -18,6 +18,7 @@ class ChatAdapter extends TypeAdapter<Chat> {
     };
     return Chat(
       chatId: fields[0] as String,
+      lastMessageId: fields[4] as int,
       lastMessage: fields[1] as String,
       name: fields[2] as String,
       lastTime: fields[3] as int,
@@ -27,13 +28,15 @@ class ChatAdapter extends TypeAdapter<Chat> {
   @override
   void write(BinaryWriter writer, Chat obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(5)
       ..writeByte(0)
       ..write(obj.chatId)
       ..writeByte(1)
       ..write(obj.lastMessage)
       ..writeByte(2)
       ..write(obj.name)
+      ..writeByte(4)
+      ..write(obj.lastMessageId)
       ..writeByte(3)
       ..write(obj.lastTime);
   }

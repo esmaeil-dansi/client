@@ -27,6 +27,9 @@ class Doctor {
   @HiveField(6)
   Location location;
 
+  @HiveField(7)
+  Location? locationInfo;
+
   Doctor({
     this.id = 0,
     required this.rate,
@@ -34,6 +37,7 @@ class Doctor {
     required this.ownerId,
     required this.avatarInfo,
     required this.name,
+    this.locationInfo,
     required this.location,
   });
 }

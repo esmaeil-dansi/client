@@ -1,5 +1,3 @@
-
-
 import 'package:dog_datting_client/dao/AnimalDao.dart';
 import 'package:dog_datting_client/dao/UserDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
@@ -89,21 +87,42 @@ class UserRepo {
   Future<void> fetchFriends(String user) async {
     var res = await _userService.getFriend(user);
     if (res != null) {
-      res.forEach((g) => _userDao.save(User(userId: g, myFriend: true)));
+      for (var g in res) {
+        if (g.userId != _accountRepo.currentUserId) {
+          _userDao.save(g..myFriend = true);
+        }
+      }
     }
   }
 
   Future<void> fetchAnimals(String user) async {
+    if (user == _accountRepo.currentUserId) {
+      var r = await _animalDao.getAllByOwner(user);
+      if (r.isNotEmpty) {
+        return;
+      }
+    }
     var res = await _userService.fetchAnimals(user);
     if (res != null) {
-      res.forEach((g) => _animalDao.save(g));
+      for (var g in res) {
+        _animalDao.save(g);
+      }
     }
   }
 
   Future<void> fetchGallery(String user) async {
+    if (user == _accountRepo.currentUserId) {
+      var r = await _userDao.getGallery(user);
+      if (r == null || r.isNotEmpty) {
+        return;
+      }
+    }
+
     var res = await _userService.fetchGallery(user);
     if (res != null) {
-      res.forEach((g) => _userDao.saveGallery(g));
+      for (var g in res) {
+        _userDao.saveGallery(g);
+      }
     }
   }
 
@@ -111,20 +130,16 @@ class UserRepo {
     fetchGallery(user);
     fetchAnimals(user);
     fetchFriends(user);
-
   }
 
   Future<void> addNewAnimal(Animal animal) async {
-    print(animal.birthDay);
     if (animal.avatarId.isNotEmpty) {
       await _fileRepo.saveLocalFile(animal.avatarId);
     }
     animal.owner = _accountRepo.currentUserId;
     _animalDao.save(animal);
-    print(animal.birthDay);
     var res = await _userService.addNewAnimal(animal);
     if (res != null) {
-      print(animal.birthDay);
       _animalDao.save(animal);
     }
   }

@@ -25,6 +25,14 @@ class MessageRepo {
     _messageService.startConnection();
   }
 
+  void fetchMessage(String chatId) async {
+    Chat chat = await _chatDao.getChat(chatId) ??
+        Chat(chatId: chatId, lastMessage: "", name: "", lastTime: 0);
+    var last = await _messageService.fetchMessages(chatId, chat.lastMessageId);
+    chat.lastMessageId = last;
+    _chatDao.saveChat(chat);
+  }
+
   String _getPacketId(String chatId) =>
       DateTime.timestamp().millisecondsSinceEpoch.toString() + chatId;
 
@@ -149,7 +157,7 @@ class MessageRepo {
             createdAt: DateTime.fromMillisecondsSinceEpoch(message.time),
             message: message.body,
             sendBy: message.from,
-            messageType: cv.MessageType.voice,
+            messageType: cv.MessageType.text,
             id: message.packetId,
             status: _getMessageStatus(message));
 

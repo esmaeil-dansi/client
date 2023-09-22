@@ -12,8 +12,16 @@ class Chat {
   @HiveField(2)
   String name;
 
+  @HiveField(4)
+  int lastMessageId;
+
   @HiveField(3)
   int lastTime;
 
-  Chat({required this.chatId, required this.lastMessage, required this.name,required this.lastTime});
+  Chat(
+      {required this.chatId,
+      this.lastMessageId = 0,
+      required this.lastMessage,
+      required this.name,
+      required this.lastTime});
 }

@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:get/get.dart';
 
 class StateSelectionPage extends StatefulWidget {
   const StateSelectionPage({required this.onSelected, super.key});
@@ -47,7 +48,7 @@ class _StateSelectionPageState extends State<StateSelectionPage> {
           var s = await _locationUtils.getLocation();
           if (s != null) {
             widget.onSelected(s);
-            Navigator.pop(context);
+            Get.back();
           }
         },
         child: const Icon(Icons.my_location),
@@ -88,14 +89,11 @@ class _StateSelectionPageState extends State<StateSelectionPage> {
                     return GestureDetector(
                         behavior: HitTestBehavior.translucent,
                         onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (c) => CitiesSelectionPage(
-                                          snapshot.data![i], (_) {
-                                        widget.onSelected(_);
-                                        Navigator.pop(context);
-                                      })));
+                          Get.to(
+                              () => CitiesSelectionPage(snapshot.data![i], (_) {
+                                    widget.onSelected(_);
+                                    Get.back();
+                                  }));
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),

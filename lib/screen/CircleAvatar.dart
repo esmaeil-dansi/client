@@ -1,15 +1,36 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
 
-class CircleAvatarWidget extends StatelessWidget {
-  const CircleAvatarWidget({super.key});
+import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:get_it/get_it.dart';
+
+class Avatar extends StatelessWidget {
+  final String uuid;
+  final double r;
+
+  Avatar(this.uuid, {super.key, this.r = 35});
+
+  final _fileRepo = GetIt.I.get<FileRepo>();
 
   @override
   Widget build(BuildContext context) {
-    return CircleAvatar(
-      maxRadius: 20,
-      backgroundImage: Image.network(
-              "https://idehalmag.com/wp-content/uploads/2023/02/All-about-Tiger.jpg")
-          .image,
-    );
+    return FutureBuilder<File?>(
+        future: _fileRepo.getAvatar(uuid),
+        builder: (c, s) {
+          if (s.hasData && s.data != null) {
+            return CircleAvatar(
+              maxRadius: r,
+              backgroundImage: Image.file(s.data!).image,
+            );
+          }
+          return CircleAvatar(
+            maxRadius: r,
+            child: Icon(
+              CupertinoIcons.person,
+              size: r,
+            ),
+          );
+        });
   }
 }

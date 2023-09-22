@@ -1,7 +1,7 @@
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/messageRepo.dart';
-import 'package:dog_datting_client/screen/CircleAvatr.dart';
+import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:dog_datting_client/services/messageService.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -22,7 +22,6 @@ class ChatPage extends StatefulWidget {
 class _ChatPageState extends State<ChatPage> {
   final _messageRepo = GetIt.I.get<MessageRepo>();
   final _accountRepo = GetIt.I.get<AccountRepo>();
-  final _messageService = GetIt.I.get<MessageService>();
   final _userRepo = GetIt.I.get<UserRepo>();
 
   final BehaviorSubject<cv.ChatController?> _chatController =
@@ -34,7 +33,7 @@ class _ChatPageState extends State<ChatPage> {
 
   @override
   void initState() {
-    _messageService.fetchMessages(widget.chatId);
+    _messageRepo.fetchMessage(widget.chatId);
     _chatController.add(cv.ChatController(
       initialMessageList: messageList,
       scrollController: scrollController,
@@ -92,15 +91,14 @@ class _ChatPageState extends State<ChatPage> {
             if (snapshot.hasData && snapshot.data != null) {
               return cv.ChatView(
                 isLastPage: true,
-
                 loadingWidget: Text("loading"),
                 currentUser:
                     cv.ChatUser(id: _accountRepo.currentUserId, name: ''),
                 loadMoreData: () async {
                   print("----------------");
                 },
-                sendMessageConfig: const cv.SendMessageConfiguration(
-                    defaultSendButtonColor: Colors.indigo,
+                sendMessageConfig:  cv.SendMessageConfiguration(
+                    defaultSendButtonColor: Colors.white,
                     replyTitleColor: Colors.black,
                     closeIconColor: Colors.black,
                     allowRecordingVoice: false,
@@ -109,7 +107,7 @@ class _ChatPageState extends State<ChatPage> {
                     textFieldConfig: cv.TextFieldConfiguration(
                         hintStyle: TextStyle(color: Colors.black),
                         textStyle: TextStyle(color: Colors.black)),
-                    textFieldBackgroundColor: Colors.blueGrey),
+                    textFieldBackgroundColor: Colors.indigo.shade400),
                 profileCircleConfig:
                     const cv.ProfileCircleConfiguration(circleRadius: 0),
                 chatController: snapshot.data!,

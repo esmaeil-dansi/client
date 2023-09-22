@@ -5,7 +5,6 @@ import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/UserPage.dart';
-import 'package:dog_datting_client/services/userService.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
@@ -14,9 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:dog_datting_client/models/Location.dart';
 
-import 'CircleAvatr.dart';
+import 'CircleAvatar.dart';
 
 class PostUi extends StatelessWidget {
   final Post post;
@@ -36,7 +34,6 @@ class PostUi extends StatelessWidget {
       this.showComment = true});
 
   final _fileRepo = GetIt.I.get<FileRepo>();
-  final _userService = GetIt.I.get<UserService>();
   final _postDao = GetIt.I.get<PostDao>();
   final _postRepo = GetIt.I.get<PostRepo>();
   final _locationUtils = GetIt.I.get<LocationUtils>();
@@ -44,7 +41,7 @@ class PostUi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.black12,
+      // color: Colors.black12,
       child: Padding(
         padding:
             const EdgeInsets.only(top: 30, bottom: 30, left: 30, right: 30),
@@ -105,7 +102,7 @@ class PostUi extends StatelessWidget {
                   Padding(
                       padding: const EdgeInsets.only(right: 5, top: 5),
                       child: IconButton(
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.delete,
                           color: Colors.redAccent,
                         ),

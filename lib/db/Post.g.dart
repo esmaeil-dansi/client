@@ -24,6 +24,7 @@ class PostAdapter extends TypeAdapter<Post> {
       time: fields[5] as int,
       title: fields[10] as String,
       postId: fields[3] as int?,
+      locationInfo: fields[11] as Location?,
       location: fields[7] as Location,
       isFavorite: fields[6] as bool,
     );
@@ -32,7 +33,7 @@ class PostAdapter extends TypeAdapter<Post> {
   @override
   void write(BinaryWriter writer, Post obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.ownerId)
       ..writeByte(1)
@@ -50,7 +51,9 @@ class PostAdapter extends TypeAdapter<Post> {
       ..writeByte(7)
       ..write(obj.location)
       ..writeByte(10)
-      ..write(obj.title);
+      ..write(obj.title)
+      ..writeByte(11)
+      ..write(obj.locationInfo);
   }
 
   @override

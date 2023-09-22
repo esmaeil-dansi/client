@@ -5,6 +5,7 @@ import 'package:dog_datting_client/dao/CommentDao.dart';
 import 'package:dog_datting_client/dao/DoctorDao.dart';
 import 'package:dog_datting_client/dao/FileInfoDao.dart';
 import 'package:dog_datting_client/dao/MessageDao.dart';
+import 'package:dog_datting_client/dao/PlaceDao.dart';
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/dao/ShopDao.dart';
 import 'package:dog_datting_client/dao/StoryDao.dart';
@@ -24,12 +25,14 @@ import 'package:dog_datting_client/db/Interests.dart';
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Message.dart';
 import 'package:dog_datting_client/db/MessageType.dart';
+import 'package:dog_datting_client/db/Place.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/I18N.dart';
+import 'package:dog_datting_client/repo/PlaceRepo.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
@@ -41,6 +44,8 @@ import 'package:dog_datting_client/services/accountService.dart';
 import 'package:dog_datting_client/services/doctorService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
 import 'package:dog_datting_client/services/messageService.dart';
+import 'package:dog_datting_client/services/notificationService.dart';
+import 'package:dog_datting_client/services/placeService.dart';
 import 'package:dog_datting_client/services/postService.dart';
 import 'package:dog_datting_client/services/userService.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
@@ -80,8 +85,10 @@ Future<void> setupDI() async {
   Hive.registerAdapter(InterestsAdapter());
   Hive.registerAdapter(NotificationsAdapter());
   Hive.registerAdapter(NotificationTypeAdapter());
+  Hive.registerAdapter(PlaceAdapter());
 
   GetIt.I.registerSingleton<DoctorDao>(DoctorDao());
+  GetIt.I.registerSingleton<PlaceDao>(PlaceDao());
   GetIt.I.registerSingleton<StoryDao>(StoryDao());
   GetIt.I.registerSingleton<UserDao>(UserDao());
   GetIt.I.registerSingleton<ChatDao>(ChatDao());
@@ -92,8 +99,10 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<FileInfoDao>(FileInfoDao());
   GetIt.I.registerSingleton<ShopDao>(ShopDao());
   GetIt.I.registerSingleton<CommentDao>(CommentDao());
+
   //
   GetIt.I.registerSingleton<HttpService>(HttpService());
+  GetIt.I.registerSingleton<NotificationService>(NotificationService());
   GetIt.I.registerSingleton<FileService>(FileService());
   GetIt.I.registerSingleton<FileRepo>(FileRepo());
   GetIt.I.registerSingleton<UserService>(UserService());
@@ -101,8 +110,10 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<DoctorService>(DoctorService());
   GetIt.I.registerSingleton<LocationUtils>(LocationUtils());
   GetIt.I.registerSingleton<PostService>(PostService());
+  GetIt.I.registerSingleton<PlaceService>(PlaceService());
 
   GetIt.I.registerSingleton<PostRepo>(PostRepo());
+  GetIt.I.registerSingleton<PlaceRepo>(PlaceRepo());
   GetIt.I.registerSingleton<AccountRepo>(AccountRepo());
   GetIt.I.registerSingleton<UserRepo>(UserRepo());
   GetIt.I.registerSingleton<AnimalRepo>(AnimalRepo());

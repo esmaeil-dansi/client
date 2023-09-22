@@ -21,12 +21,22 @@ class ChatDao {
     box.put(chat.chatId, chat);
   }
 
+  Future<Chat?> getChat(String chatId) async {
+    var box = await _open();
+    return box.get(chatId);
+  }
+
   Stream<List<Chat>> watch() async* {
     var box = await _open();
 
-    yield box.values.toList();
+    yield sorted(box.values.toList());
 
-    yield* box.watch().map((event) => box.values.toList());
+    yield* box.watch().map((event) => sorted(box.values.toList()));
+  }
+
+  List<Chat> sorted(List<Chat> chats) {
+    chats.sort((a, b) => b.lastTime - a.lastTime);
+    return chats;
   }
 
   String _key() => "chats";

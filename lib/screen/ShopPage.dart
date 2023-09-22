@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:get/get.dart';
 
 class ShopPage extends StatefulWidget {
   const ShopPage({super.key});
@@ -25,29 +26,7 @@ class _ShopPageState extends State<ShopPage> {
         child: FloatingActionButton(
           backgroundColor: Colors.blueGrey,
           child: const Icon(IconData(0xe59c, fontFamily: 'MaterialIcons')),
-          onPressed: () => Navigator.push(
-            context,
-            PageRouteBuilder(
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                return ScaleTransition(
-                  alignment: Alignment.bottomCenter,
-                  scale: Tween<double>(begin: 0, end: 1).animate(
-                    CurvedAnimation(
-                      parent: animation,
-                      curve: Curves.easeInCubic,
-                    ),
-                  ),
-                  child: child,
-                );
-              },
-              transitionDuration: const Duration(milliseconds: 300),
-              pageBuilder: (BuildContext context, Animation<double> animation,
-                  Animation<double> secondaryAnimation) {
-                return const NewPostPage();
-              },
-            ),
-          ),
+          onPressed: () => Get.to(() => NewPostPage),
         ),
       ),
       body: StreamBuilder<List<Shop>>(

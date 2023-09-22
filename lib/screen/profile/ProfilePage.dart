@@ -10,7 +10,7 @@ import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/AboutMePage.dart';
 import 'package:dog_datting_client/screen/AddFriendPage.dart';
-import 'package:dog_datting_client/screen/CircleAvatr.dart';
+import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:dog_datting_client/screen/profile/AnimalPage.dart';
 import 'package:dog_datting_client/screen/profile/FriendProfilePage.dart';
 import 'package:dog_datting_client/screen/InterestsPage.dart';
@@ -45,8 +45,8 @@ class _ProfilePageState extends State<ProfilePage>
   final _userRepo = GetIt.I.get<UserRepo>();
 
   final _accountRepo = GetIt.I.get<AccountRepo>();
-  var _animalRepo = GetIt.I.get<AnimalRepo>();
-  var _postRepo = GetIt.I.get<PostRepo>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
+  final _postRepo = GetIt.I.get<PostRepo>();
 
   late Animation<double> _translateButton;
 
@@ -622,10 +622,10 @@ class _ProfilePageState extends State<ProfilePage>
   void showSelectImage({bool setAvatar = false}) {
     showSelectImageBottomSheet((path) {
       if (setAvatar) {
-        _accountRepo.changeAvatar(path);
+        _accountRepo.changeAvatar(path.first);
       } else {
         Get.to(() => GalleryComment(
-              filePath: path,
+              filePath: path.first,
             ));
       }
     });

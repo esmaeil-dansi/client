@@ -1,0 +1,42 @@
+import 'package:dog_datting_client/db/Place.dart';
+import 'package:dog_datting_client/services/HttpService.dart';
+import 'package:dog_datting_client/services/fileService.dart';
+import 'package:get_it/get_it.dart';
+
+class PlaceService {
+  final _service = GetIt.I.get<HttpService>();
+  final _fileService = GetIt.I.get<FileService>();
+
+  Future<List<Place>?> fetchPlaces() async {
+    try {
+      var res = await _service.get("/fetchPlaces/0");
+      if (res.statusCode == 200) {
+        List<Place> result = [];
+        for (var n in (res.data as List<dynamic>)) {
+          result.add(Place.fromJson(n)!);
+        }
+        return result;
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<Place?> createNewPlace(Place place) async {
+    try {
+      String fileUuid = "";
+      if (place.fileUuids.isNotEmpty) {
+        fileUuid = await _fileService.uploadPostFiles(place.fileUuids) ?? "";
+      }
+      var res = await _service.post("/createNewPlace", place.toJson(fileUuid));
+      if (res.statusCode == 200) {
+        place.id = res.data as int;
+        return place;
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+}

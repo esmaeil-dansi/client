@@ -152,8 +152,6 @@ class UserService {
     return false;
   }
 
-
-
   Future<Story?> getStory(String userId) async {
     var s = await _storyDao.getStory(userId);
     if (s != null) {
@@ -190,6 +188,7 @@ class UserService {
     } catch (e) {
       print(e);
     }
+
     return null;
   }
 
@@ -227,6 +226,7 @@ class UserService {
         for (var n in (res.data as List<dynamic>)) {
           result.add(Notifications.fromJsom(n)!);
         }
+        return result;
       }
     } catch (e) {
       print(e);
@@ -234,11 +234,18 @@ class UserService {
     return null;
   }
 
-  Future<List<String>?> getFriend(String user) async {
+  Future<List<User>?> getFriend(String user) async {
     try {
       var r = await _httpService.get("/getFriends/$user");
       if (r.statusCode == 200) {
-        return (r.data as List<dynamic>).map((e) => e.toString()).toList();
+        return (r.data as List<dynamic>)
+            .map((e) => User(
+                  userId: e["uuid"],
+                  name: e["firstname"],
+                  info: e["info"],
+                  username: e["username"] ?? e["firstname"],
+                ))
+            .toList();
       }
     } catch (e) {
       print(e);

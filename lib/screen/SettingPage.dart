@@ -176,10 +176,7 @@ class _SettingPageState extends State<SettingPage> {
                               borderRadius: BorderRadius.circular(30)),
                           child: GestureDetector(
                             onTap: () {
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (c) => MyPostPage()));
+                              Get.to(() => MyPostPage());
                             },
                             child: ListTile(
                               leading: Icon(
@@ -193,10 +190,7 @@ class _SettingPageState extends State<SettingPage> {
                               ),
                               trailing: IconButton(
                                 onPressed: () {
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (c) => MyPostPage()));
+                                  Get.to(() => MyPostPage());
                                 },
                                 icon: Icon(Icons.arrow_forward_ios_outlined),
                                 color: Colors.black54,

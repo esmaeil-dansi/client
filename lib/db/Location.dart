@@ -12,5 +12,14 @@ class Location {
 
   Location({required this.lat, required this.lon});
 
+  static Location? fromJson(dynamic data) {
+    try {
+      return Location(lat: data["lat"], lon: data["lon"]);
+    } catch (e) {
+      print(e);
+      return null;
+    }
+  }
+
   Map<String, dynamic> toJson() => {"lat": lat, "lon": lon};
 }

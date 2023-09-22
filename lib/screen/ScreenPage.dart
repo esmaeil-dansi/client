@@ -1,12 +1,14 @@
 import 'package:dog_datting_client/db/Chat.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
+import 'package:dog_datting_client/repo/messageRepo.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
 import 'package:dog_datting_client/screen/ChatsPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
-import 'package:dog_datting_client/screen/CircleAvatr.dart';
+import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:dog_datting_client/screen/DoctorPage.dart';
-import 'package:dog_datting_client/screen/HomePage.dart';
+import 'package:dog_datting_client/screen/PlacePage.dart';
+import 'package:dog_datting_client/screen/PostsPage.dart';
 import 'package:dog_datting_client/screen/MyPostPage.dart';
 import 'package:dog_datting_client/screen/NotificationPage.dart';
 import 'package:dog_datting_client/screen/profile/ProfilePage.dart';
@@ -22,6 +24,8 @@ import 'package:rxdart/rxdart.dart';
 import 'package:lottie/lottie.dart';
 import 'package:get_it/get_it.dart';
 
+import '../repo/postRepo.dart';
+
 class ScreenPage extends StatefulWidget {
   const ScreenPage({super.key});
 
@@ -30,14 +34,15 @@ class ScreenPage extends StatefulWidget {
 }
 
 class _HomePageState extends State<ScreenPage> {
-  final BehaviorSubject<int> _currentIndex = BehaviorSubject.seeded(2);
+  final BehaviorSubject<int> _currentIndex = BehaviorSubject.seeded(3);
   final List<Widget> _pages = <Widget>[];
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _userRepo = GetIt.I.get<UserRepo>();
 
   final _locationUtils = GetIt.I.get<LocationUtils>();
-
+  final MessageRepo _messageRepo = GetIt.I.get<MessageRepo>();
   final _locationEnabled = false.obs;
+  final _postRepo = GetIt.I.get<PostRepo>();
 
   Future<void> _checkLocation() async {
     var res = await _locationUtils.shareLocation();
@@ -48,12 +53,14 @@ class _HomePageState extends State<ScreenPage> {
 
   @override
   void initState() {
+    _messageRepo.startConnection();
     _checkLocation();
-    _pages.add(const HomePage());
-    // _pages.add(const ShopPage());
+    _pages.add(const PostsPage());
+    _pages.add(const PlacesPage());
     _pages.add(const DoctorPage());
     _pages.add(ProfilePage(userId: _accountRepo.currentUserId ?? "", name: ""));
     _userRepo.fetchNotifications();
+    _postRepo.fetchPosts();
     super.initState();
   }
 
@@ -276,15 +283,15 @@ class _HomePageState extends State<ScreenPage> {
       ),
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration:  BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: FractionalOffset(0.0, 0.0),
-              end: FractionalOffset(1.0, 1.0),
+              begin: const FractionalOffset(0.0, 0.0),
+              end: const FractionalOffset(1.0, 1.0),
               colors: <Color>[
                 Colors.deepPurple.shade400,
                 Colors.blue,
               ],
-              stops: <double>[0.0, 1.0],
+              stops: const <double>[0.0, 1.0],
               tileMode: TileMode.decal,
             ),
           ),
@@ -310,8 +317,7 @@ class _HomePageState extends State<ScreenPage> {
               ))),
           IconButton(
               onPressed: () {
-                Navigator.push(context,
-                    MaterialPageRoute(builder: (c) => const ChatsPage()));
+                Get.to(() => const ChatsPage(), transition: Transition.zoom);
               },
               icon: const Icon(
                 CupertinoIcons.chat_bubble_2_fill,
@@ -321,16 +327,14 @@ class _HomePageState extends State<ScreenPage> {
               onPressed: () {
                 Get.to(() => NotificationPage());
               },
-              icon: const Icon(
-                Icons.notifications,
-                color: Colors.amberAccent,
-              )),
+              icon: Lottie.asset('assets/bell.json',
+                  width: 70, height: 70, repeat: true, fit: BoxFit.contain)),
         ],
       ),
       body: StreamBuilder<int>(
-        initialData: 2,
+        initialData: 3,
         stream: _currentIndex.stream,
-        builder: (c, s) => _pages[s.data ?? 2],
+        builder: (c, s) => _pages[s.data ?? 3],
       ),
       bottomNavigationBar: BottomAppBar(
         shape: const CircularNotchedRectangle(),
@@ -338,10 +342,10 @@ class _HomePageState extends State<ScreenPage> {
         clipBehavior: Clip.antiAlias,
         child: Container(
           decoration: const BoxDecoration(
-            color: Colors.blue,
+            // color: Colors.blue,
             border: Border(
               top: BorderSide(
-                color: Colors.blue,
+                // color: Colors.blue,
                 width: 0.5,
               ),
             ),
@@ -353,16 +357,14 @@ class _HomePageState extends State<ScreenPage> {
                 return BottomNavigationBar(
                     currentIndex: snapshot.data!,
                     unselectedItemColor: Colors.blueGrey,
-                    // backgroundColor: Colors.blue,
-                    // selectedItemColor: Colors.blue,
+                    backgroundColor: Colors.blue,
+                    selectedItemColor: Colors.blue,
                     onTap: _currentIndex.add,
                     items: [
                       const BottomNavigationBarItem(
-                          icon: Icon(Icons.home), label: 'Home'),
-                      // BottomNavigationBarItem(
-                      //     icon: Icon(
-                      //         IconData(0xe59c, fontFamily: 'MaterialIcons')),
-                      //     label: 'Shop'),
+                          icon: Icon(CupertinoIcons.cube), label: 'Post'),
+                      BottomNavigationBarItem(
+                          icon: Icon(CupertinoIcons.home), label: 'Place'),
                       const BottomNavigationBarItem(
                           icon: Icon(
                               IconData(0xf0597, fontFamily: 'MaterialIcons')),

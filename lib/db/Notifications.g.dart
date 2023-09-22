@@ -22,6 +22,7 @@ class NotificationsAdapter extends TypeAdapter<Notifications> {
       fileId: fields[2] as String,
       type: fields[4] as NotificationType,
       body: fields[1] as String,
+      packetId: fields[7] as String,
       notificationId: fields[3] as int,
       location: fields[8] as Location?,
       isSeen: fields[6] as bool,
@@ -31,7 +32,7 @@ class NotificationsAdapter extends TypeAdapter<Notifications> {
   @override
   void write(BinaryWriter writer, Notifications obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.senderId)
       ..writeByte(1)
@@ -47,7 +48,9 @@ class NotificationsAdapter extends TypeAdapter<Notifications> {
       ..writeByte(5)
       ..write(obj.time)
       ..writeByte(6)
-      ..write(obj.isSeen);
+      ..write(obj.isSeen)
+      ..writeByte(7)
+      ..write(obj.packetId);
   }
 
   @override

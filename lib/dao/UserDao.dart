@@ -34,10 +34,11 @@ class UserDao {
 
   Future<void> saveNotification(Notifications notification) async {
     var box = await _openNotifications();
+    await box.delete(notification.packetId);
     box.put(
         notification.notificationId > 0
             ? notification.notificationId.toString()
-            : notification.time.toString(),
+            : notification.packetId,
         notification);
   }
 

@@ -3,9 +3,10 @@ import 'package:dog_datting_client/db/Chat.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/messageRepo.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
-import 'package:dog_datting_client/screen/CircleAvatr.dart';
+import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:get/get.dart';
 
 // ignore: depend_on_referenced_packages
 import 'package:get_it/get_it.dart';
@@ -33,7 +34,7 @@ class _ChatsPageState extends State<ChatsPage> {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration:  BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: FractionalOffset(0.0, 0.0),
               end: FractionalOffset(1.0, 1.0),
@@ -67,19 +68,20 @@ class _ChatsPageState extends State<ChatsPage> {
                           padding: const EdgeInsets.all(8.0),
                           child: GestureDetector(
                             onTap: () {
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (c) => ChatPage(
-                                          chatId: chats.data![index].chatId)));
+                              Get.to(
+                                  () => ChatPage(
+                                      chatId: chats.data![index].chatId),
+                                  transition: Transition.fadeIn);
                             },
                             behavior: HitTestBehavior.translucent,
                             child: Row(
-                              // crossAxisAlignment: CrossAxisAlignment.center,
+                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Avatar(chats.data![index].chatId),
                                 Column(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     FutureBuilder<String?>(
                                         future: _userRepo
@@ -90,23 +92,28 @@ class _ChatsPageState extends State<ChatsPage> {
                                               n.data!,
                                               style: const TextStyle(
                                                   fontSize: 18,
-                                                  color: Colors.white),
+                                                  color: Colors.black54),
                                             );
                                           }
                                           return const SizedBox.shrink();
                                         }),
-                                    Text(
-                                      chats.data![index].lastMessage,
-                                      style:
-                                          const TextStyle(color: Colors.black),
+                                    SizedBox(
+                                      width: 70,
+                                      child: Text(
+                                        chats.data![index].lastMessage,
+                                        style: const TextStyle(
+                                            color: Colors.black),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
                                   ],
                                 ),
                                 Align(
                                   alignment: Alignment.topRight,
                                   child: Text(DateFormat('MM/dd/yyyy, hh:mm a')
-                                      .format(DateTime.fromMillisecondsSinceEpoch(
-                                          chats.data![index].lastTime))
+                                      .format(
+                                          DateTime.fromMillisecondsSinceEpoch(
+                                              chats.data![index].lastTime))
                                       .toString()),
                                 ),
                               ],

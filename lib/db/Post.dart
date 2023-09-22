@@ -33,6 +33,8 @@ class Post {
 
   @HiveField(10)
   String title;
+  @HiveField(11)
+  Location? locationInfo;
 
   Post(
       {required this.ownerId,
@@ -42,6 +44,7 @@ class Post {
       required this.time,
       required this.title,
       this.postId = 0,
+      this.locationInfo,
       required this.location,
       this.isFavorite = false});
 }

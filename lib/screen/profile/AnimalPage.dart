@@ -10,7 +10,7 @@ import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:intl/intl.dart';
-import '../CircleAvatr.dart';
+import '../CircleAvatar.dart';
 
 class AnimalPage extends StatefulWidget {
   Animal animal;

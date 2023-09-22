@@ -75,7 +75,7 @@ class NewAnimalFirstPage extends StatelessWidget {
                                 onPressed: () {
                                   showSelectImageBottomSheet((_) {
                                     _path.update((val) {
-                                      _path.value = _;
+                                      _path.value = _.first;
                                     });
                                   });
                                 },

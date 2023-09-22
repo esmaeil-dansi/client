@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dog_datting_client/dao/AccountDao.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:get/get.dart';
 import 'package:flutter/cupertino.dart';
@@ -27,11 +26,11 @@ class _LoadingPageState extends State<LoadingPage> {
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(milliseconds: 200), () async {
+    Timer(const Duration(milliseconds: 5000), () async {
       _animationEnded.add(true);
       var isLogin = await _accountRepo.isLogin();
       if (mounted) {
-        Get.to(isLogin ? const ScreenPage() : const LoginPage());
+        Get.off(isLogin ? const ScreenPage() : const LoginPage());
       }
     });
   }

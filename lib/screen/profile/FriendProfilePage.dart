@@ -10,7 +10,7 @@ import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
-import 'package:dog_datting_client/screen/CircleAvatr.dart';
+import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/profile/AnimalPage.dart';
 import 'package:dog_datting_client/screen/profile/GalleryPage.dart';

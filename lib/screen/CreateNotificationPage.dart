@@ -15,15 +15,15 @@ import 'package:latlong2/latlong.dart';
 import 'package:get_it/get_it.dart';
 
 class CreateNotificationPage extends StatelessWidget {
-  var _textController = TextEditingController();
+  final _textController = TextEditingController();
 
-  var _path = "".obs;
-  Rx<LatLng> _location = LatLng(0, 0).obs;
-  var _type = NotificationType.WARNING.obs;
+  final _path = "".obs;
+  final Rx<LatLng> _location = const LatLng(0, 0).obs;
+  final _type = NotificationType.WARNING.obs;
 
-  var _key = GlobalKey<FormState>();
+  final _key = GlobalKey<FormState>();
 
-  var _accountRepo = GetIt.I.get<AccountRepo>();
+  final _accountRepo = GetIt.I.get<AccountRepo>();
 
   CreateNotificationPage({super.key});
 
@@ -32,7 +32,7 @@ class CreateNotificationPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration:  BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: FractionalOffset(0.0, 0.0),
               end: FractionalOffset(1.0, 1.0),
@@ -136,11 +136,11 @@ class CreateNotificationPage extends StatelessWidget {
                                   onPressed: () {
                                     showSelectImageBottomSheet((path) => {
                                           _path.update((val) {
-                                            _path.value = path;
+                                            _path.value = path.first;
                                           })
                                         });
                                   },
-                                  icon: Icon(
+                                  icon: const Icon(
                                     Icons.change_circle_outlined,
                                     color: Colors.yellowAccent,
                                     size: 28,
@@ -154,7 +154,7 @@ class CreateNotificationPage extends StatelessWidget {
                               FocusScope.of(context).unfocus();
                               showSelectImageBottomSheet((path) => {
                                     _path.update((val) {
-                                      _path.value = path;
+                                      _path.value = path.first;
                                     })
                                   });
                             },
@@ -222,7 +222,7 @@ class CreateNotificationPage extends StatelessWidget {
                                       });
                                     }).showLocation();
                                   },
-                                  icon: Icon(
+                                  icon: const Icon(
                                     Icons.change_circle_outlined,
                                     color: Colors.blueAccent,
                                     size: 28,
@@ -261,6 +261,8 @@ class CreateNotificationPage extends StatelessWidget {
                   ),
                   onPressed: () {
                     Notifications notif = Notifications(
+                        packetId: _accountRepo.currentUserId +
+                            DateTime.now().millisecondsSinceEpoch.toString(),
                         senderId: _accountRepo.currentUserId,
                         location: _location.value.longitude > 0
                             ? Location(

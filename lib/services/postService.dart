@@ -47,11 +47,10 @@ class PostService {
 
   List<String> _extractFilePath(List<dynamic> p) {
     List<String> uuids = [];
-    List<dynamic> u = p as List<dynamic>;
-    u.forEach((element) {
-      print(element);
+    List<dynamic> u = p;
+    for (var element in u) {
       uuids.add(element.toString());
-    });
+    }
 
     return uuids;
   }
@@ -61,18 +60,15 @@ class PostService {
 
     for (var element in posts) {
       Post post = Post(
-        ownerId: element["ownerId"] as String,
-        time: element["time"] as int,
-        description: element["description"] as String,
-        fileUuids: _extractFilePath(element["fileUuids"]),
-        type: getPostType(element["type"] as String),
-        postId: element["id"] as int,
-        title: element["title"] ?? "",
-        location: Location(
-            lat: element["location"]["lat"] as double,
-            lon: element["location"]["lon"] as double),
-      );
-
+          ownerId: element["ownerId"] as String,
+          time: element["time"] as int,
+          description: element["description"] as String,
+          fileUuids: _extractFilePath(element["fileUuids"]),
+          type: getPostType(element["type"] as String),
+          postId: element["id"] as int,
+          title: element["title"] ?? "",
+          location: Location.fromJson(element["location"])!,
+          locationInfo: Location.fromJson(element["location"]));
       _postDao.save(post);
     }
   }
@@ -101,10 +97,10 @@ class PostService {
         models.Post p = models.Post(
             description: post.description,
             fileUuid: fileUuid,
-            location:
-                models.Location(lat: post.location.lat, lon: post.location.lon),
+            location: post.location,
             ownerId: post.ownerId,
             title: post.title,
+            locationInfo: post.locationInfo,
             type: post.type);
 
         final res = await _httpService.post("/savePost", p.toJson());

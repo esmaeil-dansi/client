@@ -40,46 +40,54 @@ class NotificationService {
     // );
   }
 
-  Future<void> showNotificationWithActions() async {
-    const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-    final InitializationSettings initializationSettings =
-        InitializationSettings(
-      android: initializationSettingsAndroid,
-    );
-    flutterLocalNotificationsPlugin.initialize(
-      initializationSettings,
-    );
+  Future<void> showNotificationWithActions(
+      {required String title, required String text}) async {
+    try {
+      const AndroidInitializationSettings initializationSettingsAndroid =
+          AndroidInitializationSettings('@mipmap/ic_launcher');
+      final InitializationSettings initializationSettings =
+          InitializationSettings(
+        android: initializationSettingsAndroid,
+      );
+      flutterLocalNotificationsPlugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()!
+          .requestPermission();
+      flutterLocalNotificationsPlugin.initialize(
+        initializationSettings,
+      );
 
-    const AndroidNotificationDetails androidNotificationDetails =
-        AndroidNotificationDetails(
-      'your channel id',
-      'your channel name',
-      channelDescription: 'your channel description',
-      importance: Importance.max,
-      priority: Priority.high,
-      ticker: 'ticker',
-      actions: <AndroidNotificationAction>[
-        // AndroidNotificationAction(
-        //   "1",
-        //   'Action 1',
-        //   icon: DrawableResourceAndroidBitmap(''),
-        //   contextual: true,
-        // ),
-        // AndroidNotificationAction(
-        //   '2',
-        //   'Action 2',
-        //   titleColor: Color.fromARGB(255, 255, 0, 0),
-        //   icon: DrawableResourceAndroidBitmap('@mipmap-mdpi/ic_launcher.png'),
-        // ),
-      ],
-    );
+      const AndroidNotificationDetails androidNotificationDetails =
+          AndroidNotificationDetails(
+        'your channel id',
+        'your channel name',
+        channelDescription: 'your channel description',
+        importance: Importance.max,
+        priority: Priority.high,
+        ticker: 'ticker',
+        actions: <AndroidNotificationAction>[
+          // AndroidNotificationAction(
+          //   "1",
+          //   'Action 1',
+          //   icon: DrawableResourceAndroidBitmap(''),
+          //   contextual: true,
+          // ),
+          // AndroidNotificationAction(
+          //   '2',
+          //   'Action 2',
+          //   titleColor: Color.fromARGB(255, 255, 0, 0),
+          //   icon: DrawableResourceAndroidBitmap('@mipmap-mdpi/ic_launcher.png'),
+          // ),
+        ],
+      );
 
-    const NotificationDetails notificationDetails = NotificationDetails(
-      android: androidNotificationDetails,
-    );
-    await flutterLocalNotificationsPlugin.show(
-        1, 'new message', 'message', notificationDetails,
-        payload: 'item z');
+      const NotificationDetails notificationDetails = NotificationDetails(
+        android: androidNotificationDetails,
+      );
+      await flutterLocalNotificationsPlugin
+          .show(1, "message", text, notificationDetails, payload: 'item z');
+    } catch (e) {
+      print(e.toString());
+    }
   }
 }

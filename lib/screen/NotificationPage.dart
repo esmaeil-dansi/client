@@ -79,7 +79,15 @@ class NotificationPage extends StatelessWidget {
                                                       : Colors.blue,
                                             ),
                                           ),
-                                          Text(no[index].body),
+                                          SizedBox(
+                                              width: 100,
+                                              child: Text(
+                                                no[index].body,
+                                                style: TextStyle(
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              )),
                                         ],
                                       ),
                                       Align(

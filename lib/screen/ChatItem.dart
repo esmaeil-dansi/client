@@ -21,7 +21,10 @@ class ChatItem extends StatelessWidget {
               .withRed(150)),
       child: Row(
         children: [
-          const CircleAvatarWidget(),
+          Avatar(
+            chat.chatId,
+            r: 40,
+          ),
           Column(
             children: [Text(chat.lastMessage), Text(chat.name)],
           )

@@ -43,22 +43,31 @@ import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:dog_datting_client/services/accountService.dart';
 import 'package:dog_datting_client/services/doctorService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
+import 'package:dog_datting_client/services/firebaseService.dart';
 import 'package:dog_datting_client/services/messageService.dart';
 import 'package:dog_datting_client/services/notificationService.dart';
 import 'package:dog_datting_client/services/placeService.dart';
 import 'package:dog_datting_client/services/postService.dart';
 import 'package:dog_datting_client/services/userService.dart';
+import 'package:dog_datting_client/utils/firebase_option.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/adapters.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'dart:async';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (GetPlatform.isAndroid) {
+    await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform);
+  }
   await setupDI();
 
-  runApp(GetMaterialApp(
+  runApp(const GetMaterialApp(
       debugShowMaterialGrid: false,
       debugShowCheckedModeBanner: false,
       home: LoadingPage()));
@@ -119,6 +128,7 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<AnimalRepo>(AnimalRepo());
 
   GetIt.I.registerSingleton<MessageService>(MessageService());
+  GetIt.I.registerSingleton<FirebaseService>(FirebaseService());
   GetIt.I.registerSingleton<I18N>(I18N());
 
   GetIt.I.registerSingleton<MessageRepo>(MessageRepo());

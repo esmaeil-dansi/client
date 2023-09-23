@@ -16,6 +16,7 @@ import 'package:dog_datting_client/screen/SettingPage.dart';
 import 'package:dog_datting_client/screen/ShopPage.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/loginPage.dart';
+import 'package:dog_datting_client/services/firebaseService.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:get/get.dart';
 import 'package:flutter/cupertino.dart';
@@ -39,6 +40,7 @@ class _HomePageState extends State<ScreenPage> {
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _userRepo = GetIt.I.get<UserRepo>();
 
+
   final _locationUtils = GetIt.I.get<LocationUtils>();
   final MessageRepo _messageRepo = GetIt.I.get<MessageRepo>();
   final _locationEnabled = false.obs;
@@ -61,6 +63,7 @@ class _HomePageState extends State<ScreenPage> {
     _pages.add(ProfilePage(userId: _accountRepo.currentUserId ?? "", name: ""));
     _userRepo.fetchNotifications();
     _postRepo.fetchPosts();
+    GetIt.I.get<FirebaseService>().init();
     super.initState();
   }
 

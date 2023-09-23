@@ -34,7 +34,7 @@ class MessageRepo {
   }
 
   String _getPacketId(String chatId) =>
-      DateTime.timestamp().millisecondsSinceEpoch.toString() + chatId;
+      DateTime.now().millisecondsSinceEpoch.toString() + chatId;
 
   Future<void> sendMessage(
       {required String chatId,

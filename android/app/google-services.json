@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "253206889897",
+    "project_id": "dogdate-16d1d",
+    "storage_bucket": "dogdate-16d1d.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:253206889897:android:d230aec82bd73e8ed8b0b8",
+        "android_client_info": {
+          "package_name": "com.dogdate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCm9gLXDGMv_yAW7l3C4E_OMPXlinDL60Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

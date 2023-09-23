@@ -90,21 +90,34 @@ class _ChatPageState extends State<ChatPage> {
           builder: (context, snapshot) {
             if (snapshot.hasData && snapshot.data != null) {
               return cv.ChatView(
+                chatBubbleConfig: cv.ChatBubbleConfiguration(
+                    outgoingChatBubbleConfig:
+                        cv.ChatBubble(color: Colors.blueGrey),
+                    inComingChatBubbleConfig: cv.ChatBubble(color: Colors.indigo,margin:  EdgeInsets.fromLTRB(
+                        0, 0, 0, 0),padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5) )),
                 isLastPage: true,
-                loadingWidget: Text("loading"),
+                loadingWidget: const Text("loading"),
                 currentUser:
                     cv.ChatUser(id: _accountRepo.currentUserId, name: ''),
                 loadMoreData: () async {
                   print("----------------");
                 },
-                sendMessageConfig:  cv.SendMessageConfiguration(
+
+                sendMessageConfig: cv.SendMessageConfiguration(
                     defaultSendButtonColor: Colors.white,
                     replyTitleColor: Colors.black,
+                    sendButtonIcon: Padding(
+                      padding: const EdgeInsets.only(right: 5),
+                      child: Icon(
+                        CupertinoIcons.paperplane_fill,
+                      ),
+                    ),
                     closeIconColor: Colors.black,
                     allowRecordingVoice: false,
-                    voiceRecordingConfiguration: cv.VoiceRecordingConfiguration(
-                        waveStyle: cv.WaveStyle()),
-                    textFieldConfig: cv.TextFieldConfiguration(
+                    voiceRecordingConfiguration:
+                        const cv.VoiceRecordingConfiguration(
+                            waveStyle: cv.WaveStyle()),
+                    textFieldConfig: const cv.TextFieldConfiguration(
                         hintStyle: TextStyle(color: Colors.black),
                         textStyle: TextStyle(color: Colors.black)),
                     textFieldBackgroundColor: Colors.indigo.shade400),

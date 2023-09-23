@@ -36,7 +36,7 @@ class _PlacesPageState extends State<PlacesPage> {
               onPressed: () {
                 Get.to(() => const NewPlacePage(),
                     transition: Transition.zoom,
-                    duration: Duration(milliseconds: 500));
+                    duration: const Duration(milliseconds: 500));
               }),
         ),
         body: StreamBuilder<List<Place>?>(

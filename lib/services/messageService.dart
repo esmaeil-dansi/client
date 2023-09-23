@@ -134,9 +134,10 @@ class MessageService {
   Future<int> fetchMessages(String chatId, int lastMessageId) async {
     try {
       var res = await _httpService.get(
-          '/fetchMessages/${_accountRepo.currentUserId}/$chatId/$lastMessageId');
+          '/fetchMessages/${_accountRepo.currentUserId}/$chatId/0');
       List<dynamic> messages = res.data;
       for (var element in messages) {
+        print(element["from"]) ;
         try {
           _messageDao.save(Message(
               packetId: element["packetId"],
@@ -153,11 +154,12 @@ class MessageService {
         } catch (e) {
           print(e.toString());
         }
-        if (messages.isNotEmpty) {
-          return messages[0]["id"] as int;
-        }
-        return lastMessageId;
+
       }
+      if (messages.isNotEmpty) {
+        return messages[0]["id"] as int;
+      }
+      return lastMessageId;
     } catch (e) {
       print(e.toString());
     }

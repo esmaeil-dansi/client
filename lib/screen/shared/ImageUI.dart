@@ -31,6 +31,8 @@ class ImageUi extends StatelessWidget {
                 f.data!,
                 cacheHeight: maxHeight.toInt(),
                 fit: BoxFit.fill,
+                width: maxWidth,
+                height: maxHeight,
                 cacheWidth: maxWidth.toInt(),
               );
             }

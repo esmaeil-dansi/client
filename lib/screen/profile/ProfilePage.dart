@@ -19,6 +19,7 @@ import 'package:dog_datting_client/screen/profile/NewAnimalFirstPage.dart';
 import 'package:dog_datting_client/screen/NewPostPage.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/galleryComment.dart';
+import 'package:dog_datting_client/screen/profile/animalProfile/animalprofile.dart';
 import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
@@ -237,7 +238,8 @@ class _ProfilePageState extends State<ProfilePage>
               ),
               expandedHeight: 300.0,
               backgroundColor: Colors.black12,
-              flexibleSpace: Obx(() => offset > 300
+              flexibleSpace: Obx(
+                      () => offset > 300
                   ? const SizedBox.shrink()
                   : FlexibleSpaceBar(
                       key: const Key("1"),
@@ -263,27 +265,25 @@ class _ProfilePageState extends State<ProfilePage>
                                 ],
                                 child: Stack(
                                   children: [
-                                    Obx(() => Positioned(
-                                          bottom: -offset.value / 2,
-                                          left: 0,
-                                          right: 0,
-                                          child: Center(
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.all(8.0),
-                                              child: SizedBox(
-                                                  width: max(
-                                                      120 - offset.value, 150),
-                                                  height: max(
-                                                      125 - offset.value, 200),
-                                                  child: Avatar(
-                                                    _accountRepo.currentUserId,
-                                                    r: 60,
-                                                  )),
-                                            ),
-                                          ),
-                                        )),
-                                    // SizedBox(height: 20,)
+                                    Positioned(
+                                      bottom: -offset.value / 2,
+                                      left: 0,
+                                      right: 0,
+                                      child: Center(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: SizedBox(
+                                              width:
+                                                  max(120 - offset.value, 150),
+                                              height:
+                                                  max(125 - offset.value, 200),
+                                              child: Avatar(
+                                                _accountRepo.currentUserId,
+                                                r: 60,
+                                              )),
+                                        ),
+                                      ),
+                                    )
                                   ],
                                 ),
                               ),
@@ -779,7 +779,7 @@ class _ProfilePageState extends State<ProfilePage>
   Widget _buildAnimalUi(Animal animal) {
     return GestureDetector(
       onTap: () {
-        if (animal.id > 0) Get.to(AnimalPage(animal: animal));
+        if (animal.id > 0) Get.to(AnimalProfilePage(animal: animal));
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10),

@@ -81,4 +81,25 @@ class Animal {
         "lose": lose,
         "id": id
       };
+
+  static AnimalSex _getGender(String sex) {
+    if (sex == "MALE") return AnimalSex.MALE;
+    return AnimalSex.FEMALE;
+  }
+
+  static Animal fromJson(dynamic a, String owner) => Animal(
+      name: a["name"],
+      type: AnimalType.values
+          .firstWhere((element) => element.name == a["type"] as String),
+      birthDay: int.parse(a["birthDay"].toString()),
+      breed: a["breed"],
+      id: a["id"] as int,
+      owner: owner,
+      passed: a["passed"] as bool,
+      avatarId: a["avatarId"],
+      neutered: a["neutered"] as bool,
+      death: int.parse(a["death"].toString()),
+      // lose: a["lose"]!= null? a["lose"] as bool:false,
+      sex: _getGender(a["sex"]),
+      description: a["description"]);
 }

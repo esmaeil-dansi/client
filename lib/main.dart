@@ -4,6 +4,7 @@ import 'package:dog_datting_client/dao/ChatDao.dart';
 import 'package:dog_datting_client/dao/CommentDao.dart';
 import 'package:dog_datting_client/dao/DoctorDao.dart';
 import 'package:dog_datting_client/dao/FileInfoDao.dart';
+import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/dao/MessageDao.dart';
 import 'package:dog_datting_client/dao/PlaceDao.dart';
 import 'package:dog_datting_client/dao/PostDao.dart';
@@ -30,6 +31,17 @@ import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
+import 'package:dog_datting_client/db/heath/Dairy.dart';
+import 'package:dog_datting_client/db/heath/Deworming.dart';
+import 'package:dog_datting_client/db/heath/DiseasePattern.dart';
+import 'package:dog_datting_client/db/heath/Food.dart';
+import 'package:dog_datting_client/db/heath/FoodType.dart';
+import 'package:dog_datting_client/db/heath/Medication.dart';
+import 'package:dog_datting_client/db/heath/PerType.dart';
+import 'package:dog_datting_client/db/heath/TickProtection.dart';
+import 'package:dog_datting_client/db/heath/Vaccinations.dart';
+import 'package:dog_datting_client/db/heath/VetVisits.dart';
+import 'package:dog_datting_client/db/heath/Weight.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/I18N.dart';
 import 'package:dog_datting_client/repo/PlaceRepo.dart';
@@ -95,6 +107,17 @@ Future<void> setupDI() async {
   Hive.registerAdapter(NotificationsAdapter());
   Hive.registerAdapter(NotificationTypeAdapter());
   Hive.registerAdapter(PlaceAdapter());
+  Hive.registerAdapter(FoodAdapter());
+  Hive.registerAdapter(FoodTypeAdapter());
+  Hive.registerAdapter(DairyAdapter());
+  Hive.registerAdapter(DewormingAdapter());
+  Hive.registerAdapter(DiseasePatternAdapter());
+  Hive.registerAdapter(MedicationAdapter());
+  Hive.registerAdapter(PerTypeAdapter());
+  Hive.registerAdapter(TickProtectionAdapter());
+  Hive.registerAdapter(VaccinationsAdapter());
+  Hive.registerAdapter(VetVisitsAdapter());
+  Hive.registerAdapter(WeightAdapter());
 
   GetIt.I.registerSingleton<DoctorDao>(DoctorDao());
   GetIt.I.registerSingleton<PlaceDao>(PlaceDao());
@@ -108,6 +131,7 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<FileInfoDao>(FileInfoDao());
   GetIt.I.registerSingleton<ShopDao>(ShopDao());
   GetIt.I.registerSingleton<CommentDao>(CommentDao());
+  GetIt.I.registerSingleton<HeathDao>(HeathDao());
 
   //
   GetIt.I.registerSingleton<HttpService>(HttpService());

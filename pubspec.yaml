@@ -108,11 +108,7 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
-    - assets/wellcom.json
-    - assets/messages.json
-    - assets/login_image.jpg
-    - assets/german.json
-    - assets/bell.json
+    - assets/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

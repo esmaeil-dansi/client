@@ -1,0 +1,62 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'TickProtection.dart';
+
+// **************************************************************************
+// TypeAdapterGenerator
+// **************************************************************************
+
+class TickProtectionAdapter extends TypeAdapter<TickProtection> {
+  @override
+  final int typeId = 33;
+
+  @override
+  TickProtection read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return TickProtection(
+      animalUid: fields[1] as String,
+      preparation: fields[2] as String,
+      initTime: fields[3] as int,
+      type: fields[9] as PerType,
+      note: fields[5] as String,
+      fileUuids: (fields[6] as List).cast<String>(),
+      reminder: fields[7] as bool,
+      uid: fields[8] as String,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, TickProtection obj) {
+    writer
+      ..writeByte(8)
+      ..writeByte(1)
+      ..write(obj.animalUid)
+      ..writeByte(2)
+      ..write(obj.preparation)
+      ..writeByte(3)
+      ..write(obj.initTime)
+      ..writeByte(9)
+      ..write(obj.type)
+      ..writeByte(5)
+      ..write(obj.note)
+      ..writeByte(6)
+      ..write(obj.fileUuids)
+      ..writeByte(7)
+      ..write(obj.reminder)
+      ..writeByte(8)
+      ..write(obj.uid);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TickProtectionAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}

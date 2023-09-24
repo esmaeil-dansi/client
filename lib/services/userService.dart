@@ -66,22 +66,7 @@ class UserService {
       List<Animal> result = [];
       if (res.statusCode == 200) {
         for (var a in (res.data as List<dynamic>)) {
-          var animal = Animal(
-              name: a["name"],
-              type: AnimalType.values
-                  .firstWhere((element) => element.name == a["type"] as String),
-              birthDay: int.parse(a["birthDay"].toString()),
-              breed: a["breed"],
-              id: a["id"] as int,
-              owner: owner,
-              passed: a["passed"] as bool,
-              avatarId: a["avatarId"],
-              neutered: a["neutered"] as bool,
-              death: int.parse(a["death"].toString()),
-              // lose: a["lose"]!= null? a["lose"] as bool:false,
-              sex: _getGender(a["sex"]),
-              description: a["description"]);
-          result.add(animal);
+          result.add(Animal.fromJson(a, owner));
         }
         return result;
       }
@@ -90,10 +75,7 @@ class UserService {
     }
   }
 
-  AnimalSex _getGender(String sex) {
-    if (sex == "MALE") return AnimalSex.MALE;
-    return AnimalSex.FEMALE;
-  }
+
 
   Future<Animal?> editAnimal(Animal animal) async {
     try {

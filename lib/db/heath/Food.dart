@@ -1,5 +1,6 @@
 import 'package:dog_datting_client/db/heath/FoodType.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
+import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 
 part 'Food.g.dart';
@@ -12,8 +13,7 @@ class Food {
   String foodName;
   @HiveField(3)
   int initTime;
-  @HiveField(4)
-  int endTime;
+
   @HiveField(5)
   String note;
   @HiveField(6)
@@ -29,7 +29,7 @@ class Food {
   bool onTime;
 
   @HiveField(11)
-  List<int> daily = [];
+  List<TimeOfDay> daily = [];
 
   @HiveField(12)
   int amount;
@@ -38,7 +38,6 @@ class Food {
       {required this.animalUid,
       required this.foodName,
       required this.initTime,
-      required this.endTime,
       this.note = "",
       required this.fileUuids,
       this.reminder = true,

@@ -5,27 +5,21 @@ import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/animelRepo.dart';
-import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/AboutMePage.dart';
-import 'package:dog_datting_client/screen/AddFriendPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
-import 'package:dog_datting_client/screen/heath/AddDairyPage.dart';
-import 'package:dog_datting_client/screen/heath/AddDewormingPage.dart';
-import 'package:dog_datting_client/screen/heath/AddDiseasePatternPage.dart';
-import 'package:dog_datting_client/screen/heath/AddFoodPage.dart';
-import 'package:dog_datting_client/screen/heath/AddMedicationPage.dart';
-import 'package:dog_datting_client/screen/heath/AddTickProtectionPage.dart';
-import 'package:dog_datting_client/screen/heath/AddVaccinationsPage.dart';
-import 'package:dog_datting_client/screen/heath/AddVetVisitsPage.dart';
-import 'package:dog_datting_client/screen/heath/AddWeightPage.dart';
-import 'package:dog_datting_client/screen/profile/AnimalPage.dart';
+import 'package:dog_datting_client/screen/heath/DairyPage.dart';
+import 'package:dog_datting_client/screen/heath/addHeath/AddDairyPage.dart';
+import 'package:dog_datting_client/screen/heath/DewormingPage.dart';
+import 'package:dog_datting_client/screen/heath/DiseasePatternPage.dart';
+import 'package:dog_datting_client/screen/heath/FoodPage.dart';
+import 'package:dog_datting_client/screen/heath/MedicationPage.dart';
+import 'package:dog_datting_client/screen/heath/TickProtectionPage.dart';
+import 'package:dog_datting_client/screen/heath/VaccinationsPage.dart';
+import 'package:dog_datting_client/screen/heath/VetVisitsPage.dart';
+import 'package:dog_datting_client/screen/heath/WeightPage.dart';
 import 'package:dog_datting_client/screen/profile/FriendProfilePage.dart';
-import 'package:dog_datting_client/screen/InterestsPage.dart';
 import 'package:dog_datting_client/screen/profile/GalleryPage.dart';
-import 'package:dog_datting_client/screen/profile/NewAnimalFirstPage.dart';
-import 'package:dog_datting_client/screen/NewPostPage.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/galleryComment.dart';
 import 'package:dog_datting_client/screen/shared/ImageUI.dart';
@@ -71,8 +65,11 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
 
   @override
   void initState() {
-    // _userRepo.fetchProfile(_accountRepo.currentUserId);
-
+    if (widget.animal.uid.isEmpty) {
+      _animalRepo.save(widget.animal
+        ..uid = widget.animal.owner +
+            DateTime.now().millisecondsSinceEpoch.toString());
+    }
     _animationController2.addListener(() {
       _translateButtonValue.update((val) {
         _translateButtonValue.value = _translateButton.value;
@@ -224,7 +221,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
         slivers: <Widget>[
           SliverAppBar(
               leading: IconButton(
-                icon: Icon(
+                icon: const Icon(
                   Icons.arrow_back,
                   color: Colors.black,
                 ),
@@ -236,7 +233,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
               bottom: PreferredSize(
                 preferredSize: Size.fromHeight(0.0),
                 child: Obx(() => offset > 240
-                    ? SizedBox()
+                    ? const SizedBox()
                     : Container(
                         decoration: const BoxDecoration(
                           borderRadius: BorderRadius.only(
@@ -386,13 +383,13 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                         ),
                       ),
                     ),
-                    SizedBox(
+                    const SizedBox(
                       height: 10,
                     ),
                     Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: _buildSection(
-                          title: "About\t" + widget.animal.name,
+                          title: "About\t${widget.animal.name}",
                           buttonText: "Edit",
                           body: Container(
                             height: 60,
@@ -422,7 +419,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                 text: widget.animal.description ?? "",
                               ))),
                     ),
-                    SizedBox(
+                    const SizedBox(
                       height: 20,
                     ),
                     Padding(
@@ -430,12 +427,12 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       child: InputDecorator(
                         decoration: InputDecoration(
                             labelText: 'heath records \t ${widget.animal.name}',
-                            labelStyle:
-                                TextStyle(color: Colors.black, fontSize: 20)),
+                            labelStyle: const TextStyle(
+                                color: Colors.black, fontSize: 20)),
                         child: Padding(
                           padding: const EdgeInsets.only(top: 12),
                           child: GridView.count(
-                              physics: NeverScrollableScrollPhysics(),
+                              physics: const NeverScrollableScrollPhysics(),
                               shrinkWrap: true,
                               // Create a grid with 2 columns. If you change the scrollDirection to
                               // horizontal, this produces 2 rows.
@@ -443,23 +440,23 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                               // Generate 100 widgets that display their index in the List.
                               children: [
                                 _buildHeathItem("Vaccinations",
-                                    AddVaccinationsPage(widget.animal)),
+                                    VaccinationsPage(widget.animal)),
                                 _buildHeathItem("Medication",
-                                    AddMedicationPage(widget.animal)),
+                                    MedicationPage(widget.animal)),
                                 _buildHeathItem(
-                                    "Weight", AddWeightPage(widget.animal)),
+                                    "Weight", WeightPage(widget.animal)),
                                 _buildHeathItem(
-                                    "Food", AddFoodPage(widget.animal)),
+                                    "Food", FoodPage(widget.animal)),
                                 _buildHeathItem("Disease patterns",
-                                    AddDiseasePatternPage(widget.animal)),
+                                    DiseasePatternPage(widget.animal)),
                                 _buildHeathItem("Vet Visite",
-                                    AddVetVisitsPage(widget.animal)),
+                                    VetVisitsPage(widget.animal)),
                                 _buildHeathItem("Deworming",
-                                    AddDewormingPage(widget.animal)),
+                                    DewormingPage(widget.animal)),
                                 _buildHeathItem("Tick protection",
-                                    AddTickProtectionPage(widget.animal)),
+                                    TickProtectionPage(widget.animal)),
                                 _buildHeathItem(
-                                    "Diary", AddDairyPage(widget.animal)),
+                                    "Diary", DairyPage(widget.animal)),
                               ]),
                         ),
                       ),
@@ -504,11 +501,11 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       borderRadius: BorderRadius.circular(20),
                     ),
                     backgroundColor: Colors.white,
-                    side: BorderSide(color: Colors.black)),
+                    side: const BorderSide(color: Colors.black)),
                 onPressed: () {
                   Get.to(() => page);
                 },
-                child: Icon(
+                child: const Icon(
                   Icons.add,
                   color: Colors.green,
                 ))

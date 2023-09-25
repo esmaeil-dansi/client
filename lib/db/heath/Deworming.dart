@@ -24,6 +24,9 @@ class Deworming {
   @HiveField(8)
   String uid;
 
+  @HiveField(10)
+  int duration;
+
   Deworming(
       {required this.animalUid,
       required this.preparation,
@@ -31,6 +34,7 @@ class Deworming {
       this.type = PerType.MONTH,
       this.note = "",
       required this.fileUuids,
+      required this.duration,
       this.reminder = true,
       required this.uid});
 }

@@ -7,8 +7,6 @@ part 'DiseasePattern.g.dart';
 class DiseasePattern {
   @HiveField(1)
   String animalUid;
-  @HiveField(2)
-  String vaccine;
   @HiveField(3)
   int initTime;
   @HiveField(4)
@@ -24,7 +22,6 @@ class DiseasePattern {
 
   DiseasePattern(
       {required this.animalUid,
-        required this.vaccine,
         required this.initTime,
         required this.endTime,
         this.note = "",

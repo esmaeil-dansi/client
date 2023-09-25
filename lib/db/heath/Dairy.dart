@@ -5,7 +5,7 @@ import 'package:hive/hive.dart';
 part 'Dairy.g.dart';
 
 @HiveType(typeId: Dairy_DB_ID)
-class Dairy {
+class Diary {
   @HiveField(1)
   String animalUid;
   @HiveField(2)
@@ -22,7 +22,7 @@ class Dairy {
   @HiveField(8)
   String uid;
 
-  Dairy(
+  Diary(
       {required this.animalUid,
         required this.title,
         required this.initTime,

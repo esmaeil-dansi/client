@@ -32,8 +32,8 @@ class HeathDao {
   Future<Box<Food>> _openFood(String animalUid) =>
       Hive.openBox<Food>(_foodKey(animalUid));
 
-  Future<Box<Dairy>> _openDairy(String animalUid) =>
-      Hive.openBox<Dairy>(_dairyKey(animalUid));
+  Future<Box<Diary>> _openDairy(String animalUid) =>
+      Hive.openBox<Diary>(_dairyKey(animalUid));
 
   Future<Box<Deworming>> _openDeworming(String animalUid) =>
       Hive.openBox<Deworming>(_dewormingKey(animalUid));
@@ -81,23 +81,23 @@ class HeathDao {
   }
 
   //Dairy
-  Future<void> saveDairy(Dairy dairy) async {
+  Future<void> saveDairy(Diary dairy) async {
     var box = await _openDairy(dairy.animalUid);
     box.put(dairy.uid, dairy);
   }
 
-  Future<List<Dairy>?> getDairy(String animalUid) async {
+  Future<List<Diary>?> getDairy(String animalUid) async {
     var box = await _openDairy(animalUid);
     return box.values.toList();
   }
 
-  Stream<List<Dairy>?> watchDairy(String animalUid) async* {
+  Stream<List<Diary>?> watchDairy(String animalUid) async* {
     var box = await _openDairy(animalUid);
     yield box.values.toList();
     yield* box.watch().map((event) => box.values.toList());
   }
 
-  Future<void> deleteDairy(Dairy dairy) async {
+  Future<void> deleteDairy(Diary dairy) async {
     var box = await _openDairy(dairy.animalUid);
     box.delete(dairy.uid);
   }

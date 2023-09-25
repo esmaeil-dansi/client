@@ -6,17 +6,17 @@ part of 'Dairy.dart';
 // TypeAdapterGenerator
 // **************************************************************************
 
-class DairyAdapter extends TypeAdapter<Dairy> {
+class DiaryAdapter extends TypeAdapter<Diary> {
   @override
   final int typeId = 34;
 
   @override
-  Dairy read(BinaryReader reader) {
+  Diary read(BinaryReader reader) {
     final numOfFields = reader.readByte();
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return Dairy(
+    return Diary(
       animalUid: fields[1] as String,
       title: fields[2] as String,
       initTime: fields[3] as int,
@@ -27,7 +27,7 @@ class DairyAdapter extends TypeAdapter<Dairy> {
   }
 
   @override
-  void write(BinaryWriter writer, Dairy obj) {
+  void write(BinaryWriter writer, Diary obj) {
     writer
       ..writeByte(6)
       ..writeByte(1)
@@ -50,7 +50,7 @@ class DairyAdapter extends TypeAdapter<Dairy> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is DairyAdapter &&
+      other is DiaryAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }

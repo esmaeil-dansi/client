@@ -23,6 +23,7 @@ class DewormingAdapter extends TypeAdapter<Deworming> {
       type: fields[9] as PerType,
       note: fields[5] as String,
       fileUuids: (fields[6] as List).cast<String>(),
+      duration: fields[10] as int,
       reminder: fields[7] as bool,
       uid: fields[8] as String,
     );
@@ -31,7 +32,7 @@ class DewormingAdapter extends TypeAdapter<Deworming> {
   @override
   void write(BinaryWriter writer, Deworming obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -47,7 +48,9 @@ class DewormingAdapter extends TypeAdapter<Deworming> {
       ..writeByte(7)
       ..write(obj.reminder)
       ..writeByte(8)
-      ..write(obj.uid);
+      ..write(obj.uid)
+      ..writeByte(10)
+      ..write(obj.duration);
   }
 
   @override

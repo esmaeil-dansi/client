@@ -109,7 +109,7 @@ Future<void> setupDI() async {
   Hive.registerAdapter(PlaceAdapter());
   Hive.registerAdapter(FoodAdapter());
   Hive.registerAdapter(FoodTypeAdapter());
-  Hive.registerAdapter(DairyAdapter());
+  Hive.registerAdapter(DiaryAdapter());
   Hive.registerAdapter(DewormingAdapter());
   Hive.registerAdapter(DiseasePatternAdapter());
   Hive.registerAdapter(MedicationAdapter());
@@ -118,6 +118,7 @@ Future<void> setupDI() async {
   Hive.registerAdapter(VaccinationsAdapter());
   Hive.registerAdapter(VetVisitsAdapter());
   Hive.registerAdapter(WeightAdapter());
+  Hive.registerAdapter(TimeOfDayAdapter());
 
   GetIt.I.registerSingleton<DoctorDao>(DoctorDao());
   GetIt.I.registerSingleton<PlaceDao>(PlaceDao());

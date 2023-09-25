@@ -18,7 +18,6 @@ class DiseasePatternAdapter extends TypeAdapter<DiseasePattern> {
     };
     return DiseasePattern(
       animalUid: fields[1] as String,
-      vaccine: fields[2] as String,
       initTime: fields[3] as int,
       endTime: fields[4] as int,
       note: fields[5] as String,
@@ -31,11 +30,9 @@ class DiseasePatternAdapter extends TypeAdapter<DiseasePattern> {
   @override
   void write(BinaryWriter writer, DiseasePattern obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(7)
       ..writeByte(1)
       ..write(obj.animalUid)
-      ..writeByte(2)
-      ..write(obj.vaccine)
       ..writeByte(3)
       ..write(obj.initTime)
       ..writeByte(4)

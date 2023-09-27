@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Food.dart';
@@ -11,7 +13,7 @@ import 'package:intl/intl.dart';
 class FoodPage extends StatelessWidget {
   final Animal animal;
 
-  FoodPage(this.animal);
+  FoodPage(this.animal, {super.key});
 
   final _heathDao = GetIt.I.get<HeathDao>();
 
@@ -84,7 +86,59 @@ class FoodPage extends StatelessWidget {
   Widget _buildFoodAtIndex(Food food) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () {},
+      onTap: () {
+        Get.bottomSheet(Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.black),
+            borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                food.foodName,
+                style: const TextStyle(fontSize: 20),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [const Text("amount : "), Text(food.amount.toString())],
+              ),
+              Text(food.note),
+              Expanded(
+                child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    shrinkWrap: true,
+                    itemCount: food.fileUuids.length,
+                    itemBuilder: (c, i) {
+                      return SizedBox(
+                        height: 10,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4.0),
+                              child: Image.file(File(food.fileUuids[i]),
+                                  fit: BoxFit.cover)),
+                        ),
+                      );
+                    }),
+              ),
+              const SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.date_range),
+                  Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                      DateTime.fromMillisecondsSinceEpoch(food.initTime))),
+                ],
+              ),
+            ],
+          ),
+        ));
+      },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
@@ -121,9 +175,7 @@ class FoodPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.arrow_forward_ios))
+                  const Icon(Icons.arrow_forward_ios)
                 ],
               ),
             ),

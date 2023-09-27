@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Dairy.dart';
@@ -11,7 +13,7 @@ import 'package:intl/intl.dart';
 class DairyPage extends StatelessWidget {
   final Animal animal;
 
-  DairyPage(this.animal);
+  DairyPage(this.animal, {super.key});
 
   final _heathDao = GetIt.I.get<HeathDao>();
 
@@ -29,7 +31,7 @@ class DairyPage extends StatelessWidget {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         height: 40,
                       ),
                       Center(
@@ -40,7 +42,7 @@ class DairyPage extends StatelessWidget {
                           shrinkWrap: true,
                           itemCount: s.data!.length,
                           itemBuilder: (c, i) {
-                            return _buildFoodAtIndex(s.data![i]);
+                            return _buildItemAtIndex(s.data![i]);
                           }),
                     ],
                   );
@@ -81,10 +83,55 @@ class DairyPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFoodAtIndex(Diary dairy) {
+  Widget _buildItemAtIndex(Diary dairy) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () {},
+      onTap: () {
+        Get.bottomSheet(Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.black),
+            borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(dairy.title,style: const TextStyle(fontSize: 20),),
+              Text(dairy.note),
+              Expanded(
+                child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    shrinkWrap: true,
+                    itemCount: dairy.fileUuids.length,
+                    itemBuilder: (c, i) {
+                      return SizedBox(
+                        height: 10,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4.0),
+                              child: Image.file(File(dairy.fileUuids[i]),
+                                  fit: BoxFit.cover)),
+                        ),
+                      );
+                    }),
+              ),
+              const SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.date_range),
+                  Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                      DateTime.fromMillisecondsSinceEpoch(dairy.initTime))),
+                ],
+              ),
+            ],
+          ),
+        ));
+      },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
@@ -100,14 +147,17 @@ class DairyPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(
-                    Icons.fastfood_rounded,
+                    Icons.note_alt_outlined,
                     color: Colors.blue,
                     size: 30,
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
+                      Text(
+                        dairy.title,
+                        style: const TextStyle(fontSize: 18),
+                      ),
                       Row(
                         children: [
                           const Icon(Icons.date_range),
@@ -118,9 +168,7 @@ class DairyPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.arrow_forward_ios))
+                  const Icon(Icons.arrow_forward_ios)
                 ],
               ),
             ),
@@ -130,4 +178,3 @@ class DairyPage extends StatelessWidget {
     );
   }
 }
-

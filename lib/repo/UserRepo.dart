@@ -44,9 +44,9 @@ class UserRepo {
     }
   }
 
-  Future<void> updateMyGallery(String path, {String comment = ""}) async {
+  Future<void> addGallery({required String path, required String owner, String comment = ""}) async {
     Gallery gallery = Gallery(
-        ownerId: _accountRepo.currentUserId,
+        ownerId: owner,
         fileInfo: path,
         comment: comment,
         time: DateTime.now().millisecondsSinceEpoch);
@@ -156,7 +156,7 @@ class UserRepo {
   Stream<List<Notifications>?> watchNotification() =>
       _userDao.watchNotifications();
 
-  Future<void> addFriends(List<String> friends) async {
+  Future<void> manageFriends(List<String> friends) async {
     try {
       friends.forEach((element) async {
         try {

@@ -90,7 +90,7 @@ class _ChatPageState extends State<ChatPage> {
           builder: (context, snapshot) {
             if (snapshot.hasData && snapshot.data != null) {
               return cv.ChatView(
-                chatBubbleConfig: cv.ChatBubbleConfiguration(
+                chatBubbleConfig: const cv.ChatBubbleConfiguration(
                     outgoingChatBubbleConfig:
                         cv.ChatBubble(color: Colors.blueGrey),
                     inComingChatBubbleConfig: cv.ChatBubble(color: Colors.indigo,margin:  EdgeInsets.fromLTRB(
@@ -106,8 +106,8 @@ class _ChatPageState extends State<ChatPage> {
                 sendMessageConfig: cv.SendMessageConfiguration(
                     defaultSendButtonColor: Colors.white,
                     replyTitleColor: Colors.black,
-                    sendButtonIcon: Padding(
-                      padding: const EdgeInsets.only(right: 5),
+                    sendButtonIcon: const Padding(
+                      padding: EdgeInsets.only(right: 5),
                       child: Icon(
                         CupertinoIcons.paperplane_fill,
                       ),

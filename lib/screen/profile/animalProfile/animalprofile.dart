@@ -2,14 +2,12 @@ import 'dart:math';
 
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/Gallery.dart';
-import 'package:dog_datting_client/db/Post.dart';
-import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/screen/AboutMePage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:dog_datting_client/screen/heath/DairyPage.dart';
-import 'package:dog_datting_client/screen/heath/addHeath/AddDairyPage.dart';
 import 'package:dog_datting_client/screen/heath/DewormingPage.dart';
 import 'package:dog_datting_client/screen/heath/DiseasePatternPage.dart';
 import 'package:dog_datting_client/screen/heath/FoodPage.dart';
@@ -18,7 +16,6 @@ import 'package:dog_datting_client/screen/heath/TickProtectionPage.dart';
 import 'package:dog_datting_client/screen/heath/VaccinationsPage.dart';
 import 'package:dog_datting_client/screen/heath/VetVisitsPage.dart';
 import 'package:dog_datting_client/screen/heath/WeightPage.dart';
-import 'package:dog_datting_client/screen/profile/FriendProfilePage.dart';
 import 'package:dog_datting_client/screen/profile/GalleryPage.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/galleryComment.dart';
@@ -30,7 +27,6 @@ import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart' as formatter;
 import 'package:lottie/lottie.dart';
 import 'package:get/get.dart';
-import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 
 class AnimalProfilePage extends StatefulWidget {
   final Animal animal;
@@ -48,6 +44,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
 
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _animalRepo = GetIt.I.get<AnimalRepo>();
+  final _userRepo = GetIt.I.get<UserRepo>();
 
   late Animation<double> _translateButton;
 
@@ -410,7 +407,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                   )
                                 : const Center(
                                     child: Text(
-                                    "your description",
+                                    "Description",
                                     style: TextStyle(color: Colors.black),
                                   )),
                           ),
@@ -421,6 +418,51 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                     ),
                     const SizedBox(
                       height: 20,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: StreamBuilder<List<Gallery>?>(
+                          stream: _userRepo
+                              .watchGallery(widget.animal.uid),
+                          builder: (context, snapshot) {
+                            return _buildSection(
+                                title: "Gallery",
+                                buttonText: "Add a photo",
+                                body: snapshot.hasData &&
+                                        snapshot.data != null &&
+                                        snapshot.data!.isNotEmpty
+                                    ? LimitedBox(
+                                        maxHeight: 200,
+                                        child: ListView.builder(
+                                            scrollDirection: Axis.horizontal,
+                                            itemCount: snapshot.data!.length,
+                                            itemBuilder: (c, index) {
+                                              return _buildGalleryUi(
+                                                  snapshot.data![index]);
+                                            }),
+                                      )
+                                    : Container(
+                                        height: 60,
+                                        width: double.infinity,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          border:
+                                              Border.all(color: Colors.black),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        child: const Center(
+                                            child: Text(
+                                          "gallery is empty",
+                                          style:
+                                              TextStyle(color: Colors.black26),
+                                        )),
+                                      ),
+                                iconData: Icons.camera_alt,
+                                onTap: () {
+                                  showSelectImage();
+                                });
+                          }),
                     ),
                     Padding(
                       padding: const EdgeInsets.all(8.0),
@@ -449,10 +491,10 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                     "Food", FoodPage(widget.animal)),
                                 _buildHeathItem("Disease patterns",
                                     DiseasePatternPage(widget.animal)),
-                                _buildHeathItem("Vet Visite",
-                                    VetVisitsPage(widget.animal)),
-                                _buildHeathItem("Deworming",
-                                    DewormingPage(widget.animal)),
+                                _buildHeathItem(
+                                    "Vet Visite", VetVisitsPage(widget.animal)),
+                                _buildHeathItem(
+                                    "Deworming", DewormingPage(widget.animal)),
                                 _buildHeathItem("Tick protection",
                                     TickProtectionPage(widget.animal)),
                                 _buildHeathItem(
@@ -469,7 +511,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
     );
   }
 
-  Widget _buildHeathItem(String name, Widget page) {
+  Widget _buildHeathItem(String name, Widget page, ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Container(
@@ -521,7 +563,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
         _accountRepo.changeAvatar(path.first);
       } else {
         Get.to(() => GalleryComment(
-              filePath: path.first,
+              filePath: path.first,owner: widget.animal.uid,
             ));
       }
     });
@@ -607,70 +649,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
     );
   }
 
-  Widget _buildPostUi(Post post) {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
-          border: Border.all(
-            //<-- SEE HERE
-            width: 1,
-          ),
-        ),
-        child: ImageSlideshow(
-          autoPlayInterval: 4000,
-          isLoop: true,
-          children: post.fileUuids.map((e) => ImageUi(fileUid: e)).toList(),
-        ),
-      ),
-    );
-  }
 
-  Widget _buildFriendPage(User user) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () {
-        Get.to(() => FriendProfilePage(
-              user: user,
-            ));
-      },
-      child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black),
-                borderRadius: BorderRadius.circular(5),
-              ),
-              child: Padding(
-                padding:
-                    const EdgeInsets.only(left: 3, right: 3, top: 4, bottom: 3),
-                child: Row(
-                  children: [
-                    Avatar(
-                      user.userId,
-                      r: 17,
-                    ),
-                    const SizedBox(
-                      width: 5,
-                    ),
-                    Text(
-                      user.name ?? "",
-                      style: const TextStyle(fontSize: 16),
-                    )
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   String getB(int d) {
     var y = d / 365;

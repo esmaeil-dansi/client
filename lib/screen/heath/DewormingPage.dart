@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Deworming.dart';
@@ -8,8 +10,8 @@ import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
-class DewormingPage extends StatelessWidget{
 
+class DewormingPage extends StatelessWidget {
   final Animal animal;
 
   DewormingPage(this.animal);
@@ -41,7 +43,7 @@ class DewormingPage extends StatelessWidget{
                           shrinkWrap: true,
                           itemCount: s.data!.length,
                           itemBuilder: (c, i) {
-                            return _buildFoodAtIndex(s.data![i]);
+                            return _buildItemAtIndex(s.data![i]);
                           }),
                     ],
                   );
@@ -82,10 +84,58 @@ class DewormingPage extends StatelessWidget{
     );
   }
 
-  Widget _buildFoodAtIndex(Deworming d) {
+  Widget _buildItemAtIndex(Deworming d) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () {},
+      onTap: () {
+        Get.bottomSheet(Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.black),
+            borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                d.preparation,
+                style: const TextStyle(fontSize: 20),
+              ),
+              Text(d.note),
+              Expanded(
+                child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    shrinkWrap: true,
+                    itemCount: d.fileUuids.length,
+                    itemBuilder: (c, i) {
+                      return SizedBox(
+                        height: 10,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4.0),
+                              child: Image.file(File(d.fileUuids[i]),
+                                  fit: BoxFit.cover)),
+                        ),
+                      );
+                    }),
+              ),
+              const SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.date_range),
+                  Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                      DateTime.fromMillisecondsSinceEpoch(d.initTime))),
+                ],
+              ),
+            ],
+          ),
+        ));
+      },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
@@ -101,7 +151,7 @@ class DewormingPage extends StatelessWidget{
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(
-                    Icons.fastfood_rounded,
+                    Icons.note_alt_outlined,
                     color: Colors.blue,
                     size: 30,
                   ),
@@ -109,22 +159,19 @@ class DewormingPage extends StatelessWidget{
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        d.type.name.replaceAll("_", " "),
+                        d.preparation,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Row(
                         children: [
                           const Icon(Icons.date_range),
                           Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                              DateTime.fromMillisecondsSinceEpoch(
-                                  d.initTime))),
+                              DateTime.fromMillisecondsSinceEpoch(d.initTime))),
                         ],
                       ),
                     ],
                   ),
-                  IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.arrow_forward_ios))
+                  const Icon(Icons.arrow_forward_ios)
                 ],
               ),
             ),
@@ -133,5 +180,4 @@ class DewormingPage extends StatelessWidget{
       ),
     );
   }
-
 }

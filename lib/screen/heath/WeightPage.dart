@@ -1,15 +1,11 @@
 import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/Vaccinations.dart';
-import 'package:dog_datting_client/db/heath/VetVisits.dart';
+
 import 'package:dog_datting_client/db/heath/Weight.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddWeightPage.dart';
 import 'package:flutter/material.dart';
-import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/TickProtection.dart';
-import 'package:flutter/material.dart';
+
 import 'package:dog_datting_client/dao/HeathDao.dart';
 
-import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -18,7 +14,7 @@ import 'package:intl/intl.dart';
 class WeightPage extends StatelessWidget {
   final Animal animal;
 
-  WeightPage(this.animal);
+  WeightPage(this.animal, {super.key});
 
   final _heathDao = GetIt.I.get<HeathDao>();
 
@@ -36,7 +32,7 @@ class WeightPage extends StatelessWidget {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         height: 40,
                       ),
                       Center(
@@ -47,7 +43,7 @@ class WeightPage extends StatelessWidget {
                           shrinkWrap: true,
                           itemCount: s.data!.length,
                           itemBuilder: (c, i) {
-                            return _buildFoodAtIndex(s.data![i]);
+                            return _buildItemAtIndex(s.data![i]);
                           }),
                     ],
                   );
@@ -88,50 +84,39 @@ class WeightPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFoodAtIndex(Weight w) {
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () {},
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.black),
-            borderRadius: BorderRadius.circular(5),
-          ),
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Icon(
-                    Icons.fastfood_rounded,
-                    color: Colors.blue,
-                    size: 30,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Text(
-                      //   w.type.name.replaceAll("_", " "),
-                      //   style: const TextStyle(fontWeight: FontWeight.bold),
-                      // ),
-                      Row(
-                        children: [
-                          const Icon(Icons.date_range),
-                          Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                              DateTime.fromMillisecondsSinceEpoch(w.time))),
-                        ],
-                      ),
-                    ],
-                  ),
-                  IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.arrow_forward_ios))
-                ],
-              ),
+  Widget _buildItemAtIndex(Weight w) {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Colors.black),
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Icon(
+                  Icons.note_alt_outlined,
+                  color: Colors.blue,
+                  size: 30,
+                ),
+                Text(
+                  "${w.weight.toString()} kg",
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Row(
+                  children: [
+                    const Icon(Icons.date_range),
+                    Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                        DateTime.fromMillisecondsSinceEpoch(w.time))),
+                  ],
+                ),
+
+              ],
             ),
           ),
         ),

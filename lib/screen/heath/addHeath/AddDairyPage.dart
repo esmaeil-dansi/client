@@ -13,7 +13,7 @@ import 'package:intl/intl.dart';
 class AddDairyPage extends StatelessWidget {
   final Animal animal;
 
-  AddDairyPage(this.animal);
+  AddDairyPage(this.animal, {super.key});
 
   final _heathDao = GetIt.I.get<HeathDao>();
 

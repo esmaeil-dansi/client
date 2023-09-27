@@ -1,19 +1,9 @@
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/Location.dart';
-import 'package:dog_datting_client/db/heath/Vaccinations.dart';
 import 'package:dog_datting_client/db/heath/VetVisits.dart';
 import 'package:flutter/material.dart';
 import 'dart:io';
-
-import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/TickProtection.dart';
-import 'package:flutter/material.dart';
-import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/Medication.dart';
-import 'package:flutter/material.dart';
 import 'package:dog_datting_client/dao/HeathDao.dart';
-
-import 'package:dog_datting_client/db/heath/FoodType.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -24,7 +14,7 @@ import 'package:intl/intl.dart';
 class AddVetVisitsPage extends StatelessWidget {
   final Animal animal;
 
-  AddVetVisitsPage(this.animal);
+  AddVetVisitsPage(this.animal, {super.key});
 
   final _heathDao = GetIt.I.get<HeathDao>();
 
@@ -32,7 +22,6 @@ class AddVetVisitsPage extends StatelessWidget {
   final _amountController = TextEditingController(text: "1");
   final _noteController = TextEditingController();
   final _birthController = TextEditingController();
-  final _type = FoodType.Dry_Food.obs;
   final _oneTime = true.obs;
   final _reminder = true.obs;
 
@@ -130,7 +119,6 @@ class AddVetVisitsPage extends StatelessWidget {
                           const SizedBox(
                             height: 20,
                           ),
-
                           Obx(() => _oneTime.value
                               ? const SizedBox.shrink()
                               : ListView(
@@ -139,12 +127,10 @@ class AddVetVisitsPage extends StatelessWidget {
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
                                 shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                  BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
                                 backgroundColor: Colors.white,
-                                side: const BorderSide(
-                                    color: Colors.black)),
+                                side: const BorderSide(color: Colors.black)),
                             onPressed: () {
                               _reminder.update((val) {
                                 _reminder.value = !_reminder.value;
@@ -152,15 +138,13 @@ class AddVetVisitsPage extends StatelessWidget {
                             },
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment:
-                              MainAxisAlignment.spaceEvenly,
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
                                 Text(
                                   _reminder.value
                                       ? "Turn off reminder"
                                       : "Turn on reminder",
-                                  style: const TextStyle(
-                                      color: Colors.black),
+                                  style: const TextStyle(color: Colors.black),
                                 ),
                                 const Icon(
                                   Icons.alarm,
@@ -368,11 +352,12 @@ class AddVetVisitsPage extends StatelessWidget {
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
                   child: const Text(
-                    "Add vet visite",
+                    "Add vet visit",
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {
                     VetVisits v = VetVisits(
+                      reason: _nameController.text,
                       animalUid: animal.uid,
                       time: _dateTime.millisecondsSinceEpoch,
                       fileUuids: _filePaths.value,

@@ -22,13 +22,16 @@ class _AddFriendPageState extends State<AddFriendPage> {
 
   void _fetch() async {
     var res = await _userRepo.getFriends();
-    if (res != null) _selected.addAll(res.map((e) => e.userId));
+    if (res != null) {
+      _selected.addAll(res
+          .where((element) => element.userId != _accountRepo.currentUserId)
+          .map((e) => e.userId));
+    }
   }
 
   @override
   void initState() {
     _fetch();
-
     _userRepo.getAllUser();
     super.initState();
   }
@@ -53,112 +56,160 @@ class _AddFriendPageState extends State<AddFriendPage> {
         ),
         title: const Text("Add Friends"),
       ),
-      floatingActionButton: Obx(() => _selected.isNotEmpty
-          ? FloatingActionButton(
-              child: const Icon(Icons.person_add_alt_outlined),
-              onPressed: () {
-                _userRepo.addFriends(_selected);
-                Get.back();
-              },
-            )
-          : const SizedBox.shrink()),
-      body: Column(
+      body: Stack(
         children: [
-          StreamBuilder(
-              stream: _userRepo.watchAll(),
-              builder: (c, u) {
-                if (u.hasData && u.data != null && u.data!.isNotEmpty) {
-                  return Expanded(
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: TextFormField(
-                            decoration: InputDecoration(
-                              label: const Text("search"),
-                              border: OutlineInputBorder(
-                                borderSide: const BorderSide(
-                                    width: 3, color: Colors.red),
-                                //<-- SEE HERE
-                                borderRadius: BorderRadius.circular(
-                                  30.0,
+          Column(
+            children: [
+              StreamBuilder(
+                  stream: _userRepo.watchAll(),
+                  builder: (c, u) {
+                    if (u.hasData && u.data != null && u.data!.isNotEmpty) {
+                      return Expanded(
+                        child: Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: TextFormField(
+                                decoration: InputDecoration(
+                                  label: const Text("search"),
+                                  border: OutlineInputBorder(
+                                    borderSide: const BorderSide(
+                                        width: 3, color: Colors.red),
+                                    //<-- SEE HERE
+                                    borderRadius: BorderRadius.circular(
+                                      30.0,
+                                    ),
+                                  ),
+                                  prefixIcon: const Icon(Icons.search),
                                 ),
                               ),
-                              prefixIcon: const Icon(Icons.search),
                             ),
-                          ),
-                        ),
-                        Expanded(
-                          child: ListView.builder(
-                              itemCount: u.data!.length,
-                              itemBuilder: (c, i) {
-                                User user = u.data![i];
-                                if (user.userId != _accountRepo.currentUserId) {
-                                  return Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Obx(() => GestureDetector(
-                                          behavior: HitTestBehavior.translucent,
-                                          onTap: () {
-                                            if (_selected
-                                                .contains(user.userId)) {
-                                              _selected.remove(user.userId);
-                                            } else {
-                                              _selected.add(user.userId);
-                                            }
-                                            print(_selected.length);
-                                            // _selected = _selected;
-                                          },
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              color: _selected
-                                                      .contains(user.userId)
-                                                  ? Colors.black26
-                                                  : Colors.white,
-                                              border: Border.all(
-                                                  color: Colors.black),
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                            ),
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.all(8.0),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.start,
-                                                children: [
-                                                  Avatar(
-                                                    user.userId,
-                                                    r: 33,
+                            Expanded(
+                              child: ListView.builder(
+                                  itemCount: u.data!.length,
+                                  itemBuilder: (c, i) {
+                                    User user = u.data![i];
+                                    if (user.userId !=
+                                        _accountRepo.currentUserId) {
+                                      return Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: Obx(() => GestureDetector(
+                                              behavior:
+                                                  HitTestBehavior.translucent,
+                                              onTap: () {
+                                                if (_selected
+                                                    .contains(user.userId)) {
+                                                  _selected.remove(user.userId);
+                                                } else {
+                                                  _selected.add(user.userId);
+                                                }
+                                              },
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color: _selected
+                                                          .contains(user.userId)
+                                                      ? Colors.black26
+                                                      : Colors.white,
+                                                  border: Border.all(
+                                                      color: Colors.black),
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                ),
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.all(8.0),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Row(
+                                                        children: [
+                                                          Avatar(
+                                                            user.userId,
+                                                            r: 33,
+                                                          ),
+                                                          const SizedBox(
+                                                            width: 25,
+                                                          ),
+                                                          Column(
+                                                            children: [
+                                                              Text(
+                                                                user.name ?? "",
+                                                                style: const TextStyle(
+                                                                    fontSize:
+                                                                        22,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400),
+                                                              ),
+                                                              if (user.name !=
+                                                                  user.username)
+                                                                Text(
+                                                                  user.username ??
+                                                                      "",
+                                                                  style: const TextStyle(
+                                                                      fontSize:
+                                                                          21,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w400),
+                                                                ),
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(8.0),
+                                                        child: Icon(!_selected
+                                                                .contains(
+                                                                    user.userId)
+                                                            ? CupertinoIcons
+                                                                .add_circled
+                                                            : CupertinoIcons
+                                                                .minus_circle),
+                                                      ),
+                                                    ],
                                                   ),
-                                                  const SizedBox(
-                                                    width: 25,
-                                                  ),
-                                                  Text(
-                                                    user.name ?? "",
-                                                    style: const TextStyle(
-                                                        fontSize: 21,
-                                                        fontWeight:
-                                                            FontWeight.w400),
-                                                  ),
-                                                ],
+                                                ),
                                               ),
-                                            ),
-                                          ),
-                                        )),
-                                  );
-                                } else {
-                                  return const SizedBox.shrink();
-                                }
-                              }),
+                                            )),
+                                      );
+                                    } else {
+                                      return const SizedBox.shrink();
+                                    }
+                                  }),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  );
-                }
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
-              })
+                      );
+                    }
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  })
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Align(
+                alignment: Alignment.bottomCenter,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                      minimumSize: Size(MediaQuery.of(context).size.width, 55),
+                      backgroundColor: Colors.green),
+                  child: const Text(
+                    "Submit",
+                    style: TextStyle(fontSize: 20),
+                  ),
+                  onPressed: () async {
+                    _userRepo.manageFriends(_selected);
+                    Get.back();
+                  },
+                )),
+          ),
         ],
       ),
     );

@@ -19,6 +19,15 @@ class _LoginPageState extends State<LoginPage> {
   String _username = "";
   String _name = "";
 
+  final _termOfService = TermOfService(
+    id: "1",
+    mandatory: true,
+    validationErrorMessage: "please accept my privacy",
+    text: "accept  my privacy",
+    linkUrl: "https://google.com",
+    initialValue: false,
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -27,15 +36,7 @@ class _LoginPageState extends State<LoginPage> {
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
           child: FlutterLogin(
               scrollable: false,
-
-              termsOfService: [
-                TermOfService(
-                    id: "1",
-                    mandatory: false,
-                    text: "accept  my privacy",
-                    linkUrl: "https://google.com",
-                    initialValue: false,)
-              ],
+              termsOfService: [_termOfService],
               userType: LoginUserType.email,
               navigateBackAfterRecovery: true,
               additionalSignupFields: [
@@ -78,7 +79,7 @@ class _LoginPageState extends State<LoginPage> {
                   var res = await _accountRepo.loginByEmail(
                       email: _.name, password: _.password);
                   if (res.$1) {
-                    Get.offAll(ScreenPage());
+                    Get.offAll(const ScreenPage());
                   } else {
                     return res.$2;
                   }
@@ -90,7 +91,7 @@ class _LoginPageState extends State<LoginPage> {
                 var res =
                     await _accountRepo.sendVerificationCode(code: int.parse(_));
                 if (res) {
-                  Get.offAll(ScreenPage());
+                  Get.offAll(const ScreenPage());
                 } else {
                   return "error";
                 }
@@ -116,15 +117,19 @@ class _LoginPageState extends State<LoginPage> {
                 }
               },
               onSignup: (_) async {
-                var res = await _accountRepo.singingByEmail(
-                    email: _.name!,
-                    password: _.password!,
-                    username: _username,
-                    name: _name);
-                if (res) {
-                  return "";
+                if (_termOfService.checked) {
+                  var res = await _accountRepo.singingByEmail(
+                      email: _.name!,
+                      password: _.password!,
+                      username: _username,
+                      name: _name);
+                  if (res) {
+                    return "";
+                  } else {
+                    return "Error";
+                  }
                 } else {
-                  return "Error";
+                  _termOfService.printError();
                 }
               },
               onSubmitAnimationCompleted: () {},

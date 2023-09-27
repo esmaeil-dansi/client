@@ -626,6 +626,7 @@ class _ProfilePageState extends State<ProfilePage>
       } else {
         Get.to(() => GalleryComment(
               filePath: path.first,
+          owner: _accountRepo.currentUserId,
             ));
       }
     });

@@ -16,22 +16,20 @@ import 'package:intl/intl.dart';
 class AddVaccinationsPage extends StatelessWidget {
   final Animal animal;
 
-  AddVaccinationsPage(this.animal);
+  AddVaccinationsPage(this.animal, {super.key});
 
   final _heathDao = GetIt.I.get<HeathDao>();
 
   final _nameController = TextEditingController();
   final _noteController = TextEditingController();
-  final _initiTimrController = TextEditingController();
+  final _initTimerController = TextEditingController();
   final _endTimeController = TextEditingController();
 
   var _startTime = DateTime.now();
   var _endTime = DateTime.now();
 
   final RxList<String> _filePaths = (<String>[]).obs;
-  final RxList<TimeOfDay> _timeOfDays = (<TimeOfDay>[
-    TimeOfDay(hour: DateTime.now().hour, minute: DateTime.now().minute)
-  ]).obs;
+
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +72,7 @@ class AddVaccinationsPage extends StatelessWidget {
                             children: [
                               Center(
                                   child: TextField(
-                                    controller: _initiTimrController,
+                                    controller: _initTimerController,
                                     decoration: const InputDecoration(
                                         suffix: Icon(CupertinoIcons.time),
                                         //icon of text field
@@ -107,7 +105,7 @@ class AddVaccinationsPage extends StatelessWidget {
                                                 picked.hour,
                                                 picked.minute);
                                           }
-                                          _initiTimrController.text =
+                                          _initTimerController.text =
                                               DateFormat('MM/dd/yyyy, hh:mm a')
                                                   .format(_startTime);
                                         }
@@ -353,7 +351,7 @@ class AddVaccinationsPage extends StatelessWidget {
                       note: _noteController.text,
                       uid: animal.uid +
                           DateTime.now().millisecondsSinceEpoch.toString(),
-                      vaccine: '',
+                      vaccine: _nameController.text,
                       endTime: 0,
                     );
                     await _heathDao.saveVaccinations(v);

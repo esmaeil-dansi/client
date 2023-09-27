@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Medication.dart';
@@ -11,7 +13,7 @@ import 'package:intl/intl.dart';
 class MedicationPage extends StatelessWidget {
   final Animal animal;
 
-  MedicationPage(this.animal);
+  MedicationPage(this.animal, {super.key});
 
   final _heathDao = GetIt.I.get<HeathDao>();
 
@@ -29,7 +31,7 @@ class MedicationPage extends StatelessWidget {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         height: 40,
                       ),
                       Center(
@@ -40,7 +42,7 @@ class MedicationPage extends StatelessWidget {
                           shrinkWrap: true,
                           itemCount: s.data!.length,
                           itemBuilder: (c, i) {
-                            return _buildFoodAtIndex(s.data![i]);
+                            return _buildItemAtIndex(s.data![i]);
                           }),
                     ],
                   );
@@ -81,10 +83,62 @@ class MedicationPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFoodAtIndex(Medication m) {
+  Widget _buildItemAtIndex(Medication m) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () {},
+      onTap: () {
+        Get.bottomSheet(Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.black),
+            borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                m.medicine,
+                style: const TextStyle(fontSize: 20),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [const Text("amount : "), Text(m.dosage)],
+              ),
+              Text(m.note),
+              Expanded(
+                child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    shrinkWrap: true,
+                    itemCount: m.fileUuids.length,
+                    itemBuilder: (c, i) {
+                      return SizedBox(
+                        height: 10,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4.0),
+                              child: Image.file(File(m.fileUuids[i]),
+                                  fit: BoxFit.cover)),
+                        ),
+                      );
+                    }),
+              ),
+              const SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.date_range),
+                  Text(DateFormat('MM/dd/yyyy, hh:mm a')
+                      .format(DateTime.fromMillisecondsSinceEpoch(m.initTime))),
+                ],
+              ),
+            ],
+          ),
+        ));
+      },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
@@ -100,7 +154,7 @@ class MedicationPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(
-                    Icons.fastfood_rounded,
+                    Icons.note,
                     color: Colors.blue,
                     size: 30,
                   ),
@@ -108,7 +162,7 @@ class MedicationPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        m.type.name.replaceAll("_", " "),
+                        m.medicine,
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Row(
@@ -120,9 +174,7 @@ class MedicationPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.arrow_forward_ios))
+                  const Icon(Icons.arrow_forward_ios)
                 ],
               ),
             ),

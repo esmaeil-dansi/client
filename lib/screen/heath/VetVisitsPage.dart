@@ -1,14 +1,12 @@
+import 'dart:io';
+
 import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/Vaccinations.dart';
 import 'package:dog_datting_client/db/heath/VetVisits.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddVetVisitsPage.dart';
 import 'package:flutter/material.dart';
-import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/TickProtection.dart';
-import 'package:flutter/material.dart';
+
 import 'package:dog_datting_client/dao/HeathDao.dart';
 
-import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -17,7 +15,7 @@ import 'package:intl/intl.dart';
 class VetVisitsPage extends StatelessWidget {
   final Animal animal;
 
-  VetVisitsPage(this.animal);
+  VetVisitsPage(this.animal, {super.key});
 
   final _heathDao = GetIt.I.get<HeathDao>();
 
@@ -35,7 +33,7 @@ class VetVisitsPage extends StatelessWidget {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         height: 40,
                       ),
                       Center(
@@ -46,7 +44,7 @@ class VetVisitsPage extends StatelessWidget {
                           shrinkWrap: true,
                           itemCount: s.data!.length,
                           itemBuilder: (c, i) {
-                            return _buildFoodAtIndex(s.data![i]);
+                            return _buildItemAtIndex(s.data![i]);
                           }),
                     ],
                   );
@@ -87,10 +85,59 @@ class VetVisitsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFoodAtIndex(VetVisits v) {
+  Widget _buildItemAtIndex(VetVisits v) {
+    print(v.reason);
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () {},
+      onTap: () {
+        Get.bottomSheet(Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.black),
+            borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                v.reason,
+                style: const TextStyle(fontSize: 20),
+              ),
+              Text(v.note),
+              Expanded(
+                child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    shrinkWrap: true,
+                    itemCount: v.fileUuids.length,
+                    itemBuilder: (c, i) {
+                      return SizedBox(
+                        height: 10,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4.0),
+                              child: Image.file(File(v.fileUuids[i]),
+                                  fit: BoxFit.cover)),
+                        ),
+                      );
+                    }),
+              ),
+              const SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.date_range),
+                  Text(DateFormat('MM/dd/yyyy, hh:mm a')
+                      .format(DateTime.fromMillisecondsSinceEpoch(v.time))),
+                ],
+              ),
+            ],
+          ),
+        ));
+      },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
@@ -106,17 +153,17 @@ class VetVisitsPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(
-                    Icons.fastfood_rounded,
+                    Icons.note,
                     color: Colors.blue,
                     size: 30,
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Text(
-                      //   v.type.name.replaceAll("_", " "),
-                      //   style: const TextStyle(fontWeight: FontWeight.bold),
-                      // ),
+                      Text(
+                        v.reason,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       Row(
                         children: [
                           const Icon(Icons.date_range),
@@ -126,9 +173,7 @@ class VetVisitsPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.arrow_forward_ios))
+                  const Icon(Icons.arrow_forward_ios)
                 ],
               ),
             ),

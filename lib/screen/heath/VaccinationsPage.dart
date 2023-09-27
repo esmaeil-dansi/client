@@ -1,22 +1,20 @@
+import 'dart:io';
+
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Vaccinations.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddVaccinationsPage.dart';
 import 'package:flutter/material.dart';
-import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/TickProtection.dart';
-import 'package:flutter/material.dart';
 import 'package:dog_datting_client/dao/HeathDao.dart';
 
-import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import 'package:intl/intl.dart';
-class VaccinationsPage extends StatelessWidget{
+
+class VaccinationsPage extends StatelessWidget {
   final Animal animal;
 
-
-  VaccinationsPage(this.animal);
+  VaccinationsPage(this.animal, {super.key});
 
   final _heathDao = GetIt.I.get<HeathDao>();
 
@@ -34,7 +32,7 @@ class VaccinationsPage extends StatelessWidget{
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         height: 40,
                       ),
                       Center(
@@ -45,7 +43,7 @@ class VaccinationsPage extends StatelessWidget{
                           shrinkWrap: true,
                           itemCount: s.data!.length,
                           itemBuilder: (c, i) {
-                            return _buildFoodAtIndex(s.data![i]);
+                            return _buildItemAtIndex(s.data![i]);
                           }),
                     ],
                   );
@@ -86,10 +84,59 @@ class VaccinationsPage extends StatelessWidget{
     );
   }
 
-  Widget _buildFoodAtIndex(Vaccinations food) {
+  Widget _buildItemAtIndex(Vaccinations vaccinations) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onTap: () {},
+      onTap: () {
+        Get.bottomSheet(Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: Colors.black),
+            borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                vaccinations.vaccine,
+                style: const TextStyle(fontSize: 20),
+              ),
+              Text(vaccinations.note),
+              Expanded(
+                child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    shrinkWrap: true,
+                    itemCount: vaccinations.fileUuids.length,
+                    itemBuilder: (c, i) {
+                      return SizedBox(
+                        height: 10,
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4.0),
+                              child: Image.file(File(vaccinations.fileUuids[i]),
+                                  fit: BoxFit.cover)),
+                        ),
+                      );
+                    }),
+              ),
+              const SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.date_range),
+                  Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                      DateTime.fromMillisecondsSinceEpoch(
+                          vaccinations.initTime))),
+                ],
+              ),
+            ],
+          ),
+        ));
+      },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
@@ -105,30 +152,28 @@ class VaccinationsPage extends StatelessWidget{
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(
-                    Icons.fastfood_rounded,
+                    Icons.note,
                     color: Colors.blue,
                     size: 30,
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Text(
-                      //   food.type.name.replaceAll("_", " "),
-                      //   style: const TextStyle(fontWeight: FontWeight.bold),
-                      // ),
+                      Text(
+                        vaccinations.vaccine,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       Row(
                         children: [
                           const Icon(Icons.date_range),
                           Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
                               DateTime.fromMillisecondsSinceEpoch(
-                                  food.initTime))),
+                                  vaccinations.initTime))),
                         ],
                       ),
                     ],
                   ),
-                  IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.arrow_forward_ios))
+                  const Icon(Icons.arrow_forward_ios)
                 ],
               ),
             ),
@@ -137,5 +182,4 @@ class VaccinationsPage extends StatelessWidget{
       ),
     );
   }
-
 }

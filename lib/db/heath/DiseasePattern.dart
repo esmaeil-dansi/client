@@ -1,9 +1,11 @@
 import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:hive/hive.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 part 'DiseasePattern.g.dart';
 
 @HiveType(typeId: DiseasePattern_DB_ID)
+@JsonSerializable()
 class DiseasePattern {
   @HiveField(1)
   String animalUid;
@@ -14,18 +16,26 @@ class DiseasePattern {
   @HiveField(5)
   String note;
   @HiveField(6)
-  List<String> fileUuids = [];
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  List<String>? fileUuids = [];
   @HiveField(7)
   List<String> symptoms = [];
   @HiveField(8)
   String uid;
+  @HiveField(9)
+  String? fileUuid;
 
   DiseasePattern(
       {required this.animalUid,
-        required this.initTime,
-        required this.endTime,
-        this.note = "",
-        required this.fileUuids,
-        required this.symptoms,
-        required this.uid});
+      required this.initTime,
+      required this.endTime,
+      this.note = "",
+      this.fileUuid,
+      this.fileUuids,
+      required this.symptoms,
+      required this.uid});
+
+  factory DiseasePattern.fromJson(Map<String, dynamic> json) => _$DiseasePatternFromJson(json);
+
+  Map<String, dynamic> toJson() => _$DiseasePatternToJson(this);
 }

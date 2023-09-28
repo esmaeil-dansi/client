@@ -1,10 +1,12 @@
 import 'package:dog_datting_client/db/heath/PerType.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:hive/hive.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 part 'TickProtection.g.dart';
 
 @HiveType(typeId: TickProtection_DB_ID)
+@JsonSerializable()
 class TickProtection {
   @HiveField(1)
   String animalUid;
@@ -17,20 +19,29 @@ class TickProtection {
   @HiveField(5)
   String note;
   @HiveField(6)
-  List<String> fileUuids = [];
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  List<String>? fileUuids = [];
   @HiveField(7)
   bool reminder;
 
   @HiveField(8)
   String uid;
 
+  @HiveField(10)
+  String? fileUuid;
+
   TickProtection(
       {required this.animalUid,
-        required this.preparation,
-        required this.initTime,
-        this.type = PerType.MONTH,
-        this.note = "",
-        required this.fileUuids,
-        this.reminder = true,
-        required this.uid});
+      required this.preparation,
+      required this.initTime,
+      this.type = PerType.MONTH,
+      this.note = "",
+      this.fileUuids,
+      this.fileUuid,
+      this.reminder = true,
+      required this.uid});
+
+  factory TickProtection.fromJson(Map<String, dynamic> json) => _$TickProtectionFromJson(json);
+
+  Map<String, dynamic> toJson() => _$TickProtectionToJson(this);
 }

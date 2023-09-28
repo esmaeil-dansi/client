@@ -21,7 +21,8 @@ class DiseasePatternAdapter extends TypeAdapter<DiseasePattern> {
       initTime: fields[3] as int,
       endTime: fields[4] as int,
       note: fields[5] as String,
-      fileUuids: (fields[6] as List).cast<String>(),
+      fileUuid: fields[9] as String?,
+      fileUuids: (fields[6] as List?)?.cast<String>(),
       symptoms: (fields[7] as List).cast<String>(),
       uid: fields[8] as String,
     );
@@ -30,7 +31,7 @@ class DiseasePatternAdapter extends TypeAdapter<DiseasePattern> {
   @override
   void write(BinaryWriter writer, DiseasePattern obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(8)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(3)
@@ -44,7 +45,9 @@ class DiseasePatternAdapter extends TypeAdapter<DiseasePattern> {
       ..writeByte(7)
       ..write(obj.symptoms)
       ..writeByte(8)
-      ..write(obj.uid);
+      ..write(obj.uid)
+      ..writeByte(9)
+      ..write(obj.fileUuid);
   }
 
   @override
@@ -57,3 +60,30 @@ class DiseasePatternAdapter extends TypeAdapter<DiseasePattern> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+DiseasePattern _$DiseasePatternFromJson(Map<String, dynamic> json) =>
+    DiseasePattern(
+      animalUid: json['animalUid'] as String,
+      initTime: json['initTime'] as int,
+      endTime: json['endTime'] as int,
+      note: json['note'] as String? ?? "",
+      fileUuid: json['fileUuid'] as String?,
+      symptoms:
+          (json['symptoms'] as List<dynamic>).map((e) => e as String).toList(),
+      uid: json['uid'] as String,
+    );
+
+Map<String, dynamic> _$DiseasePatternToJson(DiseasePattern instance) =>
+    <String, dynamic>{
+      'animalUid': instance.animalUid,
+      'initTime': instance.initTime,
+      'endTime': instance.endTime,
+      'note': instance.note,
+      'symptoms': instance.symptoms,
+      'uid': instance.uid,
+      'fileUuid': instance.fileUuid,
+    };

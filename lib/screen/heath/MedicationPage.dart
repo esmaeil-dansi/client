@@ -110,7 +110,7 @@ class MedicationPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: m.fileUuids.length,
+                    itemCount: m.fileUuids?.length,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -118,7 +118,7 @@ class MedicationPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: Image.file(File(m.fileUuids[i]),
+                              child: Image.file(File(m.fileUuids![i]),
                                   fit: BoxFit.cover)),
                         ),
                       );

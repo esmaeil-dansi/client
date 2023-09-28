@@ -1,10 +1,12 @@
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:hive/hive.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 part 'VetVisits.g.dart';
 
 @HiveType(typeId: Vetvisit_DB_ID)
+@JsonSerializable()
 class VetVisits {
   @HiveField(1)
   String animalUid;
@@ -16,7 +18,8 @@ class VetVisits {
   @HiveField(5)
   String note;
   @HiveField(6)
-  List<String> fileUuids = [];
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  List<String>? fileUuids = [];
   @HiveField(7)
   bool reminder;
   @HiveField(8)
@@ -29,6 +32,8 @@ class VetVisits {
 
   @HiveField(10)
   Location location;
+  @HiveField(12)
+  String? fileUuid;
 
   VetVisits(
       {required this.animalUid,
@@ -37,8 +42,13 @@ class VetVisits {
       this.costs = 0.0,
       required this.location,
       this.note = "",
-      required this.fileUuids,
+      this.fileUuids,
+      this.fileUuid,
       this.reminder = true,
       required this.uid,
       this.reason = ""});
+
+  factory VetVisits.fromJson(Map<String, dynamic> json) => _$VetVisitsFromJson(json);
+
+  Map<String, dynamic> toJson() => _$VetVisitsToJson(this);
 }

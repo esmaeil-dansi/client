@@ -107,7 +107,7 @@ class DewormingPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: d.fileUuids.length,
+                    itemCount: d.fileUuids?.length,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -115,7 +115,7 @@ class DewormingPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: Image.file(File(d.fileUuids[i]),
+                              child: Image.file(File(d.fileUuids![i]),
                                   fit: BoxFit.cover)),
                         ),
                       );

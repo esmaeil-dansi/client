@@ -1,10 +1,11 @@
-
 import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:hive/hive.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 part 'Dairy.g.dart';
 
 @HiveType(typeId: Dairy_DB_ID)
+@JsonSerializable()
 class Diary {
   @HiveField(1)
   String animalUid;
@@ -12,21 +13,28 @@ class Diary {
   String title;
   @HiveField(3)
   int initTime;
-
   @HiveField(5)
   String note;
   @HiveField(6)
-  List<String> fileUuids = [];
-
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  List<String>? fileUuids = [];
 
   @HiveField(8)
   String uid;
 
+  @HiveField(9)
+  String fileUuid;
+
   Diary(
       {required this.animalUid,
-        required this.title,
-        required this.initTime,
-        this.note = "",
-        required this.fileUuids,
-        required this.uid});
+      required this.title,
+      required this.initTime,
+      this.note = "",
+      this.fileUuids,
+      this.fileUuid = "",
+      required this.uid});
+
+  factory Diary.fromJson(Map<String, dynamic> json) => _$DiaryFromJson(json);
+
+  Map<String, dynamic> toJson() => _$DiaryToJson(this);
 }

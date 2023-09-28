@@ -22,7 +22,8 @@ class TickProtectionAdapter extends TypeAdapter<TickProtection> {
       initTime: fields[3] as int,
       type: fields[9] as PerType,
       note: fields[5] as String,
-      fileUuids: (fields[6] as List).cast<String>(),
+      fileUuids: (fields[6] as List?)?.cast<String>(),
+      fileUuid: fields[10] as String?,
       reminder: fields[7] as bool,
       uid: fields[8] as String,
     );
@@ -31,7 +32,7 @@ class TickProtectionAdapter extends TypeAdapter<TickProtection> {
   @override
   void write(BinaryWriter writer, TickProtection obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -47,7 +48,9 @@ class TickProtectionAdapter extends TypeAdapter<TickProtection> {
       ..writeByte(7)
       ..write(obj.reminder)
       ..writeByte(8)
-      ..write(obj.uid);
+      ..write(obj.uid)
+      ..writeByte(10)
+      ..write(obj.fileUuid);
   }
 
   @override
@@ -60,3 +63,39 @@ class TickProtectionAdapter extends TypeAdapter<TickProtection> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+TickProtection _$TickProtectionFromJson(Map<String, dynamic> json) =>
+    TickProtection(
+      animalUid: json['animalUid'] as String,
+      preparation: json['preparation'] as String,
+      initTime: json['initTime'] as int,
+      type:
+          $enumDecodeNullable(_$PerTypeEnumMap, json['type']) ?? PerType.MONTH,
+      note: json['note'] as String? ?? "",
+      fileUuid: json['fileUuid'] as String?,
+      reminder: json['reminder'] as bool? ?? true,
+      uid: json['uid'] as String,
+    );
+
+Map<String, dynamic> _$TickProtectionToJson(TickProtection instance) =>
+    <String, dynamic>{
+      'animalUid': instance.animalUid,
+      'preparation': instance.preparation,
+      'initTime': instance.initTime,
+      'type': _$PerTypeEnumMap[instance.type]!,
+      'note': instance.note,
+      'reminder': instance.reminder,
+      'uid': instance.uid,
+      'fileUuid': instance.fileUuid,
+    };
+
+const _$PerTypeEnumMap = {
+  PerType.Day: 'Day',
+  PerType.MONTH: 'MONTH',
+  PerType.WEEK: 'WEEK',
+  PerType.YEAR: 'YEAR',
+};

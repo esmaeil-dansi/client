@@ -108,7 +108,7 @@ class TickProtectionPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: t.fileUuids.length,
+                    itemCount: t.fileUuids?.length,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -116,7 +116,7 @@ class TickProtectionPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: Image.file(File(t.fileUuids[i]),
+                              child: Image.file(File(t.fileUuids![i]),
                                   fit: BoxFit.cover)),
                         ),
                       );

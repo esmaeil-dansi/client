@@ -97,13 +97,16 @@ class DairyPage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(dairy.title,style: const TextStyle(fontSize: 20),),
+              Text(
+                dairy.title,
+                style: const TextStyle(fontSize: 20),
+              ),
               Text(dairy.note),
               Expanded(
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: dairy.fileUuids.length,
+                    itemCount: dairy.fileUuids?.length,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -111,7 +114,7 @@ class DairyPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: Image.file(File(dairy.fileUuids[i]),
+                              child: Image.file(File(dairy.fileUuids![i]),
                                   fit: BoxFit.cover)),
                         ),
                       );

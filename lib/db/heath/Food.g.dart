@@ -21,9 +21,10 @@ class FoodAdapter extends TypeAdapter<Food> {
       foodName: fields[2] as String,
       initTime: fields[3] as int,
       note: fields[5] as String,
-      fileUuids: (fields[6] as List).cast<String>(),
+      fileUuids: (fields[6] as List?)?.cast<String>(),
       reminder: fields[7] as bool,
       uid: fields[8] as String,
+      fileUuid: fields[13] as String?,
       onTime: fields[10] as bool,
       type: fields[9] as FoodType,
       amount: fields[12] as int,
@@ -34,7 +35,7 @@ class FoodAdapter extends TypeAdapter<Food> {
   @override
   void write(BinaryWriter writer, Food obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(12)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -56,7 +57,9 @@ class FoodAdapter extends TypeAdapter<Food> {
       ..writeByte(11)
       ..write(obj.daily)
       ..writeByte(12)
-      ..write(obj.amount);
+      ..write(obj.amount)
+      ..writeByte(13)
+      ..write(obj.fileUuid);
   }
 
   @override

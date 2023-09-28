@@ -22,7 +22,8 @@ class VaccinationsAdapter extends TypeAdapter<Vaccinations> {
       initTime: fields[3] as int,
       endTime: fields[4] as int,
       note: fields[5] as String,
-      fileUuids: (fields[6] as List).cast<String>(),
+      fileUuids: (fields[6] as List?)?.cast<String>(),
+      fileUuid: fields[9] as String?,
       reminder: fields[7] as bool,
       uid: fields[8] as String,
     );
@@ -31,7 +32,7 @@ class VaccinationsAdapter extends TypeAdapter<Vaccinations> {
   @override
   void write(BinaryWriter writer, Vaccinations obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -47,7 +48,9 @@ class VaccinationsAdapter extends TypeAdapter<Vaccinations> {
       ..writeByte(7)
       ..write(obj.reminder)
       ..writeByte(8)
-      ..write(obj.uid);
+      ..write(obj.uid)
+      ..writeByte(9)
+      ..write(obj.fileUuid);
   }
 
   @override
@@ -60,3 +63,30 @@ class VaccinationsAdapter extends TypeAdapter<Vaccinations> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+Vaccinations _$VaccinationsFromJson(Map<String, dynamic> json) => Vaccinations(
+      animalUid: json['animalUid'] as String,
+      vaccine: json['vaccine'] as String,
+      initTime: json['initTime'] as int,
+      endTime: json['endTime'] as int,
+      note: json['note'] as String? ?? "",
+      fileUuid: json['fileUuid'] as String?,
+      reminder: json['reminder'] as bool? ?? true,
+      uid: json['uid'] as String,
+    );
+
+Map<String, dynamic> _$VaccinationsToJson(Vaccinations instance) =>
+    <String, dynamic>{
+      'animalUid': instance.animalUid,
+      'vaccine': instance.vaccine,
+      'initTime': instance.initTime,
+      'endTime': instance.endTime,
+      'note': instance.note,
+      'reminder': instance.reminder,
+      'uid': instance.uid,
+      'fileUuid': instance.fileUuid,
+    };

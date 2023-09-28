@@ -23,7 +23,8 @@ class VetVisitsAdapter extends TypeAdapter<VetVisits> {
       costs: fields[9] as double,
       location: fields[10] as Location,
       note: fields[5] as String,
-      fileUuids: (fields[6] as List).cast<String>(),
+      fileUuids: (fields[6] as List?)?.cast<String>(),
+      fileUuid: fields[12] as String?,
       reminder: fields[7] as bool,
       uid: fields[8] as String,
       reason: fields[11] as String,
@@ -33,7 +34,7 @@ class VetVisitsAdapter extends TypeAdapter<VetVisits> {
   @override
   void write(BinaryWriter writer, VetVisits obj) {
     writer
-      ..writeByte(10)
+      ..writeByte(11)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -53,7 +54,9 @@ class VetVisitsAdapter extends TypeAdapter<VetVisits> {
       ..writeByte(11)
       ..write(obj.reason)
       ..writeByte(10)
-      ..write(obj.location);
+      ..write(obj.location)
+      ..writeByte(12)
+      ..write(obj.fileUuid);
   }
 
   @override
@@ -66,3 +69,33 @@ class VetVisitsAdapter extends TypeAdapter<VetVisits> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+VetVisits _$VetVisitsFromJson(Map<String, dynamic> json) => VetVisits(
+      animalUid: json['animalUid'] as String,
+      vaccine: json['vaccine'] as String,
+      time: json['time'] as int,
+      costs: (json['costs'] as num?)?.toDouble() ?? 0.0,
+      location: Location.fromJson(json['location'] as Map<String, dynamic>),
+      note: json['note'] as String? ?? "",
+      fileUuid: json['fileUuid'] as String?,
+      reminder: json['reminder'] as bool? ?? true,
+      uid: json['uid'] as String,
+      reason: json['reason'] as String? ?? "",
+    );
+
+Map<String, dynamic> _$VetVisitsToJson(VetVisits instance) => <String, dynamic>{
+      'animalUid': instance.animalUid,
+      'vaccine': instance.vaccine,
+      'time': instance.time,
+      'note': instance.note,
+      'reminder': instance.reminder,
+      'uid': instance.uid,
+      'costs': instance.costs,
+      'reason': instance.reason,
+      'location': instance.location,
+      'fileUuid': instance.fileUuid,
+    };

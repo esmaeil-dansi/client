@@ -1,11 +1,12 @@
-
 import 'package:dog_datting_client/db/heath/PerType.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:hive/hive.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 part 'Medication.g.dart';
 
 @HiveType(typeId: MEDICARION_TYPE_DB_ID)
+@JsonSerializable()
 class Medication {
   @HiveField(1)
   String animalUid;
@@ -15,8 +16,9 @@ class Medication {
   int initTime;
   @HiveField(4)
   String note;
+  @JsonKey(includeFromJson: false, includeToJson: false)
   @HiveField(6)
-  List<String> fileUuids = [];
+  List<String>? fileUuids = [];
   @HiveField(7)
   bool reminder;
 
@@ -35,16 +37,24 @@ class Medication {
   @HiveField(11)
   String dosage;
 
+  @HiveField(13)
+  String? fileUuid;
+
   Medication(
       {required this.animalUid,
       required this.medicine,
       required this.initTime,
       this.oneTime = true,
       this.note = "",
-      required this.fileUuids,
+      this.fileUuids,
       this.reminder = true,
       required this.uid,
+      this.fileUuid,
       this.type = PerType.Day,
       this.delay = 0,
       this.dosage = ""});
+
+  factory Medication.fromJson(Map<String, dynamic> json) => _$MedicationFromJson(json);
+
+  Map<String, dynamic> toJson() => _$MedicationToJson(this);
 }

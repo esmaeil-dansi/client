@@ -22,7 +22,8 @@ class DewormingAdapter extends TypeAdapter<Deworming> {
       initTime: fields[3] as int,
       type: fields[9] as PerType,
       note: fields[5] as String,
-      fileUuids: (fields[6] as List).cast<String>(),
+      fileUuid: fields[11] as String?,
+      fileUuids: (fields[6] as List?)?.cast<String>(),
       duration: fields[10] as int,
       reminder: fields[7] as bool,
       uid: fields[8] as String,
@@ -32,7 +33,7 @@ class DewormingAdapter extends TypeAdapter<Deworming> {
   @override
   void write(BinaryWriter writer, Deworming obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(10)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -50,7 +51,9 @@ class DewormingAdapter extends TypeAdapter<Deworming> {
       ..writeByte(8)
       ..write(obj.uid)
       ..writeByte(10)
-      ..write(obj.duration);
+      ..write(obj.duration)
+      ..writeByte(11)
+      ..write(obj.fileUuid);
   }
 
   @override
@@ -63,3 +66,39 @@ class DewormingAdapter extends TypeAdapter<Deworming> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+Deworming _$DewormingFromJson(Map<String, dynamic> json) => Deworming(
+      animalUid: json['animalUid'] as String,
+      preparation: json['preparation'] as String,
+      initTime: json['initTime'] as int,
+      type:
+          $enumDecodeNullable(_$PerTypeEnumMap, json['type']) ?? PerType.MONTH,
+      note: json['note'] as String? ?? "",
+      fileUuid: json['fileUuid'] as String?,
+      duration: json['duration'] as int,
+      reminder: json['reminder'] as bool? ?? true,
+      uid: json['uid'] as String,
+    );
+
+Map<String, dynamic> _$DewormingToJson(Deworming instance) => <String, dynamic>{
+      'animalUid': instance.animalUid,
+      'preparation': instance.preparation,
+      'initTime': instance.initTime,
+      'type': _$PerTypeEnumMap[instance.type]!,
+      'note': instance.note,
+      'reminder': instance.reminder,
+      'uid': instance.uid,
+      'duration': instance.duration,
+      'fileUuid': instance.fileUuid,
+    };
+
+const _$PerTypeEnumMap = {
+  PerType.Day: 'Day',
+  PerType.MONTH: 'MONTH',
+  PerType.WEEK: 'WEEK',
+  PerType.YEAR: 'YEAR',
+};

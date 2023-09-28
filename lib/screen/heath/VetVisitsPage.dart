@@ -109,7 +109,7 @@ class VetVisitsPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: v.fileUuids.length,
+                    itemCount: v.fileUuids?.length,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -117,7 +117,7 @@ class VetVisitsPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: Image.file(File(v.fileUuids[i]),
+                              child: Image.file(File(v.fileUuids![i]),
                                   fit: BoxFit.cover)),
                         ),
                       );

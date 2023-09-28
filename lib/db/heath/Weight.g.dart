@@ -21,7 +21,8 @@ class WeightAdapter extends TypeAdapter<Weight> {
       weight: fields[2] as int,
       time: fields[3] as int,
       note: fields[5] as String,
-      fileUuids: (fields[6] as List).cast<String>(),
+      fileUuids: (fields[6] as List?)?.cast<String>(),
+      fileUuid: fields[9] as String?,
       uid: fields[8] as String,
     );
   }
@@ -29,7 +30,7 @@ class WeightAdapter extends TypeAdapter<Weight> {
   @override
   void write(BinaryWriter writer, Weight obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -41,7 +42,9 @@ class WeightAdapter extends TypeAdapter<Weight> {
       ..writeByte(6)
       ..write(obj.fileUuids)
       ..writeByte(8)
-      ..write(obj.uid);
+      ..write(obj.uid)
+      ..writeByte(9)
+      ..write(obj.fileUuid);
   }
 
   @override
@@ -54,3 +57,25 @@ class WeightAdapter extends TypeAdapter<Weight> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+Weight _$WeightFromJson(Map<String, dynamic> json) => Weight(
+      animalUid: json['animalUid'] as String,
+      weight: json['weight'] as int,
+      time: json['time'] as int,
+      note: json['note'] as String? ?? "",
+      fileUuid: json['fileUuid'] as String?,
+      uid: json['uid'] as String,
+    );
+
+Map<String, dynamic> _$WeightToJson(Weight instance) => <String, dynamic>{
+      'animalUid': instance.animalUid,
+      'weight': instance.weight,
+      'time': instance.time,
+      'note': instance.note,
+      'uid': instance.uid,
+      'fileUuid': instance.fileUuid,
+    };

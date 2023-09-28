@@ -22,9 +22,10 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       initTime: fields[3] as int,
       oneTime: fields[8] as bool,
       note: fields[4] as String,
-      fileUuids: (fields[6] as List).cast<String>(),
+      fileUuids: (fields[6] as List?)?.cast<String>(),
       reminder: fields[7] as bool,
       uid: fields[12] as String,
+      fileUuid: fields[13] as String?,
       type: fields[9] as PerType,
       delay: fields[10] as int,
       dosage: fields[11] as String,
@@ -34,7 +35,7 @@ class MedicationAdapter extends TypeAdapter<Medication> {
   @override
   void write(BinaryWriter writer, Medication obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(12)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -56,7 +57,9 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       ..writeByte(10)
       ..write(obj.delay)
       ..writeByte(11)
-      ..write(obj.dosage);
+      ..write(obj.dosage)
+      ..writeByte(13)
+      ..write(obj.fileUuid);
   }
 
   @override
@@ -69,3 +72,43 @@ class MedicationAdapter extends TypeAdapter<Medication> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+Medication _$MedicationFromJson(Map<String, dynamic> json) => Medication(
+      animalUid: json['animalUid'] as String,
+      medicine: json['medicine'] as String,
+      initTime: json['initTime'] as int,
+      oneTime: json['oneTime'] as bool? ?? true,
+      note: json['note'] as String? ?? "",
+      reminder: json['reminder'] as bool? ?? true,
+      uid: json['uid'] as String,
+      fileUuid: json['fileUuid'] as String?,
+      type: $enumDecodeNullable(_$PerTypeEnumMap, json['type']) ?? PerType.Day,
+      delay: json['delay'] as int? ?? 0,
+      dosage: json['dosage'] as String? ?? "",
+    );
+
+Map<String, dynamic> _$MedicationToJson(Medication instance) =>
+    <String, dynamic>{
+      'animalUid': instance.animalUid,
+      'medicine': instance.medicine,
+      'initTime': instance.initTime,
+      'note': instance.note,
+      'reminder': instance.reminder,
+      'oneTime': instance.oneTime,
+      'uid': instance.uid,
+      'type': _$PerTypeEnumMap[instance.type]!,
+      'delay': instance.delay,
+      'dosage': instance.dosage,
+      'fileUuid': instance.fileUuid,
+    };
+
+const _$PerTypeEnumMap = {
+  PerType.Day: 'Day',
+  PerType.MONTH: 'MONTH',
+  PerType.WEEK: 'WEEK',
+  PerType.YEAR: 'YEAR',
+};

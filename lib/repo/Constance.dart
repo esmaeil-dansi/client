@@ -32,3 +32,4 @@ const Weight_DB_ID = 32;
 const TickProtection_DB_ID = 33;
 const Dairy_DB_ID = 34;
 const Food_DB_ID = 35;
+const Time_Of_day_DB_ID = 36;

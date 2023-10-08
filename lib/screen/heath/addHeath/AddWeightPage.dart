@@ -1,10 +1,9 @@
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Weight.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:flutter/material.dart';
 
 import 'dart:io';
-
-import 'package:dog_datting_client/dao/HeathDao.dart';
 
 import 'package:dog_datting_client/db/heath/FoodType.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
@@ -19,7 +18,7 @@ class AddWeightPage extends StatelessWidget {
 
   AddWeightPage(this.animal);
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   final _nameController = TextEditingController();
   final _weightController = TextEditingController(text: "1");
@@ -120,12 +119,10 @@ class AddWeightPage extends StatelessWidget {
                           const SizedBox(
                             height: 20,
                           ),
-
                         ],
                       ),
                     ),
                   ),
-
                   const SizedBox(
                     height: 23,
                   ),
@@ -311,7 +308,7 @@ class AddWeightPage extends StatelessWidget {
                           DateTime.now().millisecondsSinceEpoch.toString(),
                       weight: int.parse(_weightController.text),
                     );
-                    await _heathDao.saveWeight(w);
+                    await _animalRepo.addWeight(w);
                     Get.back();
                   },
                 )),

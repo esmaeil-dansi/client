@@ -1,8 +1,10 @@
 import 'package:dog_datting_client/db/heath/FoodType.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
-import 'package:flutter/material.dart';
+
 import 'package:hive/hive.dart';
 import 'package:json_annotation/json_annotation.dart';
+
+import 'TimeOfDay.dart';
 
 part 'Food.g.dart';
 
@@ -57,23 +59,4 @@ class Food {
   factory Food.fromJson(Map<String, dynamic> json) => _$FoodFromJson(json);
 
   Map<String, dynamic> toJson() => _$FoodToJson(this);
-
 }
-
-
-extension on TimeOfDay {
-
-  factory  TimeOfDay.fromJson(Map<String, dynamic> json) => TimeOfDay(
-    hour: json['hour'] as int,
-    minute: json['minute'] as int,
-
-  );
-  Map<String, dynamic> toJson(TimeOfDay instance) => <String, dynamic>{
-    'hour': instance.hour,
-    'minute': instance.minute,
-  };
-}
-
-
-const TimeOfDayJsonKey =
-JsonKey(fromJson:, toJson: messageToJson);

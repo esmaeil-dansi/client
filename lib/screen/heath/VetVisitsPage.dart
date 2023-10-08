@@ -2,11 +2,10 @@ import 'dart:io';
 
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/VetVisits.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddVetVisitsPage.dart';
+import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:flutter/material.dart';
-
-import 'package:dog_datting_client/dao/HeathDao.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -17,7 +16,7 @@ class VetVisitsPage extends StatelessWidget {
 
   VetVisitsPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +27,7 @@ class VetVisitsPage extends StatelessWidget {
       body: Stack(
         children: [
           StreamBuilder(
-              stream: _heathDao.watchVetVisits(animal.uid),
+              stream: _animalRepo.watchVetVisits(animal.uid),
               builder: (c, s) {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
@@ -86,7 +85,6 @@ class VetVisitsPage extends StatelessWidget {
   }
 
   Widget _buildItemAtIndex(VetVisits v) {
-    print(v.reason);
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
@@ -109,7 +107,7 @@ class VetVisitsPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: v.fileUuids?.length,
+                    itemCount: v.fileUuids?.length ?? 0,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -117,8 +115,9 @@ class VetVisitsPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: Image.file(File(v.fileUuids![i]),
-                                  fit: BoxFit.cover)),
+                              child: ImageUi(
+                                fileUid: v.fileUuids![i],
+                              )),
                         ),
                       );
                     }),

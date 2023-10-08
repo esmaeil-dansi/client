@@ -2,7 +2,7 @@ import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:hive/hive.dart';
 import 'package:json_annotation/json_annotation.dart';
 
-part 'Dairy.g.dart';
+part 'Diary.g.dart';
 
 @HiveType(typeId: Dairy_DB_ID)
 @JsonSerializable()

@@ -1,9 +1,9 @@
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/heath/VetVisits.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:flutter/material.dart';
 import 'dart:io';
-import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -16,7 +16,7 @@ class AddVetVisitsPage extends StatelessWidget {
 
   AddVetVisitsPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   final _nameController = TextEditingController();
   final _amountController = TextEditingController(text: "1");
@@ -368,7 +368,7 @@ class AddVetVisitsPage extends StatelessWidget {
                       vaccine: '',
                       location: Location(lon: 0, lat: 0),
                     );
-                    await _heathDao.saveVetVisits(v);
+                    await _animalRepo.addVetVisits(v);
                     Get.back();
                   },
                 )),

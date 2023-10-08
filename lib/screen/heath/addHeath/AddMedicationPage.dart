@@ -3,10 +3,8 @@ import 'dart:io';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Medication.dart';
 import 'package:dog_datting_client/db/heath/PerType.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:flutter/material.dart';
-import 'package:dog_datting_client/dao/HeathDao.dart';
-
-import 'package:dog_datting_client/db/heath/FoodType.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +17,7 @@ class AddMedicationPage extends StatelessWidget {
 
   AddMedicationPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   final _nameController = TextEditingController();
   final _amountController = TextEditingController(text: "1");
@@ -494,7 +492,7 @@ class AddMedicationPage extends StatelessWidget {
                           DateTime.now().millisecondsSinceEpoch.toString(),
                       medicine: _nameController.text,
                     );
-                    await _heathDao.saveMedication(medication);
+                    await _animalRepo.addMedication(medication);
                     Get.back();
                   },
                 )),

@@ -1,9 +1,10 @@
 import 'dart:io';
 
-import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/Dairy.dart';
+import 'package:dog_datting_client/db/heath/Diary.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddDairyPage.dart';
+import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:lottie/lottie.dart';
@@ -15,7 +16,7 @@ class DairyPage extends StatelessWidget {
 
   DairyPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +27,7 @@ class DairyPage extends StatelessWidget {
       body: Stack(
         children: [
           StreamBuilder(
-              stream: _heathDao.watchDairy(animal.uid),
+              stream: _animalRepo.watchDairy(animal.uid),
               builder: (c, s) {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
@@ -106,7 +107,7 @@ class DairyPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: dairy.fileUuids?.length,
+                    itemCount: dairy.fileUuids?.length??0,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -114,8 +115,7 @@ class DairyPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: Image.file(File(dairy.fileUuids![i]),
-                                  fit: BoxFit.cover)),
+                              child: ImageUi(fileUid: dairy.fileUuids![i],)),
                         ),
                       );
                     }),

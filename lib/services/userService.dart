@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:ui';
+
 import 'package:dog_datting_client/dao/StoryDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/AnimalSex.dart';
@@ -6,6 +9,7 @@ import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/db/Notifications.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
+import 'package:dog_datting_client/models/Heath.dart';
 import 'package:dog_datting_client/models/Location.dart' as m;
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
@@ -75,8 +79,6 @@ class UserService {
     }
   }
 
-
-
   Future<Animal?> editAnimal(Animal animal) async {
     try {
       await _httpService.post("/editAnimal", animal.toJson());
@@ -85,6 +87,40 @@ class UserService {
       print(e);
     }
     return null;
+  }
+
+  Future<List<HeathRes>?> fetchHeath(String animalUid) async {
+    try {
+      var res = await _httpService.get("/getHeath/$animalUid");
+      if (res.statusCode == 200) {
+        List<HeathRes> result = [];
+        for (var n in (res.data as List<dynamic>)) {
+          var heath = Heath.fromJson(jsonDecode(n["body"]));
+          result.add(HeathRes(
+              heath,
+              (n["fileUuids"] as List<dynamic>)
+                  .map((e) => e.toString())
+                  .toList()));
+        }
+        return result;
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print(e);
+      }
+    }
+    return null;
+  }
+
+  Future<bool> addHeath(Heath heath, String animalUid, String fileUuid) async {
+    try {
+      var res = await _httpService.post("/addHeath/$animalUid",
+          {'body': jsonEncode(heath.toJson()), 'fileUuid': fileUuid});
+      return res.statusCode == 200;
+    } catch (e) {
+      print(e);
+    }
+    return false;
   }
 
   Future<bool> deleteGallery(Gallery gallery) async {
@@ -159,11 +195,13 @@ class UserService {
       if (res.statusCode == 200) {
         List<User> result = [];
         for (var u in (res.data as List<dynamic>)) {
-          result.add(User(
-              userId: u["uuid"] ?? "",
-              name: u["firstname"] ?? "",
-              info: u["info"] ?? "",
-              interests: (u["interests"] ?? "" as String).split(",")));
+          if (u["uuid"] != null && u["uuid"].toString().isNotEmpty) {
+            result.add(User(
+                userId: u["uuid"] ?? "",
+                name: u["firstname"] ?? "",
+                info: u["info"] ?? "",
+                interests: (u["interests"] ?? "").split(",")));
+          }
         }
         return result;
       }

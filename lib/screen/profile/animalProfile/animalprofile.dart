@@ -62,6 +62,10 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
 
   @override
   void initState() {
+    print(widget.animal.id>0);
+    if (widget.animal.id > 0) {
+      _animalRepo.fetchHeath(widget.animal.uid);
+    }
     if (widget.animal.uid.isEmpty) {
       _animalRepo.save(widget.animal
         ..uid = widget.animal.owner +
@@ -422,8 +426,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                     Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: StreamBuilder<List<Gallery>?>(
-                          stream: _userRepo
-                              .watchGallery(widget.animal.uid),
+                          stream: _userRepo.watchGallery(widget.animal.uid),
                           builder: (context, snapshot) {
                             return _buildSection(
                                 title: "Gallery",
@@ -511,7 +514,10 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
     );
   }
 
-  Widget _buildHeathItem(String name, Widget page, ) {
+  Widget _buildHeathItem(
+    String name,
+    Widget page,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Container(
@@ -563,7 +569,8 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
         _accountRepo.changeAvatar(path.first);
       } else {
         Get.to(() => GalleryComment(
-              filePath: path.first,owner: widget.animal.uid,
+              filePath: path.first,
+              owner: widget.animal.uid,
             ));
       }
     });
@@ -648,8 +655,6 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
       ),
     );
   }
-
-
 
   String getB(int d) {
     var y = d / 365;

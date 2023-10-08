@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:dog_datting_client/db/Animal.dart';
+import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/screen/profile/NewAnimalSecondPage.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
-import 'package:file_picker/file_picker.dart';
+import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 
 class NewAnimalFirstPage extends StatelessWidget {
@@ -23,20 +23,20 @@ class NewAnimalFirstPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         flexibleSpace: Container(
-          decoration:  BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: FractionalOffset(0.0, 0.0),
-              end: FractionalOffset(1.0, 1.0),
+              begin: const FractionalOffset(0.0, 0.0),
+              end: const FractionalOffset(1.0, 1.0),
               colors: <Color>[
                 Colors.deepPurple.shade400,
                 Colors.blue,
               ],
-              stops: <double>[0.0, 1.0],
+              stops: const <double>[0.0, 1.0],
               tileMode: TileMode.decal,
             ),
           ),
         ),
-        title: Text("New Animal"),
+        title: const Text("New Animal"),
       ),
       body: Stack(
         children: [
@@ -150,9 +150,8 @@ class NewAnimalFirstPage extends StatelessWidget {
                     if (_key.currentState?.validate() ?? false) {
                       Get.to(() => NewAnimalSecondPage(
                             animal: Animal(
-                                uid: DateTime.now()
-                                    .millisecondsSinceEpoch
-                                    .toString(),
+                                uid: "${GetIt.I.get<AccountRepo>().currentUserId}_${DateTime.now()
+                                        .millisecondsSinceEpoch}",
                                 avatarId: _path.value,
                                 name: _nameTextController.text,
                                 description: _descTextController.text),

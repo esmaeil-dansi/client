@@ -127,7 +127,7 @@ class SignupByEmail {
       this.name = ""});
 
   Map<String, dynamic> toJson() =>
-      {'password': password, 'email': email, 'username': username, name: name};
+      {'password': password, 'email': email, 'username': username, 'name': name};
 }
 
 class Recovery {

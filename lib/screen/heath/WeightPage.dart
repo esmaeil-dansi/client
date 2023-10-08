@@ -1,10 +1,9 @@
 import 'package:dog_datting_client/db/Animal.dart';
 
 import 'package:dog_datting_client/db/heath/Weight.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddWeightPage.dart';
 import 'package:flutter/material.dart';
-
-import 'package:dog_datting_client/dao/HeathDao.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
@@ -16,7 +15,7 @@ class WeightPage extends StatelessWidget {
 
   WeightPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +26,7 @@ class WeightPage extends StatelessWidget {
       body: Stack(
         children: [
           StreamBuilder(
-              stream: _heathDao.watchWeight(animal.uid),
+              stream: _animalRepo.watchWeight(animal.uid),
               builder: (c, s) {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
@@ -111,11 +110,10 @@ class WeightPage extends StatelessWidget {
                 Row(
                   children: [
                     const Icon(Icons.date_range),
-                    Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                        DateTime.fromMillisecondsSinceEpoch(w.time))),
+                    Text(DateFormat('MM/dd/yyyy, hh:mm a')
+                        .format(DateTime.fromMillisecondsSinceEpoch(w.time))),
                   ],
                 ),
-
               ],
             ),
           ),

@@ -1,13 +1,14 @@
 import 'dart:io';
 
-import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Food.dart';
+import 'package:dog_datting_client/db/heath/TimeOfDay.dart' as tod;
 import 'package:dog_datting_client/db/heath/FoodType.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -17,7 +18,7 @@ class AddFoodPage extends StatelessWidget {
 
   AddFoodPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   final _nameController = TextEditingController();
   final _amountController = TextEditingController(text: "1");
@@ -30,8 +31,8 @@ class AddFoodPage extends StatelessWidget {
   var _dateTime = DateTime.now();
 
   final RxList<String> _filePaths = (<String>[]).obs;
-  final RxList<TimeOfDay> _timeOfDays = (<TimeOfDay>[
-    TimeOfDay(hour: DateTime.now().hour, minute: DateTime.now().minute)
+  final RxList<tod.TimeOfDay> _timeOfDays = (<tod.TimeOfDay>[
+    tod.TimeOfDay(hour: DateTime.now().hour, minute: DateTime.now().minute)
   ]).obs;
 
   @override
@@ -281,7 +282,11 @@ class AddFoodPage extends StatelessWidget {
                                                         );
                                                         if (picked != null) {
                                                           _timeOfDays[i] =
-                                                              picked;
+                                                              tod.TimeOfDay(
+                                                                  hour: picked
+                                                                      .hour,
+                                                                  minute: picked
+                                                                      .minute);
                                                         }
                                                       },
                                                       icon: const Icon(
@@ -293,10 +298,8 @@ class AddFoodPage extends StatelessWidget {
                                             ),
                                             GestureDetector(
                                                 onTap: () {
-                                                  _timeOfDays.add(
-                                                      const TimeOfDay(
-                                                          hour: 12,
-                                                          minute: 00));
+                                                  _timeOfDays.add(tod.TimeOfDay(
+                                                      hour: 12, minute: 00));
                                                 },
                                                 child: const Row(
                                                   children: [
@@ -530,7 +533,7 @@ class AddFoodPage extends StatelessWidget {
                         uid: animal.uid +
                             DateTime.now().millisecondsSinceEpoch.toString(),
                         daily: _timeOfDays.value);
-                    await _heathDao.saveFood(food);
+                    await _animalRepo.addFood(food);
                     Get.back();
                   },
                 )),

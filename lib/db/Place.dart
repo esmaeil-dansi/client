@@ -69,10 +69,12 @@ class Place {
         name: data["name"],
         description: data["description"],
         fileUuids: _extractFilePath(data["fileUuids"]),
-        locationInfo: Location.fromJson(data["locationInfo"]),
+        locationInfo: data["locationInfo"] != null
+            ? Location.fromJson(data["locationInfo"])
+            : null,
         owner: data["owner"],
         id: data["id"] as int,
-        location: Location.fromJson(data["location"])!,
+        location: Location.fromJson(data["location"]),
         // rate: data["rate"] as int,
       );
     } catch (e) {

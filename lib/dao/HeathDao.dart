@@ -1,4 +1,4 @@
-import 'package:dog_datting_client/db/heath/Dairy.dart';
+import 'package:dog_datting_client/db/heath/Diary.dart';
 import 'package:dog_datting_client/db/heath/Deworming.dart';
 import 'package:dog_datting_client/db/heath/DiseasePattern.dart';
 import 'package:dog_datting_client/db/heath/Food.dart';

@@ -2,9 +2,10 @@ import 'dart:io';
 
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Vaccinations.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddVaccinationsPage.dart';
+import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:flutter/material.dart';
-import 'package:dog_datting_client/dao/HeathDao.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
@@ -16,7 +17,7 @@ class VaccinationsPage extends StatelessWidget {
 
   VaccinationsPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +28,7 @@ class VaccinationsPage extends StatelessWidget {
       body: Stack(
         children: [
           StreamBuilder(
-              stream: _heathDao.watchVaccinations(animal.uid),
+              stream: _animalRepo.watchVaccinations(animal.uid),
               builder: (c, s) {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
@@ -107,7 +108,7 @@ class VaccinationsPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: vaccinations.fileUuids?.length,
+                    itemCount: vaccinations.fileUuids?.length??0,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -115,8 +116,9 @@ class VaccinationsPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: Image.file(File(vaccinations.fileUuids![i]),
-                                  fit: BoxFit.cover)),
+                              child:ClipRRect(
+                                  borderRadius: BorderRadius.circular(4.0),
+                                  child: ImageUi(fileUid: vaccinations.fileUuids![i],)),),
                         ),
                       );
                     }),

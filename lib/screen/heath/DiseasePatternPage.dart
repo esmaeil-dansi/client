@@ -1,19 +1,22 @@
 import 'dart:io';
 
-import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/DiseasePattern.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddDiseasePatternPage.dart';
+import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
+
 class DiseasePatternPage extends StatelessWidget {
   final Animal animal;
 
   DiseasePatternPage(this.animal, {super.key});
-  final _heathDao = GetIt.I.get<HeathDao>();
+
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +27,7 @@ class DiseasePatternPage extends StatelessWidget {
       body: Stack(
         children: [
           StreamBuilder(
-              stream: _heathDao.watchDiseasePattern(animal.uid),
+              stream: _animalRepo.watchDiseasePattern(animal.uid),
               builder: (c, s) {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
@@ -104,7 +107,7 @@ class DiseasePatternPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: d.fileUuids?.length,
+                    itemCount: d.fileUuids?.length ?? 0,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -112,8 +115,9 @@ class DiseasePatternPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: Image.file(File(d.fileUuids![i]),
-                                  fit: BoxFit.cover)),
+                              child: ImageUi(
+                                fileUid: d.fileUuids![i],
+                              )),
                         ),
                       );
                     }),
@@ -125,8 +129,8 @@ class DiseasePatternPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Icons.date_range),
-                  Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                      DateTime.fromMillisecondsSinceEpoch(d.initTime))),
+                  Text(DateFormat('MM/dd/yyyy, hh:mm a')
+                      .format(DateTime.fromMillisecondsSinceEpoch(d.initTime))),
                 ],
               ),
             ],
@@ -159,8 +163,7 @@ class DiseasePatternPage extends StatelessWidget {
                         children: [
                           const Icon(Icons.date_range),
                           Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                              DateTime.fromMillisecondsSinceEpoch(
-                                  d.initTime))),
+                              DateTime.fromMillisecondsSinceEpoch(d.initTime))),
                         ],
                       ),
                     ],

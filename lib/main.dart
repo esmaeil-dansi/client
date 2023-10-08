@@ -31,7 +31,7 @@ import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
-import 'package:dog_datting_client/db/heath/Dairy.dart';
+import 'package:dog_datting_client/db/heath/Diary.dart';
 import 'package:dog_datting_client/db/heath/Deworming.dart';
 import 'package:dog_datting_client/db/heath/DiseasePattern.dart';
 import 'package:dog_datting_client/db/heath/Food.dart';
@@ -39,6 +39,7 @@ import 'package:dog_datting_client/db/heath/FoodType.dart';
 import 'package:dog_datting_client/db/heath/Medication.dart';
 import 'package:dog_datting_client/db/heath/PerType.dart';
 import 'package:dog_datting_client/db/heath/TickProtection.dart';
+import 'package:dog_datting_client/db/heath/TimeOfDay.dart' as tod;
 import 'package:dog_datting_client/db/heath/Vaccinations.dart';
 import 'package:dog_datting_client/db/heath/VetVisits.dart';
 import 'package:dog_datting_client/db/heath/Weight.dart';
@@ -118,7 +119,7 @@ Future<void> setupDI() async {
   Hive.registerAdapter(VaccinationsAdapter());
   Hive.registerAdapter(VetVisitsAdapter());
   Hive.registerAdapter(WeightAdapter());
-  Hive.registerAdapter(TimeOfDayAdapter());
+  Hive.registerAdapter(tod.TimeOfDayAdapter());
 
   GetIt.I.registerSingleton<DoctorDao>(DoctorDao());
   GetIt.I.registerSingleton<PlaceDao>(PlaceDao());

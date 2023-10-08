@@ -1,14 +1,13 @@
 import 'dart:io';
 
-import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Deworming.dart';
 import 'package:dog_datting_client/db/heath/PerType.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
@@ -16,9 +15,9 @@ import 'package:intl/intl.dart';
 class AddDewormingPage extends StatelessWidget {
   final Animal animal;
 
-  AddDewormingPage(this.animal);
+  AddDewormingPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   final _nameController = TextEditingController();
   final _amountController = TextEditingController(text: "1");
@@ -26,9 +25,9 @@ class AddDewormingPage extends StatelessWidget {
   final _birthController = TextEditingController();
   final _type = PerType.Day.obs;
   final _reminder = true.obs;
-  List<int> d = [1,2,3,4,5,6,7,8,9,10,11,12];
+  List<int> d = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-  final duration   = 3.obs;
+  final duration = 3.obs;
 
   var _dateTime = DateTime.now();
 
@@ -110,27 +109,23 @@ class AddDewormingPage extends StatelessWidget {
                           const SizedBox(
                             height: 30,
                           ),
-
                           Row(
                             children: [
                               Text("Duration until next cure"),
                             ],
-                          ) ,
-
+                          ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               SizedBox(
                                 width: 120,
                                 child: DropdownButtonFormField<int>(
-                                  decoration: const InputDecoration(
-                                  ),
+                                  decoration: const InputDecoration(),
                                   value: duration.value,
                                   items: d
                                       .map((e) => DropdownMenuItem<int>(
                                             value: e,
-                                            child: Text(e.toString()
-                                               ),
+                                            child: Text(e.toString()),
                                           ))
                                       .toList(),
                                   onChanged: (value) {
@@ -140,20 +135,18 @@ class AddDewormingPage extends StatelessWidget {
                                   },
                                 ),
                               ),
-
                               SizedBox(
                                 width: 150,
                                 child: DropdownButtonFormField<PerType>(
-                                  decoration: const InputDecoration(
-                                  ),
+                                  decoration: const InputDecoration(),
                                   value: _type.value,
                                   items: PerType.values
                                       .map((e) => DropdownMenuItem<PerType>(
-                                    value: e,
-                                    child: Text(e.name
-                                        .replaceAll("_", " ")
-                                        .toLowerCase()),
-                                  ))
+                                            value: e,
+                                            child: Text(e.name
+                                                .replaceAll("_", " ")
+                                                .toLowerCase()),
+                                          ))
                                       .toList(),
                                   onChanged: (value) {
                                     _type.update((val) {
@@ -390,7 +383,7 @@ class AddDewormingPage extends StatelessWidget {
                         uid: animal.uid +
                             DateTime.now().millisecondsSinceEpoch.toString(),
                         preparation: _nameController.text);
-                    await _heathDao.saveDeworming(d);
+                    await _animalRepo.addDeworming(d);
                     Get.back();
                   },
                 )),

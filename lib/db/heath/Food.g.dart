@@ -72,3 +72,47 @@ class FoodAdapter extends TypeAdapter<Food> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+Food _$FoodFromJson(Map<String, dynamic> json) => Food(
+      animalUid: json['animalUid'] as String,
+      foodName: json['foodName'] as String,
+      initTime: json['initTime'] as int,
+      note: json['note'] as String? ?? "",
+      reminder: json['reminder'] as bool? ?? true,
+      uid: json['uid'] as String,
+      fileUuid: json['fileUuid'] as String?,
+      onTime: json['onTime'] as bool? ?? true,
+      type: $enumDecodeNullable(_$FoodTypeEnumMap, json['type']) ??
+          FoodType.Dry_Food,
+      amount: json['amount'] as int? ?? 1,
+      daily: (json['daily'] as List<dynamic>)
+          .map((e) => TimeOfDay.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+
+Map<String, dynamic> _$FoodToJson(Food instance) => <String, dynamic>{
+      'animalUid': instance.animalUid,
+      'foodName': instance.foodName,
+      'initTime': instance.initTime,
+      'note': instance.note,
+      'reminder': instance.reminder,
+      'uid': instance.uid,
+      'type': _$FoodTypeEnumMap[instance.type]!,
+      'onTime': instance.onTime,
+      'daily': instance.daily,
+      'amount': instance.amount,
+      'fileUuid': instance.fileUuid,
+    };
+
+const _$FoodTypeEnumMap = {
+  FoodType.Dry_Food: 'Dry_Food',
+  FoodType.Wet_Food: 'Wet_Food',
+  FoodType.BARF: 'BARF',
+  FoodType.Mixed_Food: 'Mixed_Food',
+  FoodType.Bland_Diet: 'Bland_Diet',
+  FoodType.Other_Food: 'Other_Food',
+};

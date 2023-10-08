@@ -79,6 +79,7 @@ class Animal {
         "birthDay": birthDay,
         "neutered": neutered,
         "lose": lose,
+        "uid": uid,
         "id": id
       };
 
@@ -101,5 +102,6 @@ class Animal {
       death: int.parse(a["death"].toString()),
       // lose: a["lose"]!= null? a["lose"] as bool:false,
       sex: _getGender(a["sex"]),
+      uid: a["uid"],
       description: a["description"]);
 }

@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/TickProtection.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddTickProtectionPage.dart';
+import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:flutter/material.dart';
-import 'package:dog_datting_client/dao/HeathDao.dart';
 
-import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -17,7 +17,7 @@ class TickProtectionPage extends StatelessWidget {
 
   TickProtectionPage(this.animal);
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class TickProtectionPage extends StatelessWidget {
       body: Stack(
         children: [
           StreamBuilder(
-              stream: _heathDao.watchTickProtection(animal.uid),
+              stream: _animalRepo.watchTickProtection(animal.uid),
               builder: (c, s) {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
@@ -108,7 +108,7 @@ class TickProtectionPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: t.fileUuids?.length,
+                    itemCount: t.fileUuids?.length ?? 0,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -116,8 +116,9 @@ class TickProtectionPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: Image.file(File(t.fileUuids![i]),
-                                  fit: BoxFit.cover)),
+                              child: ImageUi(
+                                fileUid: t.fileUuids![i],
+                              )),
                         ),
                       );
                     }),
@@ -129,8 +130,8 @@ class TickProtectionPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Icons.date_range),
-                  Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                      DateTime.fromMillisecondsSinceEpoch(t.initTime))),
+                  Text(DateFormat('MM/dd/yyyy, hh:mm a')
+                      .format(DateTime.fromMillisecondsSinceEpoch(t.initTime))),
                 ],
               ),
             ],

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/DiseasePattern.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -14,9 +15,9 @@ import 'package:intl/intl.dart';
 class AddDiseasePatternPage extends StatelessWidget {
   final Animal animal;
 
-  AddDiseasePatternPage(this.animal);
+  AddDiseasePatternPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   final _nameController = TextEditingController();
   final _noteController = TextEditingController();
@@ -27,7 +28,6 @@ class AddDiseasePatternPage extends StatelessWidget {
   var _endTime = DateTime.now();
 
   final RxList<String> _filePaths = (<String>[]).obs;
-
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +74,8 @@ class AddDiseasePatternPage extends StatelessWidget {
                                 decoration: const InputDecoration(
                                     suffix: Icon(CupertinoIcons.time),
                                     //icon of text field
-                                    labelText: "start time" //label text of field
+                                    labelText:
+                                        "start time" //label text of field
                                     ),
                                 readOnly: true,
                                 //set it true, so that user will not able to edit text
@@ -115,52 +116,51 @@ class AddDiseasePatternPage extends StatelessWidget {
                               ),
                               Center(
                                   child: TextField(
-                                    controller: _endTimeController,
-                                    decoration: const InputDecoration(
-                                        suffix: Icon(CupertinoIcons.time),
-                                        //icon of text field
-                                        labelText: "end Time" //label text of field
+                                controller: _endTimeController,
+                                decoration: const InputDecoration(
+                                    suffix: Icon(CupertinoIcons.time),
+                                    //icon of text field
+                                    labelText: "end Time" //label text of field
                                     ),
-                                    readOnly: true,
-                                    //set it true, so that user will not able to edit text
-                                    onTap: () async {
-                                      DateTime? pickedDate = await showDatePicker(
-                                          context: context,
-                                          initialDate: DateTime.now(),
-                                          firstDate: DateTime(1950),
-                                          //DateTime.now() - not to allow to choose before today.
-                                          lastDate: DateTime(2100));
+                                readOnly: true,
+                                //set it true, so that user will not able to edit text
+                                onTap: () async {
+                                  DateTime? pickedDate = await showDatePicker(
+                                      context: context,
+                                      initialDate: DateTime.now(),
+                                      firstDate: DateTime(1950),
+                                      //DateTime.now() - not to allow to choose before today.
+                                      lastDate: DateTime(2100));
 
-                                      if (pickedDate != null) {
-                                        _endTime = pickedDate;
-                                        if (context.mounted) {
-                                          var picked = await showTimePicker(
-                                            context: context,
-                                            initialTime: TimeOfDay(
-                                                hour: DateTime.now().hour,
-                                                minute: DateTime.now().minute),
-                                          );
-                                          if (picked != null) {
-                                            _endTime = DateTime(
-                                                pickedDate.year,
-                                                pickedDate.month,
-                                                pickedDate.day,
-                                                picked.hour,
-                                                picked.minute);
-                                          }
-                                          _endTimeController.text =
-                                              DateFormat('MM/dd/yyyy, hh:mm a')
-                                                  .format(_endTime);
-                                        }
+                                  if (pickedDate != null) {
+                                    _endTime = pickedDate;
+                                    if (context.mounted) {
+                                      var picked = await showTimePicker(
+                                        context: context,
+                                        initialTime: TimeOfDay(
+                                            hour: DateTime.now().hour,
+                                            minute: DateTime.now().minute),
+                                      );
+                                      if (picked != null) {
+                                        _endTime = DateTime(
+                                            pickedDate.year,
+                                            pickedDate.month,
+                                            pickedDate.day,
+                                            picked.hour,
+                                            picked.minute);
                                       }
-                                    },
-                                  )),
+                                      _endTimeController.text =
+                                          DateFormat('MM/dd/yyyy, hh:mm a')
+                                              .format(_endTime);
+                                    }
+                                  }
+                                },
+                              )),
                               const SizedBox(
                                 height: 10,
                               ),
                             ],
                           ))),
-
                   const SizedBox(
                     height: 23,
                   ),
@@ -347,7 +347,7 @@ class AddDiseasePatternPage extends StatelessWidget {
                       endTime: _endTime.millisecondsSinceEpoch,
                       symptoms: [_nameController.text],
                     );
-                    await _heathDao.saveDiseasePattern(diseasePattern);
+                    await _animalRepo.addDiseasePattern(diseasePattern);
                     Get.back();
                   },
                 )),

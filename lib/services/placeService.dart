@@ -13,7 +13,10 @@ class PlaceService {
       if (res.statusCode == 200) {
         List<Place> result = [];
         for (var n in (res.data as List<dynamic>)) {
-          result.add(Place.fromJson(n)!);
+          var l = Place.fromJson(n);
+          if (l != null) {
+            result.add(l);
+          }
         }
         return result;
       }

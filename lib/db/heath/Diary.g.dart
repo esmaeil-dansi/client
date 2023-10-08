@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'Dairy.dart';
+part of 'Diary.dart';
 
 // **************************************************************************
 // TypeAdapterGenerator

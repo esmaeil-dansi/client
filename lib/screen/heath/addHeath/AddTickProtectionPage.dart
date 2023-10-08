@@ -3,28 +3,22 @@ import 'dart:io';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/PerType.dart';
 import 'package:dog_datting_client/db/heath/TickProtection.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:flutter/material.dart';
-import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/Medication.dart';
-import 'package:flutter/material.dart';
-import 'package:dog_datting_client/dao/HeathDao.dart';
 
-import 'package:dog_datting_client/db/heath/FoodType.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
 class AddTickProtectionPage extends StatelessWidget {
   final Animal animal;
 
-  AddTickProtectionPage(this.animal);
+  AddTickProtectionPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
   List<int> d = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
   final duration = 3.obs;
   final _nameController = TextEditingController();
   final _amountController = TextEditingController(text: "1");
@@ -69,95 +63,95 @@ class AddTickProtectionPage extends StatelessWidget {
                   const SizedBox(
                     height: 23,
                   ),
-              InputDecorator(
-                decoration: InputDecoration(
-                  labelText: 'Duration of effect',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.0),
-                  ),
-                ),
-                child: Column(children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox(
-                        width: 120,
-                        child: DropdownButtonFormField<int>(
-                          decoration: const InputDecoration(),
-                          value: duration.value,
-                          items: d
-                              .map((e) => DropdownMenuItem<int>(
-                            value: e,
-                            child: Text(e.toString()),
-                          ))
-                              .toList(),
-                          onChanged: (value) {
-                            duration.update((val) {
-                              duration.value = value!;
-                            });
-                          },
+                  InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: 'Duration of effect',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10.0),
                         ),
                       ),
-                      SizedBox(
-                        width: 150,
-                        child: DropdownButtonFormField<PerType>(
-                          decoration: const InputDecoration(),
-                          value: _type.value,
-                          items: PerType.values
-                              .map((e) => DropdownMenuItem<PerType>(
-                            value: e,
-                            child: Text(e.name
-                                .replaceAll("_", " ")
-                                .toLowerCase()),
-                          ))
-                              .toList(),
-                          onChanged: (value) {
-                            _type.update((val) {
-                              _type.value = value!;
-                            });
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(
-                    height: 16,
-                  ),
-                  Obx(
-                        () => ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.black)),
-                      onPressed: () {
-                        _reminder.update((val) {
-                          _reminder.value = !_reminder.value;
-                        });
-                      },
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      child: Column(
                         children: [
-                          Text(
-                            _reminder.value
-                                ? "Turn off reminder"
-                                : "Turn on reminder",
-                            style: const TextStyle(color: Colors.black),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                width: 120,
+                                child: DropdownButtonFormField<int>(
+                                  decoration: const InputDecoration(),
+                                  value: duration.value,
+                                  items: d
+                                      .map((e) => DropdownMenuItem<int>(
+                                            value: e,
+                                            child: Text(e.toString()),
+                                          ))
+                                      .toList(),
+                                  onChanged: (value) {
+                                    duration.update((val) {
+                                      duration.value = value!;
+                                    });
+                                  },
+                                ),
+                              ),
+                              SizedBox(
+                                width: 150,
+                                child: DropdownButtonFormField<PerType>(
+                                  decoration: const InputDecoration(),
+                                  value: _type.value,
+                                  items: PerType.values
+                                      .map((e) => DropdownMenuItem<PerType>(
+                                            value: e,
+                                            child: Text(e.name
+                                                .replaceAll("_", " ")
+                                                .toLowerCase()),
+                                          ))
+                                      .toList(),
+                                  onChanged: (value) {
+                                    _type.update((val) {
+                                      _type.value = value!;
+                                    });
+                                  },
+                                ),
+                              ),
+                            ],
                           ),
-                          const Icon(
-                            Icons.alarm,
-                            color: Colors.green,
+                          const SizedBox(
+                            height: 16,
+                          ),
+                          Obx(
+                            () => ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  backgroundColor: Colors.white,
+                                  side: const BorderSide(color: Colors.black)),
+                              onPressed: () {
+                                _reminder.update((val) {
+                                  _reminder.value = !_reminder.value;
+                                });
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  Text(
+                                    _reminder.value
+                                        ? "Turn off reminder"
+                                        : "Turn on reminder",
+                                    style: const TextStyle(color: Colors.black),
+                                  ),
+                                  const Icon(
+                                    Icons.alarm,
+                                    color: Colors.green,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ],
-                      ),
-                    ),
-                  ),
-                ],)
-              ),
-
-
+                      )),
                   const SizedBox(
                     height: 23,
                   ),
@@ -343,7 +337,7 @@ class AddTickProtectionPage extends StatelessWidget {
                       preparation: _nameController.text,
                       uid: '',
                     );
-                    await _heathDao.saveTickProtection(t);
+                    await _animalRepo.addTickProtection(t);
                     Get.back();
                   },
                 )),

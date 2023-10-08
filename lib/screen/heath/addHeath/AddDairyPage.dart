@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/Dairy.dart';
+import 'package:dog_datting_client/db/heath/Diary.dart';
+import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -15,12 +15,12 @@ class AddDairyPage extends StatelessWidget {
 
   AddDairyPage(this.animal, {super.key});
 
-  final _heathDao = GetIt.I.get<HeathDao>();
+  final _animalRepo = GetIt.I.get<AnimalRepo>();
 
   final _nameController = TextEditingController();
   final _noteController = TextEditingController();
   final _dateController = TextEditingController();
-  final _oneTime = true.obs;
+
 
   var _dateTime = DateTime.now();
 
@@ -53,8 +53,7 @@ class AddDairyPage extends StatelessWidget {
                       padding: const EdgeInsets.all(8.0),
                       child: TextField(
                         controller: _nameController,
-                        decoration:
-                            const InputDecoration(hintText: "title"),
+                        decoration: const InputDecoration(hintText: "title"),
                       ),
                     ),
                   ),
@@ -117,7 +116,6 @@ class AddDairyPage extends StatelessWidget {
                           const SizedBox(
                             height: 20,
                           ),
-
                         ],
                       ),
                     ),
@@ -307,7 +305,7 @@ class AddDairyPage extends StatelessWidget {
                           DateTime.now().millisecondsSinceEpoch.toString(),
                       title: _nameController.text,
                     );
-                    await _heathDao.saveDairy(diary);
+                    await _animalRepo.addDairy(diary);
                     Get.back();
                   },
                 )),

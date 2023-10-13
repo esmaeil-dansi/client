@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 import 'package:shimmer/shimmer.dart';
-
+import 'package:get/get.dart';
 import 'CircleAvatar.dart';
 
 class PostUi extends StatelessWidget {
@@ -40,156 +40,156 @@ class PostUi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      // color: Colors.black12,
-      child: Padding(
-        padding:
-            const EdgeInsets.only(top: 30, bottom: 30, left: 30, right: 30),
-        child: Column(
-          // crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Stack(
-              children: [
+    return Padding(
+      padding: const EdgeInsets.only(top: 30, bottom: 30, left: 30, right: 30),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: post.fileUuids.isNotEmpty
+                    ? ImageSlideshow(
+                        autoPlayInterval: 4000,
+                        isLoop: true,
+                        children: post.fileUuids
+                            .map((e) => ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: FutureBuilder<File?>(
+                                  future: _fileRepo.getFile(e),
+                                  builder: (c, f) {
+                                    if (f.hasData && f.data != null) {
+                                      return LimitedBox(
+                                        maxWidth: 350,
+                                        child: Image(
+                                          image: Image.file(f.data!).image,
+                                          fit: BoxFit.fill,
+                                        ),
+                                      );
+                                    }
+                                    return _buildLoader();
+                                  },
+                                )))
+                            .toList(),
+                      )
+                    : _buildLoader(),
+              ),
+              if (showAvatar)
+                Positioned(
+                    left: 10,
+                    bottom: 0,
+                    child: SizedBox(
+                      width: 50,
+                      height: 50,
+                      child: Container(
+                          decoration: BoxDecoration(
+                              border: Border.all(
+                                  color: Colors.lightGreenAccent, width: 3),
+                              borderRadius: BorderRadius.circular(50)),
+                          child: GestureDetector(
+                            child: Avatar(post.ownerId),
+                            onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (c) =>
+                                        UserPage(userId: post.ownerId))),
+                          )),
+                    )),
+              if (showDelete)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: post.fileUuids.isNotEmpty
-                      ? ImageSlideshow(
-                          autoPlayInterval: 4000,
-                          isLoop: true,
-                          children: post.fileUuids
-                              .map((e) => ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: FutureBuilder<File?>(
-                                    future: _fileRepo.getFile(e),
-                                    builder: (c, f) {
-                                      if (f.hasData && f.data != null) {
-                                        return LimitedBox(
-                                          maxWidth: 350,
-                                          child: Image(
-                                            image: Image.file(f.data!).image,
-                                            fit: BoxFit.fill,
-                                          ),
-                                        );
-                                      }
-                                      return _buildLoader();
-                                    },
-                                  )))
-                              .toList(),
-                        )
-                      : _buildLoader(),
-                ),
-                if (showAvatar)
-                  Positioned(
-                      left: 10,
-                      bottom: 0,
-                      child: SizedBox(
-                        width: 50,
-                        height: 50,
-                        child: Container(
-                            decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Colors.lightGreenAccent, width: 3),
-                                borderRadius: BorderRadius.circular(50)),
-                            child: GestureDetector(
-                              child: Avatar(post.ownerId),
-                              onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                      builder: (c) =>
-                                          UserPage(userId: post.ownerId))),
-                            )),
-                      )),
-                if (showDelete)
-                  Padding(
-                      padding: const EdgeInsets.only(right: 5, top: 5),
-                      child: IconButton(
+                    padding: const EdgeInsets.only(right: 5, top: 5),
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.delete,
+                        color: Colors.redAccent,
+                      ),
+                      onPressed: () {
+                        _postRepo.deletePost(post);
+                      },
+                    )),
+            ],
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.location_on,
+                    color: Colors.green,
+                  ),
+                  FutureBuilder<String?>(
+                      future: _locationUtils.getNameOfLocation(
+                          longitude: post.location.lon,
+                          latitude: post.location.lat),
+                      builder: (context, snapshot) {
+                        return Text(snapshot.hasData && snapshot.data != null
+                            ? snapshot.data!
+                            : "");
+                      }),
+                ],
+              ),
+              if (showComment)
+                Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        post.isFavorite
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                        color: post.isFavorite ? Colors.redAccent : null,
+                      ),
+                      onPressed: () {
+                        _postRepo.likePost(post);
+                        // post.isFavorite = !post.isFavorite;
+                        // _postDao.save(post);
+                      },
+                    ),
+                    IconButton(
+                      tooltip: "comment",
+                      icon: const Icon(CupertinoIcons.chat_bubble_2),
+                      onPressed: () {
+                        Navigator.of(context).push(MaterialPageRoute(
+                            builder: (c) =>
+                                CommentsPage(postId: post.postId!.toString())));
+                      },
+                    ),
+                    if (showSendMessage)
+                      IconButton(
+                        tooltip: "message",
                         icon: const Icon(
-                          Icons.delete,
-                          color: Colors.redAccent,
+                          CupertinoIcons.conversation_bubble,
+                          size: 20,
                         ),
                         onPressed: () {
-                          _postRepo.deletePost(post);
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (c) => ChatPage(chatId: post.ownerId)));
                         },
-                      )),
-                if (showFavorite)
-                  Padding(
-                      padding: const EdgeInsets.only(left: 5, top: 5),
-                      child: IconButton(
-                        icon: Icon(
-                          post.isFavorite
-                              ? Icons.favorite
-                              : Icons.favorite_border,
-                          color: post.isFavorite ? Colors.blue : null,
-                        ),
-                        onPressed: () {
-                          post.isFavorite = !post.isFavorite;
-                          _postDao.save(post);
-                        },
-                      )),
+                      ),
+                  ],
+                )
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (showComment)
+                  SizedBox(
+                    width: MediaQuery.of(context).size.width / 2,
+                    child: Text(
+                      post.description,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                Text("likes\t${post.likesCount.toString()}"),
               ],
             ),
-            Stack(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 16),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.location_on,
-                        color: Colors.green,
-                      ),
-                      FutureBuilder<String?>(
-                          future: _locationUtils.getNameOfLocation(
-                              longitude: post.location.lon,
-                              latitude: post.location.lat),
-                          builder: (context, snapshot) {
-                            return Text(
-                                snapshot.hasData && snapshot.data != null
-                                    ? snapshot.data!
-                                    : "");
-                          }),
-                    ],
-                  ),
-                ),
-                if (showComment)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 20,left: 10),
-                    child: Text(post.description),
-                  ),
-                if (showComment)
-                  Align(
-                    alignment: Alignment.bottomRight,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        IconButton(
-                          tooltip: "comment",
-                          icon: const Icon(CupertinoIcons.chat_bubble_2),
-                          onPressed: () {
-                            Navigator.of(context).push(MaterialPageRoute(
-                                builder: (c) => CommentsPage(
-                                    postId: post.postId!.toString())));
-                          },
-                        ),
-                        if (showSendMessage)
-                          IconButton(
-                            tooltip: "message",
-                            icon: const Icon(
-                              CupertinoIcons.conversation_bubble,
-                              size: 20,
-                            ),
-                            onPressed: () {
-                              Navigator.of(context).push(MaterialPageRoute(
-                                  builder: (c) =>
-                                      ChatPage(chatId: post.ownerId)));
-                            },
-                          ),
-                      ],
-                    ),
-                  )
-              ],
-            )
-          ],
-        ),
+          )
+        ],
       ),
     );
   }

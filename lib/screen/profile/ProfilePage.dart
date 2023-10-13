@@ -7,11 +7,11 @@ import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/animelRepo.dart';
+import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/AboutMePage.dart';
 import 'package:dog_datting_client/screen/AddFriendPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
-import 'package:dog_datting_client/screen/profile/AnimalPage.dart';
 import 'package:dog_datting_client/screen/profile/FriendProfilePage.dart';
 import 'package:dog_datting_client/screen/InterestsPage.dart';
 import 'package:dog_datting_client/screen/profile/GalleryPage.dart';
@@ -48,6 +48,7 @@ class _ProfilePageState extends State<ProfilePage>
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _animalRepo = GetIt.I.get<AnimalRepo>();
   final _postRepo = GetIt.I.get<PostRepo>();
+  final _fileRepo = GetIt.I.get<FileRepo>();
 
   late Animation<double> _translateButton;
 
@@ -148,7 +149,7 @@ class _ProfilePageState extends State<ProfilePage>
                               });
                               showSelectImage(setAvatar: true);
                             },
-                            backgroundColor: Colors.blue,
+                            // backgroundColor: Get.theme.,
                             icon: const Icon(
                               CupertinoIcons.person,
                               color: Colors.white,
@@ -176,13 +177,12 @@ class _ProfilePageState extends State<ProfilePage>
                               });
                               showSelectImage(setAvatar: false);
                             },
-                            backgroundColor: Colors.blueAccent,
+                            // backgroundColor: Colors.blueAccent,
                             icon: const Icon(CupertinoIcons.photo)),
                       ),
                     ),
             ),
             FloatingActionButton(
-                backgroundColor: Colors.indigo,
                 onPressed: _animate,
                 isExtended: true,
                 child: IconButton(
@@ -222,12 +222,12 @@ class _ProfilePageState extends State<ProfilePage>
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(25.0),
                 child: Container(
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(30),
                       topRight: Radius.circular(30),
                     ),
-                    color: Colors.white,
+                    color: Get.theme.colorScheme.background,
                   ),
                   child: const Center(
                     child: SizedBox(
@@ -238,8 +238,7 @@ class _ProfilePageState extends State<ProfilePage>
               ),
               expandedHeight: 300.0,
               backgroundColor: Colors.black12,
-              flexibleSpace: Obx(
-                      () => offset > 300
+              flexibleSpace: Obx(() => offset > 300
                   ? const SizedBox.shrink()
                   : FlexibleSpaceBar(
                       key: const Key("1"),
@@ -254,14 +253,14 @@ class _ProfilePageState extends State<ProfilePage>
                               },
                               child: AnimateGradient(
                                 primaryColors: [
-                                  Colors.black54,
-                                  Colors.green.shade200,
-                                  Colors.white
+                                  Get.theme.primaryColor.withOpacity(0.8),
+                                  Get.theme.primaryColor.withOpacity(0.5),
+                                  Get.theme.primaryColor.withOpacity(0.1),
                                 ],
                                 secondaryColors: [
-                                  Colors.black12,
-                                  Colors.green.shade200,
-                                  Colors.green.shade400,
+                                  Get.theme.primaryColor.withOpacity(0.1),
+                                  Get.theme.primaryColor.withOpacity(0.5),
+                                  Get.theme.primaryColor.withOpacity(0.8),
                                 ],
                                 child: Stack(
                                   children: [
@@ -294,7 +293,7 @@ class _ProfilePageState extends State<ProfilePage>
             child: Stack(
               children: [
                 Container(
-                  color: Colors.white,
+                  // color: Colors.white,
                   child: StreamBuilder<User?>(
                       stream: _userRepo.watchUser(_accountRepo.currentUserId),
                       builder: (context, userSnapshot) {
@@ -359,8 +358,6 @@ class _ProfilePageState extends State<ProfilePage>
                                               child: const Center(
                                                   child: Text(
                                                 "you not have animal",
-                                                style: TextStyle(
-                                                    color: Colors.black26),
                                               )),
                                             );
                                           }),
@@ -375,9 +372,9 @@ class _ProfilePageState extends State<ProfilePage>
                                         height: 60,
                                         width: double.infinity,
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          border:
-                                              Border.all(color: Colors.black),
+                                          color: Get.theme.focusColor,
+                                          border: Border.all(
+                                              color: Get.theme.cardColor),
                                           borderRadius:
                                               BorderRadius.circular(10),
                                         ),
@@ -388,15 +385,13 @@ class _ProfilePageState extends State<ProfilePage>
                                                     const EdgeInsets.all(8.0),
                                                 child: Text(
                                                   user.info!,
-                                                  style: const TextStyle(
-                                                      color: Colors.black),
+
                                                 ),
                                               )
                                             : const Center(
                                                 child: Text(
                                                 "your description",
-                                                style: TextStyle(
-                                                    color: Colors.black),
+
                                               )),
                                       ),
                                       iconData: Icons.edit,
@@ -431,9 +426,11 @@ class _ProfilePageState extends State<ProfilePage>
                                                     height: 60,
                                                     width: double.infinity,
                                                     decoration: BoxDecoration(
-                                                      color: Colors.white,
+                                                      color:
+                                                          Get.theme.focusColor,
                                                       border: Border.all(
-                                                          color: Colors.black),
+                                                          color: Get
+                                                              .theme.cardColor),
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               10),
@@ -441,9 +438,7 @@ class _ProfilePageState extends State<ProfilePage>
                                                     child: const Center(
                                                         child: Text(
                                                       "your gallery is empty",
-                                                      style: TextStyle(
-                                                          color:
-                                                              Colors.black26),
+
                                                     )),
                                                   ),
                                             iconData: Icons.camera_alt,
@@ -462,9 +457,10 @@ class _ProfilePageState extends State<ProfilePage>
                                                 as.data!.isNotEmpty) {
                                               return Container(
                                                 decoration: BoxDecoration(
-                                                  color: Colors.white,
+                                                  color: Get.theme.focusColor,
                                                   border: Border.all(
-                                                      color: Colors.black),
+                                                      color:
+                                                          Get.theme.cardColor),
                                                   borderRadius:
                                                       BorderRadius.circular(5),
                                                 ),
@@ -490,32 +486,30 @@ class _ProfilePageState extends State<ProfilePage>
                                               height: 60,
                                               width: double.infinity,
                                               decoration: BoxDecoration(
-                                                color: Colors.white,
+                                                color: Get.theme.focusColor,
                                                 border: Border.all(
-                                                    color: Colors.black),
+                                                    color: Get.theme.cardColor),
                                                 borderRadius:
                                                     BorderRadius.circular(10),
                                               ),
                                               child: const Center(
                                                   child: Text(
                                                 "you not have friend",
-                                                style: TextStyle(
-                                                    color: Colors.black26),
                                               )),
                                             );
                                           }),
                                       iconData: Icons.edit,
                                       onTap: () =>
-                                          Get.to(() => AddFriendPage())),
+                                          Get.to(() => const AddFriendPage())),
                                   _buildSection(
                                       title: "My interests",
                                       buttonText: "Edit",
                                       body: user.interests?.isNotEmpty ?? false
                                           ? Container(
                                               decoration: BoxDecoration(
-                                                color: Colors.white,
+                                                color: Get.theme.focusColor,
                                                 border: Border.all(
-                                                    color: Colors.black),
+                                                    color: Get.theme.cardColor),
                                                 borderRadius:
                                                     BorderRadius.circular(5),
                                               ),
@@ -538,17 +532,17 @@ class _ProfilePageState extends State<ProfilePage>
                                               height: 60,
                                               width: double.infinity,
                                               decoration: BoxDecoration(
-                                                color: Colors.white,
+                                                color: Get.theme.focusColor,
                                                 border: Border.all(
-                                                    color: Colors.black),
+                                                    color: Get.theme.cardColor),
                                                 borderRadius:
                                                     BorderRadius.circular(10),
                                               ),
                                               child: const Center(
                                                   child: Text(
                                                 "you not have interests",
-                                                style: TextStyle(
-                                                    color: Colors.black26),
+                                                // style: TextStyle(
+                                                //     color: Colors.black26),
                                               )),
                                             ),
                                       iconData: Icons.edit,
@@ -584,7 +578,7 @@ class _ProfilePageState extends State<ProfilePage>
                                               height: 60,
                                               width: double.infinity,
                                               decoration: BoxDecoration(
-                                                color: Colors.white,
+                                                // color: Colors.white,
                                                 border: Border.all(
                                                     color: Colors.black),
                                                 borderRadius:
@@ -593,8 +587,7 @@ class _ProfilePageState extends State<ProfilePage>
                                               child: const Center(
                                                   child: Text(
                                                 "you not have a post",
-                                                style: TextStyle(
-                                                    color: Colors.black26),
+
                                               )),
                                             );
                                           }),
@@ -622,11 +615,11 @@ class _ProfilePageState extends State<ProfilePage>
   void showSelectImage({bool setAvatar = false}) {
     showSelectImageBottomSheet((path) {
       if (setAvatar) {
-        _accountRepo.changeAvatar(path.first);
+        _fileRepo.uploadAvatar(path.first, _accountRepo.currentUserId);
       } else {
         Get.to(() => GalleryComment(
               filePath: path.first,
-          owner: _accountRepo.currentUserId,
+              owner: _accountRepo.currentUserId,
             ));
       }
     });
@@ -747,9 +740,9 @@ class _ProfilePageState extends State<ProfilePage>
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black),
-                borderRadius: BorderRadius.circular(5),
+                // color: Colors.white,
+                border: Border.all(color:Get.theme.primaryColor),
+                borderRadius: BorderRadius.circular(7),
               ),
               child: Padding(
                 padding:
@@ -766,7 +759,7 @@ class _ProfilePageState extends State<ProfilePage>
                     Text(
                       user.name ?? "",
                       style: const TextStyle(fontSize: 16),
-                    )
+                    ) ,SizedBox(width: 10,)
                   ],
                 ),
               ),
@@ -786,8 +779,8 @@ class _ProfilePageState extends State<ProfilePage>
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.black),
+            // color: Colors.white,
+            border: Border.all(color: Get.theme.colorScheme.onPrimaryContainer),
             borderRadius: BorderRadius.circular(5),
           ),
           child: Column(
@@ -818,7 +811,7 @@ class _ProfilePageState extends State<ProfilePage>
                 ),
                 child: Text(
                   animal.name,
-                  style: const TextStyle(color: Colors.black, fontSize: 18),
+                  // style: const TextStyle(color: Colors.black, fontSize: 18),
                 ),
               ),
               Padding(

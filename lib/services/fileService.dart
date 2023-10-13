@@ -1,9 +1,11 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:uuid/uuid.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 class FileService {
   Future<File> filePath(String fileUuid) async {
@@ -14,11 +16,29 @@ class FileService {
   final Dio _dio = Dio(BaseOptions(baseUrl: "http://85.214.33.87:8090"));
   final _uuid = const Uuid();
 
+  Future<Uint8List> _compressImage(String path) async {
+    try {
+      var result = await FlutterImageCompress.compressWithFile(path,
+          quality: 88, minHeight: 500, minWidth: 700);
+      if (result != null) {
+        print(result.length);
+        return result;
+      }
+    } catch (e) {
+      print(e);
+    }
+    return File(path).readAsBytesSync();
+  }
+
   Future<String?> uploadPostFiles(List<String> paths) async {
     try {
       String filePacketUuid = _uuid.v4();
       for (String path in paths) {
-        await _upload(path, "/uploadGroupFile/$filePacketUuid");
+        var res = await _compressImage(
+          path,
+        );
+        await _upload(
+            res, _getFileName(path), "/uploadGroupFile/$filePacketUuid");
       }
       return filePacketUuid;
     } catch (e) {
@@ -28,12 +48,13 @@ class FileService {
   }
 
   String _getFileName(String path) => Platform.isAndroid
-      ? path.split("/").last.replaceAll(".heic", ".jpg")
+      ? path.split("/").last.replaceAll(".heic", ".jpeg")
       : path.split("\\").last;
 
   Future<String?> uploadMessageFile(String path) async {
     try {
-      var res = await _upload(path, "/uploadMessageFile");
+      var b = await _compressImage(path);
+      var res = await _upload(b, _getFileName(path), "/uploadMessageFile");
       if (res != null && res.statusCode == 200) {
         return "http://85.214.33.87:8090/getFile/${res.data.toString()}";
       }
@@ -45,7 +66,8 @@ class FileService {
 
   Future<bool> uploadAvatar(String path, String uuid) async {
     try {
-      var res = await _upload(path, "/saveAvatar/$uuid");
+      var b = await _compressImage(path);
+      var res = await _upload(b, _getFileName(path), "/saveAvatar/$uuid");
       return res != null && res.statusCode == 200;
     } catch (e) {
       print(e);
@@ -55,7 +77,8 @@ class FileService {
 
   Future<String?> uploadFile(String path) async {
     try {
-      var res = await _upload(path, "/uploadFile");
+      var b = await _compressImage(path);
+      var res = await _upload(b, _getFileName(path), "/uploadFile");
       if (res != null && res.statusCode == 200) {
         return res.data.toString();
       }
@@ -65,11 +88,12 @@ class FileService {
     return null;
   }
 
-  Future<Response<dynamic>?> _upload(String path, String uri) async {
+  Future<Response<dynamic>?> _upload(
+      Uint8List bytes, String name, String uri) async {
     FormData formData = FormData.fromMap({
       "file": MultipartFile.fromBytes(
-        File(path).readAsBytesSync(),
-        filename: _getFileName(path),
+        bytes,
+        filename: name,
         contentType: MediaType.parse("application/octet-stream"),
       )
     });

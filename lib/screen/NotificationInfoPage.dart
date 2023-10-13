@@ -59,7 +59,7 @@ class NotificationInfoPage extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: InputDecorator(
-                    decoration: InputDecoration(labelText: "location"),
+                    decoration: const InputDecoration(labelText: "location"),
                     child: FlutterMap(
                       options: MapOptions(
                         center: LatLng(notifications.location!.lat,
@@ -101,7 +101,7 @@ class NotificationInfoPage extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: InputDecorator(
-                  decoration: InputDecoration(labelText: "image"),
+                  decoration: const InputDecoration(labelText: "image"),
                   child: ClipRRect(
                       borderRadius: BorderRadius.circular(5),
                       child: ImageUi(

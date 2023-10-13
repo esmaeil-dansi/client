@@ -4,6 +4,7 @@ import 'package:dog_datting_client/db/FileInfo.dart';
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
+import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
 import 'package:get_it/get_it.dart';
@@ -15,11 +16,12 @@ class PostService {
   final _fileDao = GetIt.I.get<FileInfoDao>();
   final _fileService = GetIt.I.get<FileService>();
   final _httpService = GetIt.I.get<HttpService>();
+  final _accountRepo = GetIt.I.get<AccountRepo>();
 
   Future<void> fetchPosts(int lastPostId) async {
     try {
       final response = await _httpService.get(
-        "/fetchPost/${0}",
+        "/fetchPost/${_accountRepo.currentUserId}/${0}",
       );
       _savePosts(response.data);
     } catch (e) {
@@ -33,14 +35,12 @@ class PostService {
         return PostType.SALE;
       case "BAY":
         return PostType.BAY;
-      case "DENGER":
-        return PostType.DENGER;
-      case "LOSED":
-        return PostType.LOSED;
-      case "MAINTENANCE":
-        return PostType.MAINTENANCE;
-      case "PAIRING":
-        return PostType.PAIRING;
+      case "DANGER":
+        return PostType.DANGER;
+      case "LOST":
+        return PostType.LOST;
+      case "DATING":
+        return PostType.DATING;
     }
     return PostType.SALE;
   }
@@ -66,8 +66,10 @@ class PostService {
           fileUuids: _extractFilePath(element["fileUuids"]),
           type: getPostType(element["type"] as String),
           postId: element["id"] as int,
+          likesCount: element["likes"],
+          isFavorite: element["myFavorite"],
           title: element["title"] ?? "",
-          location: Location.fromJson(element["location"])!,
+          location: Location.fromJson(element["location"]),
           locationInfo: Location.fromJson(element["location"]));
       _postDao.save(post);
     }
@@ -110,5 +112,16 @@ class PostService {
       print(e.toString());
     }
     return null;
+  }
+
+  Future<bool> likePost(int postId) async {
+    try {
+      var res = await _httpService.post(
+          "/likePost/$postId/${_accountRepo.currentUserId}", "");
+      return true;
+    } catch (e) {
+      print(e);
+    }
+    return false;
   }
 }

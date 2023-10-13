@@ -35,139 +35,140 @@ class PlaceUi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      child: Padding(
-        padding:
-            const EdgeInsets.only(top: 30, bottom: 30, left: 30, right: 30),
-        child: Column(
-          // crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Stack(
-              children: [
+    return Padding(
+      padding: const EdgeInsets.only(top: 30, bottom: 30, left: 30, right: 30),
+      child: Column(
+        // crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: place.fileUuids.isNotEmpty
+                    ? ImageSlideshow(
+                        autoPlayInterval: 4000,
+                        isLoop: true,
+                        children: place.fileUuids
+                            .map((e) => ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: FutureBuilder<File?>(
+                                  future: _fileRepo.getFile(e),
+                                  builder: (c, f) {
+                                    if (f.hasData && f.data != null) {
+                                      return LimitedBox(
+                                        maxWidth: 350,
+                                        child: Image(
+                                          image: Image.file(f.data!).image,
+                                          fit: BoxFit.fill,
+                                        ),
+                                      );
+                                    }
+                                    return _buildLoader();
+                                  },
+                                )))
+                            .toList(),
+                      )
+                    : _buildLoader(),
+              ),
+              if (showAvatar)
+                Positioned(
+                    left: 10,
+                    bottom: 0,
+                    child: SizedBox(
+                      width: 50,
+                      height: 50,
+                      child: Container(
+                          decoration: BoxDecoration(
+                              border: Border.all(
+                                  color: Colors.lightGreenAccent, width: 3),
+                              borderRadius: BorderRadius.circular(50)),
+                          child: GestureDetector(
+                            child: Avatar(place.owner),
+                            onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (c) =>
+                                        UserPage(userId: place.owner))),
+                          )),
+                    )),
+              if (showDelete)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: place.fileUuids.isNotEmpty
-                      ? ImageSlideshow(
-                          autoPlayInterval: 4000,
-                          isLoop: true,
-                          children: place.fileUuids
-                              .map((e) => ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: FutureBuilder<File?>(
-                                    future: _fileRepo.getFile(e),
-                                    builder: (c, f) {
-                                      if (f.hasData && f.data != null) {
-                                        return LimitedBox(
-                                          maxWidth: 350,
-                                          child: Image(
-                                            image: Image.file(f.data!).image,
-                                            fit: BoxFit.fill,
-                                          ),
-                                        );
-                                      }
-                                      return _buildLoader();
-                                    },
-                                  )))
-                              .toList(),
-                        )
-                      : _buildLoader(),
-                ),
-                if (showAvatar)
-                  Positioned(
-                      left: 10,
-                      bottom: 0,
-                      child: SizedBox(
-                        width: 50,
-                        height: 50,
-                        child: Container(
-                            decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Colors.lightGreenAccent, width: 3),
-                                borderRadius: BorderRadius.circular(50)),
-                            child: GestureDetector(
-                              child: Avatar(place.owner),
-                              onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                      builder: (c) =>
-                                          UserPage(userId: place.owner))),
-                            )),
-                      )),
-                if (showDelete)
-                  Padding(
-                      padding: const EdgeInsets.only(right: 5, top: 5),
-                      child: IconButton(
-                        icon: Icon(
-                          Icons.delete,
-                          color: Colors.redAccent,
-                        ),
-                        onPressed: () {
-                          // _postRepo.deletePost(place);
-                        },
-                      )),
-                // if (showFavorite)
-                //   Padding(
-                //       padding: const EdgeInsets.only(left: 5, top: 5),
-                //       child: IconButton(
-                //         icon: Icon(
-                //           place.isFavorite
-                //               ? Icons.favorite
-                //               : Icons.favorite_border,
-                //           color: place.isFavorite ? Colors.blue : null,
-                //         ),
-                //         onPressed: () {
-                //           place.isFavorite = !place.isFavorite;
-                //           _postDao.save(place);
-                //         },
-                //       )),
-              ],
-            ),
-            Stack(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 16),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.location_on,
-                        color: Colors.green,
-                      ),
-                      FutureBuilder<String?>(
-                          future: _locationUtils.getNameOfLocation(
-                              longitude: place.location.lon,
-                              latitude: place.location.lat),
-                          builder: (context, snapshot) {
-                            return Text(
-                                snapshot.hasData && snapshot.data != null
-                                    ? snapshot.data!
-                                    : "");
-                          }),
-                    ],
-                  ),
-                ),
-                if (showComment)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 20, left: 10),
-                    child: Text(place.description),
-                  ),
-                if (showComment)
-                  Align(
-                    alignment: Alignment.bottomRight,
+                    padding: const EdgeInsets.only(right: 5, top: 5),
                     child: IconButton(
-                      tooltip: "message",
                       icon: const Icon(
-                        CupertinoIcons.conversation_bubble,
-                        size: 20,
+                        Icons.delete,
+                        color: Colors.redAccent,
                       ),
                       onPressed: () {
-                        Navigator.of(context).push(MaterialPageRoute(
-                            builder: (c) => ChatPage(chatId: place.owner)));
+                        // _postRepo.deletePost(place);
                       },
+                    )),
+              // if (showFavorite)
+              //   Padding(
+              //       padding: const EdgeInsets.only(left: 5, top: 5),
+              //       child: IconButton(
+              //         icon: Icon(
+              //           place.isFavorite
+              //               ? Icons.favorite
+              //               : Icons.favorite_border,
+              //           color: place.isFavorite ? Colors.blue : null,
+              //         ),
+              //         onPressed: () {
+              //           place.isFavorite = !place.isFavorite;
+              //           _postDao.save(place);
+              //         },
+              //       )),
+            ],
+          ),
+          Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 16),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on,
+                      color: Colors.green,
                     ),
-                  )
-              ],
-            )
-          ],
-        ),
+                    FutureBuilder<String?>(
+                        future: _locationUtils.getNameOfLocation(
+                            longitude: place.location.lon,
+                            latitude: place.location.lat),
+                        builder: (context, snapshot) {
+                          return Text(snapshot.hasData && snapshot.data != null
+                              ? snapshot.data!
+                              : "");
+                        }),
+                  ],
+                ),
+              ),
+              if (showComment)
+                Padding(
+                  padding: const EdgeInsets.only(top: 20, left: 10),
+                  child: SizedBox(
+                      width: MediaQuery.of(context).size.width * 2 / 3,
+                      child: Text(
+                        place.description,
+                        overflow: TextOverflow.ellipsis,
+                      )),
+                ),
+              if (showComment)
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: IconButton(
+                    tooltip: "message",
+                    icon: const Icon(
+                      CupertinoIcons.conversation_bubble,
+                      size: 20,
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (c) => ChatPage(chatId: place.owner)));
+                    },
+                  ),
+                )
+            ],
+          )
+        ],
       ),
     );
   }

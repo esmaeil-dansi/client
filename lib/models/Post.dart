@@ -52,12 +52,15 @@ class Doctor {
   String avatarInfo;
   Location location;
   Location? locationInfo;
+  String locationDetails;
+
 
   Doctor(
       {required this.ownerId,
       required this.name,
       required this.description,
       required this.avatarInfo,
+      required this.locationDetails,
       required this.location,
       this.locationInfo});
 
@@ -67,6 +70,7 @@ class Doctor {
       'name': name,
       'description': description,
       'avatarInfo': avatarInfo,
+      'locationDetails': locationDetails,
       'location': location.toJson(),
     };
     if (locationInfo != null) {

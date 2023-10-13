@@ -65,7 +65,6 @@ class AnimalRepo {
     var res = await _userService.fetchHeath(animalUid);
     if (res != null) {
       for (var element in res) {
-        print(element.heath.body);
         try {
           switch (element.heath.type) {
             case HeathType.Weight:

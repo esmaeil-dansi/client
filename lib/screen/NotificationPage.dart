@@ -28,7 +28,7 @@ class NotificationPage extends StatelessWidget {
         ),
       ),
       appBar: AppBar(
-        title: Text("Notifications"),
+        title: const Text("Notifications"),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -56,8 +56,8 @@ class NotificationPage extends StatelessWidget {
                                 child: Container(
                                   height: 60,
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(color: Colors.black),
+                                    color: Get.theme.focusColor,
+                                    border: Border.all(color: Get.theme.cardColor),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Row(

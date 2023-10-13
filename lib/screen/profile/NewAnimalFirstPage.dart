@@ -22,20 +22,20 @@ class NewAnimalFirstPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: const FractionalOffset(0.0, 0.0),
-              end: const FractionalOffset(1.0, 1.0),
-              colors: <Color>[
-                Colors.deepPurple.shade400,
-                Colors.blue,
-              ],
-              stops: const <double>[0.0, 1.0],
-              tileMode: TileMode.decal,
-            ),
-          ),
-        ),
+        // flexibleSpace: Container(
+        //   decoration: BoxDecoration(
+        //     gradient: LinearGradient(
+        //       begin: const FractionalOffset(0.0, 0.0),
+        //       end: const FractionalOffset(1.0, 1.0),
+        //       colors: <Color>[
+        //         Colors.deepPurple.shade400,
+        //         Colors.blue,
+        //       ],
+        //       stops: const <double>[0.0, 1.0],
+        //       tileMode: TileMode.decal,
+        //     ),
+        //   ),
+        // ),
         title: const Text("New Animal"),
       ),
       body: Stack(
@@ -141,7 +141,8 @@ class NewAnimalFirstPage extends StatelessWidget {
               child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
-                      backgroundColor: Colors.green),
+                      // backgroundColor: Colors.green
+                  ),
                   child: const Text(
                     "Next",
                     style: TextStyle(fontSize: 20),

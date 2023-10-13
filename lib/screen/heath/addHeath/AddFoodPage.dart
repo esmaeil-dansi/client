@@ -234,9 +234,9 @@ class AddFoodPage extends StatelessWidget {
                                             style: const TextStyle(
                                                 color: Colors.black),
                                           ),
-                                          const Icon(
-                                            Icons.alarm,
-                                            color: Colors.green,
+                                          Icon(
+                                            ! _reminder.value?Icons.alarm:Icons.alarm_off_sharp,
+                                            color: !_reminder.value? Colors.green:Colors.black,
                                           ),
                                         ],
                                       ),

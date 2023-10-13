@@ -19,10 +19,30 @@ class PostsPage extends StatefulWidget {
 class _PostsPageState extends State<PostsPage> {
   final _postRepo = GetIt.I.get<PostRepo>();
   final _postDao = GetIt.I.get<PostDao>();
+  final _textController = TextEditingController();
+  final List<Post> _filteredPosts = <Post>[].obs;
+  final List<Post> _posts = <Post>[];
 
   @override
   void initState() {
     _postRepo.fetchPosts();
+    _postDao.watch().listen((event) {
+      _posts.clear();
+      _posts.addAll(event);
+      _filteredPosts.clear();
+      _filteredPosts.addAll(_posts);
+    });
+
+    _textController.addListener(() {
+      var q = _textController.text;
+      _filteredPosts.clear();
+      if (q.isEmpty) {
+        _filteredPosts.addAll(_posts);
+      } else {
+        _filteredPosts
+            .addAll(_posts.where((element) => element.description.contains(q)));
+      }
+    });
     super.initState();
   }
 
@@ -39,72 +59,65 @@ class _PostsPageState extends State<PostsPage> {
                 Get.to(() => const NewPostPage(), transition: Transition.size);
               }),
         ),
-        body: StreamBuilder<List<Post>>(
-            stream: _postDao.watch(),
-            builder: (context, snapshot) {
-              if (snapshot.hasData &&
-                  snapshot.data != null &&
-                  snapshot.data!.isNotEmpty) {
-                return Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: SizedBox(
-                        height: 60,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          child: TextFormField(
-                            decoration: InputDecoration(
-                                label: const Text("search"),
-                                border: OutlineInputBorder(
-                                  borderSide: const BorderSide(
-                                      width: 3, color: Colors.red),
-                                  //<-- SEE HERE
-                                  borderRadius: BorderRadius.circular(20.0),
-                                ),
-                                prefixIcon: const Icon(Icons.search),
-                                suffix: GestureDetector(
-                                  onTap: () {
-                                    // Navigator.push(context, MaterialPageRoute(builder: ));
-                                  },
-                                  child: const Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      SizedBox(
-                                          height: 30,
-                                          child: VerticalDivider(
-                                            color: Colors.blueGrey,
-                                          )),
-                                      Icon(
-                                        CupertinoIcons.location_solid,
-                                        size: 18,
-                                      ),
-                                      Text("2 city"),
-                                    ],
-                                  ),
-                                )),
-                          ),
-                        ),
-                      ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: TextFormField(
+                  controller: _textController,
+                  decoration: InputDecoration(
+                    label: const Text("search"),
+                    border: OutlineInputBorder(
+                      borderSide: const BorderSide(width: 3, color: Colors.red),
+                      //<-- SEE HERE
+                      borderRadius: BorderRadius.circular(50.0),
                     ),
-                    Expanded(
-                      child: ListView.separated(
-                        itemCount: snapshot.data!.length,
-                        itemBuilder: (c, index) => PostUi(
-                          post: snapshot.data![index],
-                          showSendMessage: true,
-                        ),
-                        separatorBuilder: (BuildContext context, int index) {
-                          return Divider(
-                            height: 2,
-                          );
-                        },
-                      ),
+                    prefixIcon: const Icon(Icons.search),
+                    // suffixIcon: GestureDetector(
+                    //   onTap: () {
+                    //     // Navigator.push(context, MaterialPageRoute(builder: ));
+                    //   },
+                    //   child: const Row(
+                    //     mainAxisAlignment: MainAxisAlignment.end,
+                    //     children: [
+                    //       // SizedBox(
+                    //       //     height: 100,
+                    //       //     child: VerticalDivider(
+                    //       //       color: Colors.blueGrey,
+                    //       //     )),
+                    //       Icon(
+                    //         CupertinoIcons.location_solid,
+                    //         size: 18,
+                    //       ),
+                    //       // Text("2 city"),
+                    //     ],
+                    //   ),
+                    // )
+                  ),
+                ),
+              ),
+            ),
+            Obx(() => Expanded(
+                  child: ListView.separated(
+                    itemCount: _filteredPosts.length,
+                    itemBuilder: (c, index) => PostUi(
+                      post: _filteredPosts[index],
+                      showSendMessage: true,
                     ),
-                  ],
-                );
-              }
-              return const Center(child: CircularProgressIndicator());
-            }));
+                    separatorBuilder: (BuildContext context, int index) {
+                      return Divider(
+                        thickness: 4,
+                        height: 3,
+                        color: Get.theme.dividerColor,
+                      );
+                    },
+                  ),
+                )),
+          ],
+        ));
   }
 }

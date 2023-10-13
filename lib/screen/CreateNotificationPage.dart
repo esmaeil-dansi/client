@@ -5,6 +5,7 @@ import 'package:dog_datting_client/db/NotificationType.dart';
 import 'package:dog_datting_client/db/Notifications.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
+import 'package:dog_datting_client/screen/shared/AttachLocationWidget.dart';
 import 'package:dog_datting_client/utils/AttachLoation.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
@@ -34,18 +35,18 @@ class CreateNotificationPage extends StatelessWidget {
         flexibleSpace: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: FractionalOffset(0.0, 0.0),
-              end: FractionalOffset(1.0, 1.0),
+              begin: const FractionalOffset(0.0, 0.0),
+              end: const FractionalOffset(1.0, 1.0),
               colors: <Color>[
                 Colors.deepPurple.shade400,
                 Colors.blue,
               ],
-              stops: <double>[0.0, 1.0],
+              stops: const <double>[0.0, 1.0],
               tileMode: TileMode.decal,
             ),
           ),
         ),
-        title: Text("Create new notification"),
+        title: const Text("Create new notification"),
       ),
       body: Stack(
         children: [
@@ -87,7 +88,7 @@ class CreateNotificationPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 20,
                   ),
                   TextFormField(
@@ -170,78 +171,7 @@ class CreateNotificationPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10.0),
                       ),
                     ),
-                    child: Obx(() => _location.value.longitude != 0
-                        ? Stack(
-                            fit: StackFit.passthrough,
-                            children: [
-                              SizedBox(
-                                height: 120,
-                                child: FlutterMap(
-                                  options: MapOptions(
-                                    center: LatLng(_location.value.latitude,
-                                        _location.value.longitude),
-                                    enableScrollWheel: false,
-                                  ),
-                                  children: [
-                                    TileLayer(
-                                      tileProvider: NetworkTileProvider(),
-                                      urlTemplate:
-                                          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                                      subdomains: const ['a', 'b', 'c'],
-                                    ),
-                                    MarkerLayer(
-                                      markers: [
-                                        Marker(
-                                          point: LatLng(
-                                              _location.value.latitude,
-                                              _location.value.longitude),
-                                          builder: (_) {
-                                            return GestureDetector(
-                                              child: Icon(
-                                                Icons.location_pin,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .error,
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Positioned(
-                                right: 2,
-                                bottom: 2,
-                                child: IconButton(
-                                  onPressed: () {
-                                    AttachLocation((_) {
-                                      _location.update((val) {
-                                        _location.value = _;
-                                      });
-                                    }).showLocation();
-                                  },
-                                  icon: const Icon(
-                                    Icons.change_circle_outlined,
-                                    color: Colors.blueAccent,
-                                    size: 28,
-                                  ),
-                                ),
-                              )
-                            ],
-                          )
-                        : IconButton(
-                            onPressed: () {
-                              FocusScope.of(context).unfocus();
-
-                              AttachLocation((_) {
-                                _location.update((val) {
-                                  _location.value = _;
-                                });
-                              }).showLocation();
-                            },
-                            icon: const Icon(Icons.location_on))),
+                    child: AttachLocationWidget(location: _location),
                   )
                 ],
               ),

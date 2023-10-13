@@ -43,16 +43,6 @@ class _StateSelectionPageState extends State<StateSelectionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          var s = await _locationUtils.getLocation();
-          if (s != null) {
-            widget.onSelected(s);
-            Get.back();
-          }
-        },
-        child: const Icon(Icons.my_location),
-      ),
       appBar: AppBar(
         flexibleSpace: Container(
           decoration: BoxDecoration(

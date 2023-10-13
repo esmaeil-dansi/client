@@ -6,15 +6,14 @@ part 'PostType.g.dart';
 @HiveType(typeId: POST_TYPE_DB_ID)
 enum PostType {
   @HiveField(0)
-  LOSED,
+  LOST,
   @HiveField(1)
-  DENGER,
+  DANGER,
   @HiveField(2)
-  PAIRING,
+  DATING,
   @HiveField(3)
   BAY,
   @HiveField(4)
   SALE,
-  @HiveField(5)
-  MAINTENANCE,
+
 }

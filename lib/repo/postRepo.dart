@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/services/postService.dart';
+import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:get_it/get_it.dart';
 
 class PostRepo {
@@ -10,6 +13,19 @@ class PostRepo {
 
   void fetchPosts() {
     _postService.fetchPosts(0);
+  }
+
+  void likePost(Post post) async {
+    var res = await _postService.likePost(post.postId!);
+    if (res) {
+      if (post.isFavorite) {
+        post.likesCount = max(post.likesCount - 1, 0);
+      } else {
+        post.likesCount++;
+      }
+      post.isFavorite = !post.isFavorite;
+      _postDao.save(post);
+    }
   }
 
   Future<List<Post>> getUserPosts(String userId) async {

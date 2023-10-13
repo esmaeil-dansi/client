@@ -36,6 +36,9 @@ class Post {
   @HiveField(11)
   Location? locationInfo;
 
+  @HiveField(12)
+  int likesCount = 0;
+
   Post(
       {required this.ownerId,
       required this.description,
@@ -44,6 +47,7 @@ class Post {
       required this.time,
       required this.title,
       this.postId = 0,
+      this.likesCount = 0,
       this.locationInfo,
       required this.location,
       this.isFavorite = false});

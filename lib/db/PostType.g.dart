@@ -14,32 +14,30 @@ class PostTypeAdapter extends TypeAdapter<PostType> {
   PostType read(BinaryReader reader) {
     switch (reader.readByte()) {
       case 0:
-        return PostType.LOSED;
+        return PostType.LOST;
       case 1:
-        return PostType.DENGER;
+        return PostType.DANGER;
       case 2:
-        return PostType.PAIRING;
+        return PostType.DATING;
       case 3:
         return PostType.BAY;
       case 4:
         return PostType.SALE;
-      case 5:
-        return PostType.MAINTENANCE;
       default:
-        return PostType.LOSED;
+        return PostType.LOST;
     }
   }
 
   @override
   void write(BinaryWriter writer, PostType obj) {
     switch (obj) {
-      case PostType.LOSED:
+      case PostType.LOST:
         writer.writeByte(0);
         break;
-      case PostType.DENGER:
+      case PostType.DANGER:
         writer.writeByte(1);
         break;
-      case PostType.PAIRING:
+      case PostType.DATING:
         writer.writeByte(2);
         break;
       case PostType.BAY:
@@ -47,9 +45,6 @@ class PostTypeAdapter extends TypeAdapter<PostType> {
         break;
       case PostType.SALE:
         writer.writeByte(4);
-        break;
-      case PostType.MAINTENANCE:
-        writer.writeByte(5);
         break;
     }
   }

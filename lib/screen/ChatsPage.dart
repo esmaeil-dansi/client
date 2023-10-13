@@ -33,20 +33,6 @@ class _ChatsPageState extends State<ChatsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: FractionalOffset(0.0, 0.0),
-              end: FractionalOffset(1.0, 1.0),
-              colors: <Color>[
-                Colors.deepPurple.shade400,
-                Colors.blue,
-              ],
-              stops: <double>[0.0, 1.0],
-              tileMode: TileMode.decal,
-            ),
-          ),
-        ),
         title: const Text("Chats"),
       ),
       body: Center(
@@ -63,7 +49,7 @@ class _ChatsPageState extends State<ChatsPage> {
                         decoration: BoxDecoration(
                             border: Border.all(color: Colors.black),
                             borderRadius: BorderRadius.circular(10),
-                            color: Colors.white30),
+                            color: Get.theme.focusColor),
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: GestureDetector(
@@ -75,36 +61,51 @@ class _ChatsPageState extends State<ChatsPage> {
                             },
                             behavior: HitTestBehavior.translucent,
                             child: Row(
-                               crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Avatar(chats.data![index].chatId),
-                                Column(
-                                  mainAxisAlignment: MainAxisAlignment.start,
+                                Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
-                                    FutureBuilder<String?>(
-                                        future: _userRepo
-                                            .getName(chats.data![index].chatId),
-                                        builder: (c, n) {
-                                          if (n.hasData && n.data != null) {
-                                            return Text(
-                                              n.data!,
-                                              style: const TextStyle(
-                                                  fontSize: 18,
-                                                  color: Colors.black54),
-                                            );
-                                          }
-                                          return const SizedBox.shrink();
-                                        }),
-                                    SizedBox(
-                                      width: 70,
-                                      child: Text(
-                                        chats.data![index].lastMessage,
-                                        style: const TextStyle(
-                                            color: Colors.black),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                    Avatar(chats.data![index].chatId),
+                                    const SizedBox(
+                                      width: 10,
+                                    ),
+                                    Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        FutureBuilder<String?>(
+                                            future: _userRepo.getName(
+                                                chats.data![index].chatId),
+                                            builder: (c, n) {
+                                              if (n.hasData && n.data != null) {
+                                                return SizedBox(
+                                                  width: 140,
+                                                  height: 20,
+                                                  child: Text(
+                                                    n.data!,
+                                                    style: const TextStyle(
+                                                      fontSize: 18,
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                              return const SizedBox.shrink();
+                                            }),
+                                        SizedBox(
+                                          width: 70,
+                                          child: Text(
+                                            chats.data![index].lastMessage,
+                                            style: TextStyle(
+                                                color: Get.theme.hintColor),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),

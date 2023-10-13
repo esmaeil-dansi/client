@@ -49,8 +49,8 @@ class _NewPostPageState extends State<NewPostPage> {
         flexibleSpace: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: FractionalOffset(0.0, 0.0),
-              end: FractionalOffset(1.0, 1.0),
+              begin: const FractionalOffset(0.0, 0.0),
+              end: const FractionalOffset(1.0, 1.0),
               colors: <Color>[
                 Colors.deepPurple.shade400,
                 Colors.blue,
@@ -217,7 +217,7 @@ class _NewPostPageState extends State<NewPostPage> {
                           )
                         ],
                       ),
-                      SizedBox(
+                      const SizedBox(
                         height: 30,
                       ),
 
@@ -263,7 +263,7 @@ class _NewPostPageState extends State<NewPostPage> {
                                 return Container(
                                   child: s.hasData &&
                                       s.data != null &&
-                                      s.data!.length > 0
+                                      s.data!.isNotEmpty
                                       ? Expanded(
                                     child: ListView.builder(
                                         itemCount: s.data?.length,

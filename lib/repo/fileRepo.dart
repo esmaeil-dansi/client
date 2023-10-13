@@ -33,7 +33,7 @@ class FileRepo {
     return await (_fileService.uploadMessageFile(path));
   }
 
-  Future<File?> getAvatar(String uuid) async {
+  Future<File?> getAvatar(String uuid, {bool isAvatar = false}) async {
     var res = await _fileDao.getFile(uuid);
     if (res != null) {
       if (await File(res.details).exists() &&
@@ -41,7 +41,9 @@ class FileRepo {
         return File(res.details);
       }
     } else {
-      var file = await _fileService.downloadAvatar(uuid);
+      var file = isAvatar
+          ? await _fileService.downloadAvatar(uuid)
+          : await _fileService.downloadFile(uuid);
       if (file != null && file.lengthSync() > 0) {
         await _fileDao.saveFile(FileInfo(1, uuid, file.path, ""));
         return file;

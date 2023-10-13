@@ -18,7 +18,7 @@ class AnimalDao {
 
   Future<void> delete(Animal animal) async {
     var box = await _open(animal.owner);
-    box.delete(animal.id);
+    box.delete(animal.id > 0 ? animal.id : animal.uid);
   }
 
   Stream<List<Animal>> watchAllAnimal(String owner) async* {
@@ -26,7 +26,7 @@ class AnimalDao {
 
     yield sorted(box.values.toList());
 
-    yield* box.watch().map((event) =>sorted(box.values.toList()));
+    yield* box.watch().map((event) => sorted(box.values.toList()));
   }
 
   List<Animal> sorted(List<Animal> a) {

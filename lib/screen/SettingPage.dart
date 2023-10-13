@@ -98,10 +98,9 @@ class _SettingPageState extends State<SettingPage> {
                                       result.files.isNotEmpty) {
                                     path = result.files.first.path!;
                                     uploading.add(true);
-                                    if (await _accountRepo.changeAvatar(result
-                                        .files
-                                        .map((e) => e.path!)
-                                        .first)) {
+                                    if (await _fileRepo.uploadAvatar(
+                                        result.files.map((e) => e.path!).first,
+                                        _accountRepo.currentUserId)) {
                                       path = "";
                                       uploading.add(false);
                                     }

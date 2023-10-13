@@ -8,15 +8,16 @@ import 'package:get_it/get_it.dart';
 class Avatar extends StatelessWidget {
   final String uuid;
   final double r;
+  final bool isAvatar;
 
-  Avatar(this.uuid, {super.key, this.r = 35});
+  Avatar(this.uuid, {super.key, this.r = 35, this.isAvatar = false});
 
   final _fileRepo = GetIt.I.get<FileRepo>();
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<File?>(
-        future: _fileRepo.getAvatar(uuid),
+        future: _fileRepo.getAvatar(uuid, isAvatar: isAvatar),
         builder: (c, s) {
           if (s.hasData && s.data != null) {
             return CircleAvatar(

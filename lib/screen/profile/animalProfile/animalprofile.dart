@@ -42,7 +42,6 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
   final ScrollController _scrollController = ScrollController();
   var offset = 0.0.obs;
 
-  final _accountRepo = GetIt.I.get<AccountRepo>();
   final _animalRepo = GetIt.I.get<AnimalRepo>();
   final _userRepo = GetIt.I.get<UserRepo>();
 
@@ -62,7 +61,6 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
 
   @override
   void initState() {
-    print(widget.animal.id>0);
     if (widget.animal.id > 0) {
       _animalRepo.fetchHeath(widget.animal.uid);
     }
@@ -150,9 +148,9 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                               _currIndex.update((val) {
                                 _currIndex.value = val == 0 ? 1 : 0;
                               });
-                              showSelectImage(setAvatar: true);
+                              // showSelectImage(setAvatar: true);
                             },
-                            backgroundColor: Colors.blue,
+                            // backgroundColor: Colors.blue,
                             icon: const Icon(
                               CupertinoIcons.person,
                               color: Colors.white,
@@ -178,15 +176,15 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                               _currIndex.update((val) {
                                 _currIndex.value = val == 0 ? 1 : 0;
                               });
-                              showSelectImage(setAvatar: false);
+                              // showSelectImage(setAvatar: false);
                             },
-                            backgroundColor: Colors.blueAccent,
+                            // backgroundColor: Colors.blueAccent,
                             icon: const Icon(CupertinoIcons.photo)),
                       ),
                     ),
             ),
             FloatingActionButton(
-                backgroundColor: Colors.indigo,
+                // backgroundColor: Colors.indigo,
                 onPressed: _animate,
                 isExtended: true,
                 child: IconButton(
@@ -224,7 +222,6 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
               leading: IconButton(
                 icon: const Icon(
                   Icons.arrow_back,
-                  color: Colors.black,
                 ),
                 onPressed: () {
                   Get.back();
@@ -232,16 +229,17 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
               ),
               pinned: true,
               bottom: PreferredSize(
-                preferredSize: Size.fromHeight(0.0),
+                preferredSize: const Size.fromHeight(0.0),
                 child: Obx(() => offset > 240
                     ? const SizedBox()
                     : Container(
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
+                          color: Get.theme.colorScheme.background,
                           borderRadius: BorderRadius.only(
                             topLeft: Radius.circular(30),
                             topRight: Radius.circular(30),
                           ),
-                          color: Colors.white,
+                          // color: Colors.white,
                         ),
                         child: const Center(
                           child: SizedBox(
@@ -251,10 +249,14 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       )),
               ),
               expandedHeight: 300.0,
-              backgroundColor: Colors.blueAccent,
+              backgroundColor: Get.theme.colorScheme.background,
               flexibleSpace: Obx(() => offset > 240
                   ? FlexibleSpaceBar(
-                      title: Text(widget.animal.name ?? "", textScaleFactor: 1),
+                      title: Text(
+                        widget.animal.name ?? "",
+                        textScaleFactor: 1,
+                        style: Get.theme.textTheme.bodyLarge,
+                      ),
                     )
                   : FlexibleSpaceBar(
                       key: const Key("1"),
@@ -263,14 +265,14 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       collapseMode: CollapseMode.pin,
                       title: AnimateGradient(
                         primaryColors: [
-                          Colors.black54,
-                          Colors.green.shade200,
-                          Colors.white
+                          Get.theme.primaryColor.withOpacity(0.8),
+                          Get.theme.primaryColor.withOpacity(0.5),
+                          Get.theme.primaryColor.withOpacity(0.1),
                         ],
                         secondaryColors: [
-                          Colors.black12,
-                          Colors.green.shade200,
-                          Colors.green.shade400,
+                          Get.theme.primaryColor.withOpacity(0.1),
+                          Get.theme.primaryColor.withOpacity(0.5),
+                          Get.theme.primaryColor.withOpacity(0.8),
                         ],
                         child: Stack(
                           children: [
@@ -299,14 +301,14 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                     ))),
           SliverToBoxAdapter(
             child: Container(
-                color: Colors.white,
+                color: Get.theme.colorScheme.background,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: <Widget>[
                     Container(
                       width: double.infinity,
                       decoration: const BoxDecoration(
-                        color: Colors.white,
+                        // color: Colors.white,
                         borderRadius: BorderRadius.only(
                           topLeft: Radius.circular(20.0),
                           topRight: Radius.circular(20.0),
@@ -385,42 +387,6 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       ),
                     ),
                     const SizedBox(
-                      height: 10,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: _buildSection(
-                          title: "About\t${widget.animal.name}",
-                          buttonText: "Edit",
-                          body: Container(
-                            height: 60,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: Colors.black),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: widget.animal.description.isNotEmpty
-                                ? Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: Text(
-                                      widget.animal.description,
-                                      style:
-                                          const TextStyle(color: Colors.black),
-                                    ),
-                                  )
-                                : const Center(
-                                    child: Text(
-                                    "Description",
-                                    style: TextStyle(color: Colors.black),
-                                  )),
-                          ),
-                          iconData: Icons.edit,
-                          onTap: () => Get.to(() => AboutMePage(
-                                text: widget.animal.description ?? "",
-                              ))),
-                    ),
-                    const SizedBox(
                       height: 20,
                     ),
                     Padding(
@@ -448,17 +414,15 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                         height: 60,
                                         width: double.infinity,
                                         decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          border:
-                                              Border.all(color: Colors.black),
+                                          color: Get.theme.highlightColor,
+                                          border: Border.all(
+                                              color: Get.theme.cardColor),
                                           borderRadius:
                                               BorderRadius.circular(10),
                                         ),
                                         child: const Center(
                                             child: Text(
                                           "gallery is empty",
-                                          style:
-                                              TextStyle(color: Colors.black26),
                                         )),
                                       ),
                                 iconData: Icons.camera_alt,
@@ -472,8 +436,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       child: InputDecorator(
                         decoration: InputDecoration(
                             labelText: 'heath records \t ${widget.animal.name}',
-                            labelStyle: const TextStyle(
-                                color: Colors.black, fontSize: 20)),
+                            labelStyle: TextStyle(fontSize: 20)),
                         child: Padding(
                           padding: const EdgeInsets.only(top: 12),
                           child: GridView.count(
@@ -512,6 +475,15 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
         ],
       ),
     );
+  }
+
+  void showSelectImage({bool setAvatar = false}) {
+    showSelectImageBottomSheet((path) {
+      Get.to(() => GalleryComment(
+            filePath: path.first,
+            owner: widget.animal.uid,
+          ));
+    });
   }
 
   Widget _buildHeathItem(
@@ -561,19 +533,6 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
         ),
       ),
     );
-  }
-
-  void showSelectImage({bool setAvatar = false}) {
-    showSelectImageBottomSheet((path) {
-      if (setAvatar) {
-        _accountRepo.changeAvatar(path.first);
-      } else {
-        Get.to(() => GalleryComment(
-              filePath: path.first,
-              owner: widget.animal.uid,
-            ));
-      }
-    });
   }
 
   Widget _buildSection(

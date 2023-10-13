@@ -10,7 +10,6 @@ import 'package:get_it/get_it.dart';
 class AccountRepo {
   final _accountDao = GetIt.I.get<AccountDao>();
   final _accountService = GetIt.I.get<AccountService>();
-  final _fileRepo = GetIt.I.get<FileRepo>();
 
   String currentUserId = '';
 
@@ -44,9 +43,7 @@ class AccountRepo {
     return false;
   }
 
-  Future<bool> changeAvatar(String path) async {
-    return _fileRepo.uploadAvatar(path, currentUserId);
-  }
+
 
   Future<bool> recovery(
       {required String email,

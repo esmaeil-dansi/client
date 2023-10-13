@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'package:dog_datting_client/db/Animal.dart';
@@ -7,7 +6,6 @@ import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/animelRepo.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
@@ -20,7 +18,6 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
-import 'package:shimmer/shimmer.dart';
 
 class FriendProfilePage extends StatefulWidget {
   final User user;
@@ -121,7 +118,6 @@ class _FriendProfilePageState extends State<FriendProfilePage>
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             FloatingActionButton(
-                backgroundColor: Colors.indigo,
                 onPressed: _animate,
                 isExtended: true,
                 child: IconButton(
@@ -167,12 +163,12 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                 child: Obx(() => controller.offset > 240
                     ? SizedBox()
                     : Container(
-                        decoration: const BoxDecoration(
-                          borderRadius: BorderRadius.only(
+                        decoration: BoxDecoration(
+                          borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(30),
                             topRight: Radius.circular(30),
                           ),
-                          color: Colors.white,
+                          color: Get.theme.colorScheme.background,
                         ),
                         child: const Center(
                           child: SizedBox(
@@ -181,10 +177,14 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                         ),
                       )),
               ),
-              backgroundColor: Colors.blueAccent,
+              backgroundColor: Get.theme.colorScheme.background,
               flexibleSpace: Obx(() => controller.offset > 240
                   ? FlexibleSpaceBar(
-                      title: Text(widget.user.name ?? "", textScaleFactor: 1),
+                      title: Text(
+                        widget.user.name ?? "",
+                        textScaleFactor: 1,
+                        style: Get.theme.textTheme.bodyLarge,
+                      ),
                     )
                   : FlexibleSpaceBar(
                       key: const Key("1"),
@@ -234,7 +234,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                     ))),
           SliverToBoxAdapter(
             child: Container(
-                color: Colors.white,
+                color: Get.theme.colorScheme.background,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: <Widget>[
@@ -282,14 +282,14 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                     height: 60,
                                     width: double.infinity,
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.black),
+                                      color: Get.theme.highlightColor,
+                                      border: Border.all(color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: const Center(
                                         child: Text(
                                       "Not have animal",
-                                      style: TextStyle(color: Colors.black26),
+                                      // style: TextStyle(color: Colors.black26),
                                     )),
                                   );
                                 }),
@@ -300,8 +300,8 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                               height: 60,
                               width: double.infinity,
                               decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(color: Colors.black),
+                                color: Get.theme.highlightColor,
+                                border: Border.all(color: Get.theme.cardColor),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: widget.user.info != null &&
@@ -310,14 +310,13 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                       padding: const EdgeInsets.all(8.0),
                                       child: Text(
                                         widget.user.info!,
-                                        style: const TextStyle(
-                                            color: Colors.black),
+
                                       ),
                                     )
                                   : const Center(
                                       child: Text(
                                       "Description",
-                                      style: TextStyle(color: Colors.black12),
+
                                     )),
                             ),
                           ),
@@ -344,17 +343,16 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                           height: 60,
                                           width: double.infinity,
                                           decoration: BoxDecoration(
-                                            color: Colors.white,
+                                            color: Get.theme.highlightColor,
                                             border:
-                                                Border.all(color: Colors.black),
+                                                Border.all(color: Get.theme.cardColor),
                                             borderRadius:
                                                 BorderRadius.circular(10),
                                           ),
                                           child: const Center(
                                               child: Text(
                                             "Gallery is empty",
-                                            style: TextStyle(
-                                                color: Colors.black26),
+
                                           )),
                                         ),
                                 );
@@ -364,8 +362,8 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                             body: widget.user.interests?.isNotEmpty ?? false
                                 ? Container(
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.black),
+                                      color: Get.theme.highlightColor,
+                                      border: Border.all(color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     child: Padding(
@@ -386,14 +384,13 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                     height: 60,
                                     width: double.infinity,
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.black),
+                                      color: Get.theme.highlightColor,
+                                      border: Border.all(color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: const Center(
                                         child: Text(
                                       "Not have interests",
-                                      style: TextStyle(color: Colors.black26),
                                     )),
                                   ),
                           ),
@@ -424,14 +421,14 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                     height: 60,
                                     width: double.infinity,
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.black),
+                                      color: Get.theme.highlightColor,
+                                      border: Border.all(color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: const Center(
                                         child: Text(
                                       "Not have a post",
-                                      style: TextStyle(color: Colors.black26),
+
                                     )),
                                   );
                                 }),
@@ -477,7 +474,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
 
   Widget _buildGalleryUi(Gallery gallery) {
     return GestureDetector(
-      onTap: (){
+      onTap: () {
         if (gallery.id > 0) Get.to(() => GalleryPage(gallery: gallery));
       },
       child: Padding(

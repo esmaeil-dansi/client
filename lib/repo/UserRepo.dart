@@ -44,7 +44,10 @@ class UserRepo {
     }
   }
 
-  Future<void> addGallery({required String path, required String owner, String comment = ""}) async {
+  Future<void> addGallery(
+      {required String path,
+      required String owner,
+      String comment = ""}) async {
     Gallery gallery = Gallery(
         ownerId: owner,
         fileInfo: path,
@@ -141,6 +144,8 @@ class UserRepo {
     var res = await _userService.addNewAnimal(animal);
     if (res != null) {
       _animalDao.save(animal);
+    } else {
+      _animalDao.delete(animal);
     }
   }
 

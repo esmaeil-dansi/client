@@ -16,20 +16,20 @@ class AboutMePage extends StatelessWidget {
     _descTextController.text = text;
     return Scaffold(
       appBar: AppBar(
-        flexibleSpace: Container(
-          decoration:  BoxDecoration(
-            gradient: LinearGradient(
-              begin: FractionalOffset(0.0, 0.0),
-              end: FractionalOffset(1.0, 1.0),
-              colors: <Color>[
-                Colors.deepPurple.shade400,
-                Colors.blue,
-              ],
-              stops: <double>[0.0, 1.0],
-              tileMode: TileMode.decal,
-            ),
-          ),
-        ),
+        // flexibleSpace: Container(
+        //   decoration:  BoxDecoration(
+        //     gradient: LinearGradient(
+        //       begin: FractionalOffset(0.0, 0.0),
+        //       end: FractionalOffset(1.0, 1.0),
+        //       colors: <Color>[
+        //         Colors.deepPurple.shade400,
+        //         Colors.blue,
+        //       ],
+        //       stops: <double>[0.0, 1.0],
+        //       tileMode: TileMode.decal,
+        //     ),
+        //   ),
+        // ),
         title: const Text("About me"),
       ),
       body: Stack(
@@ -57,7 +57,8 @@ class AboutMePage extends StatelessWidget {
               child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
-                      backgroundColor: Colors.green),
+                      // backgroundColor: Colors.green
+                  ),
                   child: const Text(
                     "Ok",
                     style: TextStyle(fontSize: 20),

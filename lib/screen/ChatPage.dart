@@ -5,6 +5,7 @@ import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:dog_datting_client/services/messageService.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:chatview/chatview.dart' as cv;
 
@@ -63,7 +64,6 @@ class _ChatPageState extends State<ChatPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.indigo,
         title: Row(
           children: [
             Avatar(
@@ -92,7 +92,7 @@ class _ChatPageState extends State<ChatPage> {
               return cv.ChatView(
                 chatBubbleConfig: const cv.ChatBubbleConfiguration(
                     outgoingChatBubbleConfig:
-                        cv.ChatBubble(color: Colors.blueGrey),
+                        cv.ChatBubble(),
                     inComingChatBubbleConfig: cv.ChatBubble(color: Colors.indigo,margin:  EdgeInsets.fromLTRB(
                         0, 0, 0, 0),padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5) )),
                 isLastPage: true,

@@ -71,6 +71,8 @@ import 'package:get/get.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'dart:async';
+import 'package:flex_color_scheme/flex_color_scheme.dart';
+import 'package:rxdart/rxdart.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -80,10 +82,15 @@ void main() async {
   }
   await setupDI();
 
-  runApp(const GetMaterialApp(
+  runApp(GetMaterialApp(
       debugShowMaterialGrid: false,
+      theme: FlexThemeData.light(scheme: FlexScheme.green),
+      // The Mandy red, dark theme.
+      darkTheme: FlexThemeData.dark(scheme: FlexScheme.blumineBlue),
+      // Use dark or light theme based on system setting.
+      themeMode: Get.isDarkMode ? ThemeMode.dark : ThemeMode.light,
       debugShowCheckedModeBanner: false,
-      home: LoadingPage()));
+      home: const LoadingPage()));
 }
 
 Future<void> setupDI() async {
@@ -135,13 +142,16 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<CommentDao>(CommentDao());
   GetIt.I.registerSingleton<HeathDao>(HeathDao());
 
+  GetIt.I.registerSingleton<AccountService>(AccountService());
+  GetIt.I.registerSingleton<AccountRepo>(AccountRepo());
+
   //
   GetIt.I.registerSingleton<HttpService>(HttpService());
   GetIt.I.registerSingleton<NotificationService>(NotificationService());
   GetIt.I.registerSingleton<FileService>(FileService());
   GetIt.I.registerSingleton<FileRepo>(FileRepo());
   GetIt.I.registerSingleton<UserService>(UserService());
-  GetIt.I.registerSingleton<AccountService>(AccountService());
+
   GetIt.I.registerSingleton<DoctorService>(DoctorService());
   GetIt.I.registerSingleton<LocationUtils>(LocationUtils());
   GetIt.I.registerSingleton<PostService>(PostService());
@@ -149,7 +159,7 @@ Future<void> setupDI() async {
 
   GetIt.I.registerSingleton<PostRepo>(PostRepo());
   GetIt.I.registerSingleton<PlaceRepo>(PlaceRepo());
-  GetIt.I.registerSingleton<AccountRepo>(AccountRepo());
+
   GetIt.I.registerSingleton<UserRepo>(UserRepo());
   GetIt.I.registerSingleton<AnimalRepo>(AnimalRepo());
 

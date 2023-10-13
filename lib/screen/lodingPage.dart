@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:get_it/get_it.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import 'ScreenPage.dart';
 import 'loginPage.dart';
 
@@ -23,8 +23,19 @@ class _LoadingPageState extends State<LoadingPage> {
 
   final _accountRepo = GetIt.I.get<AccountRepo>();
 
+  void fetchTheme() async {
+    var s = await SharedPreferences.getInstance();
+    if (s.getBool("darkTheme") ?? false) {
+      Get.changeThemeMode(ThemeMode.dark);
+    }  else{
+      Get.changeThemeMode(ThemeMode.light);
+
+    }
+  }
+
   @override
   void initState() {
+    fetchTheme();
     super.initState();
     Timer(const Duration(milliseconds: 2000), () async {
       _animationEnded.add(true);

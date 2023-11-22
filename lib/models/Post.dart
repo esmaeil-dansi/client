@@ -17,12 +17,15 @@ class Post {
 
   Location? locationInfo;
 
+  List<String> topics;
+
   Post(
       {required this.ownerId,
       required this.title,
       required this.location,
       required this.description,
       required this.type,
+      required this.topics,
       required this.fileUuid,
       this.locationInfo});
 
@@ -33,6 +36,7 @@ class Post {
       'description': description,
       'type': type.toString(),
       'fileUuid': fileUuid,
+      'topics': topics,
       'location': location.toJson(),
     };
     if (locationInfo != null) {
@@ -53,7 +57,6 @@ class Doctor {
   Location location;
   Location? locationInfo;
   String locationDetails;
-
 
   Doctor(
       {required this.ownerId,

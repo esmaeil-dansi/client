@@ -10,7 +10,7 @@ import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:intl/intl.dart';
-import '../CircleAvatar.dart';
+
 
 class AnimalPage extends StatefulWidget {
   Animal animal;
@@ -132,7 +132,7 @@ class _AnimalPageState extends State<AnimalPage> {
                             ),
                             InputDecorator(
                               decoration: InputDecoration(
-                                labelText: 'Description',
+                                labelText: 'Description'.tr,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),
@@ -144,7 +144,7 @@ class _AnimalPageState extends State<AnimalPage> {
                             ),
                             InputDecorator(
                               decoration: InputDecoration(
-                                labelText: 'Breed',
+                                labelText: 'Breed'.tr,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),
@@ -156,7 +156,7 @@ class _AnimalPageState extends State<AnimalPage> {
                             ),
                             InputDecorator(
                               decoration: InputDecoration(
-                                labelText: 'Sex',
+                                labelText: 'Sex'.tr,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),
@@ -168,7 +168,7 @@ class _AnimalPageState extends State<AnimalPage> {
                             ),
                             InputDecorator(
                               decoration: InputDecoration(
-                                labelText: 'Birthday',
+                                labelText: 'Birthday'.tr,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),

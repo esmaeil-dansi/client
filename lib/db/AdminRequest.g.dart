@@ -1,44 +1,44 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'ShopCommodity.dart';
+part of 'AdminRequest.dart';
 
 // **************************************************************************
 // TypeAdapterGenerator
 // **************************************************************************
 
-class ShopCommodityAdapter extends TypeAdapter<ShopCommodity> {
+class AdminRequestAdapter extends TypeAdapter<AdminRequest> {
   @override
-  final int typeId = 12;
+  final int typeId = 39;
 
   @override
-  ShopCommodity read(BinaryReader reader) {
+  AdminRequest read(BinaryReader reader) {
     final numOfFields = reader.readByte();
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return ShopCommodity(
-      shopId: fields[0] as String,
-      details: fields[1] as String,
-      price: fields[2] as double,
-      shopCommodityId: fields[3] as String,
-      filesUuid: (fields[4] as List?)?.cast<String>(),
+    return AdminRequest(
+      id: fields[0] as int,
+      requester: fields[1] as String,
+      time: fields[2] as int,
+      place: fields[3] as Place?,
+      shop: fields[4] as Shop?,
     );
   }
 
   @override
-  void write(BinaryWriter writer, ShopCommodity obj) {
+  void write(BinaryWriter writer, AdminRequest obj) {
     writer
       ..writeByte(5)
       ..writeByte(0)
-      ..write(obj.shopId)
+      ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.details)
+      ..write(obj.requester)
       ..writeByte(2)
-      ..write(obj.price)
+      ..write(obj.time)
       ..writeByte(3)
-      ..write(obj.shopCommodityId)
+      ..write(obj.place)
       ..writeByte(4)
-      ..write(obj.filesUuid);
+      ..write(obj.shop);
   }
 
   @override
@@ -47,7 +47,7 @@ class ShopCommodityAdapter extends TypeAdapter<ShopCommodity> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ShopCommodityAdapter &&
+      other is AdminRequestAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }

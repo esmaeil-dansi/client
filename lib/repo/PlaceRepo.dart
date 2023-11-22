@@ -18,13 +18,6 @@ class PlaceRepo {
 
   Stream<List<Place>?> watch() => _placeDao.watchAll();
 
-  Future<bool> createNewPlace(Place place) async {
-    _placeDao.save(place);
-    var res = await _placeService.createNewPlace(place);
-    if (res != null) {
-      _placeDao.save(place);
-      return true;
-    }
-    return false;
-  }
+  Future<bool> createNewPlace(Place place) async =>
+      (await _placeService.createNewPlace(place)) != null;
 }

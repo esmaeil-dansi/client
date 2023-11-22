@@ -58,7 +58,7 @@ class VetVisitsPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                    const Text("not have a vetvisite !"),
+                     Text("not_have_a_vetvisit".tr),
                   ],
                 );
               }),
@@ -70,8 +70,8 @@ class VetVisitsPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add vet visite",
+                  child:  Text(
+                    "Add_vet_visit".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {

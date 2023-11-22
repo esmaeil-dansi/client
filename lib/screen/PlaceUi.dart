@@ -1,17 +1,19 @@
-import 'dart:io';
 
 import 'package:dog_datting_client/db/Place.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/screen/UserPage.dart';
+import 'package:dog_datting_client/screen/shared/ImageUI.dart';
+import 'package:dog_datting_client/screen/shared/loader.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:latlong2/latlong.dart';
 
 import 'CircleAvatar.dart';
+import 'package:get/get.dart';
 
 class PlaceUi extends StatelessWidget {
   final Place place;
@@ -30,7 +32,6 @@ class PlaceUi extends StatelessWidget {
       this.showAvatar = true,
       this.showComment = true});
 
-  final _fileRepo = GetIt.I.get<FileRepo>();
   final _locationUtils = GetIt.I.get<LocationUtils>();
 
   @override
@@ -49,26 +50,10 @@ class PlaceUi extends StatelessWidget {
                         autoPlayInterval: 4000,
                         isLoop: true,
                         children: place.fileUuids
-                            .map((e) => ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: FutureBuilder<File?>(
-                                  future: _fileRepo.getFile(e),
-                                  builder: (c, f) {
-                                    if (f.hasData && f.data != null) {
-                                      return LimitedBox(
-                                        maxWidth: 350,
-                                        child: Image(
-                                          image: Image.file(f.data!).image,
-                                          fit: BoxFit.fill,
-                                        ),
-                                      );
-                                    }
-                                    return _buildLoader();
-                                  },
-                                )))
+                            .map((e) => ImageUi(fileUid: e))
                             .toList(),
                       )
-                    : _buildLoader(),
+                    : buildLoader(),
               ),
               if (showAvatar)
                 Positioned(
@@ -154,38 +139,160 @@ class PlaceUi extends StatelessWidget {
               if (showComment)
                 Align(
                   alignment: Alignment.bottomRight,
-                  child: IconButton(
-                    tooltip: "message",
-                    icon: const Icon(
-                      CupertinoIcons.conversation_bubble,
-                      size: 20,
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (c) => ChatPage(chatId: place.owner)));
-                    },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      IconButton(
+                        tooltip: "info".tr,
+                        icon: const Icon(
+                          CupertinoIcons.info,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          showDialog(
+                              context: context,
+                              builder: (c) => AlertDialog(
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        TextField(
+                                          readOnly: true,
+                                          controller: TextEditingController(
+                                              text: place.type.name),
+                                          decoration: InputDecoration(
+                                              labelText: "Accepted".tr),
+                                        ),
+                                        const SizedBox(
+                                          height: 5,
+                                        ),
+                                        InputDecorator(
+                                          decoration: InputDecoration(
+                                              labelText: "location".tr),
+                                          child: Column(
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  const Icon(Icons.location_on),
+                                                  FutureBuilder<String?>(
+                                                      future: _locationUtils
+                                                          .getNameOfLocation(
+                                                              longitude: place
+                                                                  .location.lon,
+                                                              latitude: place
+                                                                  .location
+                                                                  .lat),
+                                                      builder:
+                                                          (context, snapshot) {
+                                                        return Text(snapshot
+                                                                    .hasData &&
+                                                                snapshot.data !=
+                                                                    null
+                                                            ? snapshot.data!
+                                                            : "");
+                                                      }),
+                                                ],
+                                              ),
+                                              if (place.locationInfo != null)
+                                                SizedBox(
+                                                  height: 400,
+                                                  width: MediaQuery.of(context)
+                                                      .size
+                                                      .width,
+                                                  child: InputDecorator(
+                                                    decoration: InputDecoration(
+                                                        labelText:
+                                                            "location_on_map"
+                                                                .tr),
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              4.0),
+                                                      child: FlutterMap(
+                                                        options: MapOptions(
+                                                          center: LatLng(
+                                                              place
+                                                                  .locationInfo!
+                                                                  .lat,
+                                                              place
+                                                                  .locationInfo!
+                                                                  .lon),
+                                                          enableScrollWheel:
+                                                              false,
+                                                        ),
+                                                        children: [
+                                                          TileLayer(
+                                                            tileProvider:
+                                                                NetworkTileProvider(),
+                                                            urlTemplate:
+                                                                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                                                            subdomains: const [
+                                                              'a',
+                                                              'b',
+                                                              'c'
+                                                            ],
+                                                          ),
+                                                          MarkerLayer(
+                                                            markers: [
+                                                              Marker(
+                                                                point: LatLng(
+                                                                    place
+                                                                        .locationInfo!
+                                                                        .lat,
+                                                                    place
+                                                                        .locationInfo!
+                                                                        .lon),
+                                                                builder: (_) {
+                                                                  return GestureDetector(
+                                                                    child: Icon(
+                                                                      Icons
+                                                                          .location_pin,
+                                                                      color: Theme.of(
+                                                                              context)
+                                                                          .colorScheme
+                                                                          .error,
+                                                                    ),
+                                                                  );
+                                                                },
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                          onPressed: () {
+                                            Navigator.pop(c);
+                                          },
+                                          child: Text("close".tr))
+                                    ],
+                                  ));
+                        },
+                      ),
+                      IconButton(
+                        tooltip: "message".tr,
+                        icon: const Icon(
+                          CupertinoIcons.conversation_bubble,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (c) => ChatPage(chatId: place.owner)));
+                        },
+                      ),
+                    ],
                   ),
                 )
             ],
           )
         ],
-      ),
-    );
-  }
-
-  Widget _buildLoader() {
-    return Shimmer.fromColors(
-      baseColor: Colors.blueGrey,
-      highlightColor: Colors.blueGrey.shade100,
-      child: Container(
-        decoration: BoxDecoration(
-            color: Colors.blueGrey, borderRadius: BorderRadius.circular(15)),
-        width: 350.0,
-        height: 200.0,
-        child: SizedBox(
-          width: 350.0,
-          height: 200.0,
-        ),
       ),
     );
   }

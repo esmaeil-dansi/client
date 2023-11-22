@@ -59,7 +59,7 @@ class VaccinationsPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                    const Text("not have a vaccinations !"),
+                     Text("not_have_a_vaccinations".tr),
                   ],
                 );
               }),
@@ -71,8 +71,8 @@ class VaccinationsPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add vaccinations",
+                  child:  Text(
+                    "Add_vaccinations".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {

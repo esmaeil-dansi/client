@@ -2,6 +2,7 @@ import 'package:dog_datting_client/models/GermanCity.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -56,9 +57,9 @@ class _CitiesSelectionPageState extends State<CitiesSelectionPage> {
           controller: _textEditingController,
           style: const TextStyle(color: Colors.white),
           cursorColor: Colors.white,
-          decoration: const InputDecoration(
-            hintText: 'Search...',
-            hintStyle: TextStyle(color: Colors.white54),
+          decoration:  InputDecoration(
+            hintText: '${'search'.tr}...',
+            hintStyle: const TextStyle(color: Colors.white54),
             border: InputBorder.none,
           ),
           onChanged: (value) {

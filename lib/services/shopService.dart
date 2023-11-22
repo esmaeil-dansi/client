@@ -1,0 +1,94 @@
+import 'package:dog_datting_client/db/Shop.dart';
+import 'package:dog_datting_client/db/ShopItem.dart';
+import 'package:dog_datting_client/services/HttpService.dart';
+import 'package:dog_datting_client/services/fileService.dart';
+import 'package:get_it/get_it.dart';
+
+class ShopService {
+  final _httpService = GetIt.I.get<HttpService>();
+  final _fileService = GetIt.I.get<FileService>();
+
+  Future<bool> createShop(Shop shop) async {
+    try {
+      String fileUuid = "";
+      if (shop.avatar.isNotEmpty) {
+        fileUuid = await _fileService.uploadFile(shop.avatar) ?? "";
+      }
+      shop.avatar = fileUuid;
+      var response = await _httpService.post("/createNewShop", shop.toJson());
+      return response.statusCode == 200;
+    } catch (e) {
+      print(e);
+    }
+    return false;
+  }
+
+  Future<bool> deleteShop(Shop shop) async {
+    try {
+      String fileUuid = "";
+      if (shop.avatar.isNotEmpty) {
+        fileUuid = await _fileService.uploadFile(shop.avatar) ?? "";
+      }
+      shop.avatar = fileUuid;
+      var response = await _httpService.post("/deleteShop", shop.toJson());
+      return response.statusCode == 200;
+    } catch (e) {
+      print(e);
+    }
+    return false;
+  }
+
+  Future<List<Shop>> fetchShops() async {
+    List<Shop> res = [];
+    try {
+      var response = await _httpService.get('/fetchShops/0');
+      if (response.statusCode == 200) {
+        List<dynamic> data = response.data as List<dynamic>;
+        for (var json in data) {
+          var shop = Shop.fromJson(json);
+          if (shop != null) {
+            res.add(shop);
+          }
+        }
+      }
+    } catch (e) {
+      print(e);
+    }
+    return res;
+  }
+
+  Future<int?> uploadNewShopItem(ShopItem shopItem) async {
+    try {
+      String fileUuid = "";
+      if (shopItem.filesUuid?.isNotEmpty ?? false) {
+        fileUuid =
+            await _fileService.uploadFilesPacket(shopItem.filesUuid!) ?? "";
+      }
+      var response = await _httpService.post(
+          "/createNewShopItem", shopItem.toJson(fileUuid));
+      return response.data as int?;
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  Future<List<ShopItem>> fetchShopItems(String shopId) async {
+    var result = <ShopItem>[];
+    try {
+      var response = await _httpService.get('/getShopItems/$shopId');
+      if (response.statusCode == 200) {
+        List<dynamic> data = response.data as List<dynamic>;
+        for (var json in data) {
+          var shop = ShopItem.fromJson(json,shopId);
+          if (shop != null) {
+            result.add(shop);
+          }
+        }
+      }
+    } catch (e) {
+      print(e);
+    }
+    return result;
+  }
+}

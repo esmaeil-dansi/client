@@ -16,7 +16,7 @@ class Shop {
   String shopId;
 
   @HiveField(3)
-  List<String> filesId = [];
+  String avatar;
 
   @HiveField(4)
   String description;
@@ -26,5 +26,26 @@ class Shop {
       required this.title,
       required this.shopId,
       required this.description,
-      required this.filesId});
+      this.avatar = ""});
+
+  static Shop? fromJson(Map<String, dynamic> json) {
+    try {
+      return Shop(
+          ownerId: json["ownerId"],
+          title: json["name"],
+          shopId: json["shopId"],
+          description: json["description"],
+          avatar: json["avatar"]);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Map<String, dynamic> toJson() => {
+        "ownerId": ownerId,
+        "title": title,
+        "shopId": shopId,
+        "description": description,
+        "avatar": avatar
+      };
 }

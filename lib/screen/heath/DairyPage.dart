@@ -58,7 +58,7 @@ class DairyPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                    const Text("not have a diary !"),
+                    Text("not_have_a_diary".tr),
                   ],
                 );
               }),
@@ -70,8 +70,8 @@ class DairyPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add diary",
+                  child: Text(
+                    "Add_diary".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
@@ -107,7 +107,7 @@ class DairyPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: dairy.fileUuids?.length??0,
+                    itemCount: dairy.fileUuids?.length ?? 0,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -115,7 +115,9 @@ class DairyPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: ImageUi(fileUid: dairy.fileUuids![i],)),
+                              child: ImageUi(
+                                fileUid: dairy.fileUuids![i],
+                              )),
                         ),
                       );
                     }),

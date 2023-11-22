@@ -39,7 +39,7 @@ class AddTickProtectionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Add tick protection "),
+        title: Text("Add_tick_protection".tr),
       ),
       body: Stack(
         children: [
@@ -50,7 +50,7 @@ class AddTickProtectionPage extends StatelessWidget {
                 children: [
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'preparation',
+                      labelText: 'preparation'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -65,7 +65,7 @@ class AddTickProtectionPage extends StatelessWidget {
                   ),
                   InputDecorator(
                       decoration: InputDecoration(
-                        labelText: 'Duration of effect',
+                        labelText: 'Duration_of_effect'.tr,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.0),
                         ),
@@ -138,14 +138,17 @@ class AddTickProtectionPage extends StatelessWidget {
                                 children: [
                                   Text(
                                     _reminder.value
-                                        ? "Turn off reminder"
-                                        : "Turn on reminder",
-                                    style: const TextStyle(
-                                        color: Colors.black),
+                                        ? "Turn_off_reminder".tr
+                                        : "Turn_on_reminder".tr,
+                                    style: const TextStyle(color: Colors.black),
                                   ),
                                   Icon(
-                                    ! _reminder.value?Icons.alarm:Icons.alarm_off_sharp,
-                                    color: !_reminder.value? Colors.green:Colors.black,
+                                    !_reminder.value
+                                        ? Icons.alarm
+                                        : Icons.alarm_off_sharp,
+                                    color: !_reminder.value
+                                        ? Colors.green
+                                        : Colors.black,
                                   ),
                                 ],
                               ),
@@ -158,7 +161,7 @@ class AddTickProtectionPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Note',
+                      labelText: 'Note'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -246,8 +249,9 @@ class AddTickProtectionPage extends StatelessWidget {
                                                                           AppBar(),
                                                                       body:
                                                                           Padding(
-                                                                        padding:
-                                                                            const EdgeInsets.all(8.0),
+                                                                        padding: const EdgeInsets
+                                                                            .all(
+                                                                            8.0),
                                                                         child:
                                                                             Image(
                                                                           image:
@@ -298,8 +302,9 @@ class AddTickProtectionPage extends StatelessWidget {
                                                     .size
                                                     .height /
                                                 2,
-                                            child: const Center(
-                                                child: Text("not have image")),
+                                            child: Center(
+                                                child:
+                                                    Text("not_have_image".tr)),
                                           ),
                                   ))
                             ],
@@ -324,8 +329,8 @@ class AddTickProtectionPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add tick protection",
+                  child: Text(
+                    "Add_tick_protection".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {

@@ -33,7 +33,7 @@ class AddDiseasePatternPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Add Disease Pattern"),
+        title: Text("Add Disease Pattern".tr),
       ),
       body: Stack(
         children: [
@@ -44,7 +44,7 @@ class AddDiseasePatternPage extends StatelessWidget {
                 children: [
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'symptom',
+                      labelText: 'Symptom'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -59,7 +59,7 @@ class AddDiseasePatternPage extends StatelessWidget {
                   ),
                   InputDecorator(
                       decoration: InputDecoration(
-                        labelText: 'Time course',
+                        labelText: 'Time_course'.tr,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.0),
                         ),
@@ -71,11 +71,11 @@ class AddDiseasePatternPage extends StatelessWidget {
                               Center(
                                   child: TextField(
                                 controller: _initTimeController,
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                     suffix: Icon(CupertinoIcons.time),
                                     //icon of text field
                                     labelText:
-                                        "start time" //label text of field
+                                        "Start_time".tr //label text of field
                                     ),
                                 readOnly: true,
                                 //set it true, so that user will not able to edit text
@@ -117,10 +117,11 @@ class AddDiseasePatternPage extends StatelessWidget {
                               Center(
                                   child: TextField(
                                 controller: _endTimeController,
-                                decoration: const InputDecoration(
+                                decoration: InputDecoration(
                                     suffix: Icon(CupertinoIcons.time),
                                     //icon of text field
-                                    labelText: "end Time" //label text of field
+                                    labelText:
+                                        "End_Time".tr //label text of field
                                     ),
                                 readOnly: true,
                                 //set it true, so that user will not able to edit text
@@ -166,7 +167,7 @@ class AddDiseasePatternPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Note',
+                      labelText: 'Note'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -254,8 +255,9 @@ class AddDiseasePatternPage extends StatelessWidget {
                                                                           AppBar(),
                                                                       body:
                                                                           Padding(
-                                                                        padding:
-                                                                            const EdgeInsets.all(8.0),
+                                                                        padding: const EdgeInsets
+                                                                            .all(
+                                                                            8.0),
                                                                         child:
                                                                             Image(
                                                                           image:
@@ -306,8 +308,9 @@ class AddDiseasePatternPage extends StatelessWidget {
                                                     .size
                                                     .height /
                                                 2,
-                                            child: const Center(
-                                                child: Text("not have image")),
+                                            child: Center(
+                                                child:
+                                                    Text("not_have_image".tr)),
                                           ),
                                   ))
                             ],
@@ -332,8 +335,8 @@ class AddDiseasePatternPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add",
+                  child:  Text(
+                    "Add".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {

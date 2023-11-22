@@ -2,6 +2,7 @@ import 'package:dog_datting_client/services/messageService.dart';
 import 'package:flutter/material.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/messageRepo.dart';
+import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:chatview/chatview.dart' as cv;
 
@@ -61,7 +62,7 @@ class _CommentsPageState extends State<CommentsPage> {
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.indigo,
-        title: Row(
+        title:  Row(
           children: [
             // CircleAvatar(
             //   maxRadius: 20,
@@ -72,7 +73,7 @@ class _CommentsPageState extends State<CommentsPage> {
             const SizedBox(
               width: 10,
             ),
-            Text("comments"),
+            Text("comments".tr),
           ],
         ),
       ),
@@ -81,6 +82,8 @@ class _CommentsPageState extends State<CommentsPage> {
           builder: (context, snapshot) {
             if (snapshot.hasData && snapshot.data != null) {
               return cv.ChatView(
+
+                chatBubbleConfig: cv.ChatBubbleConfiguration(outgoingChatBubbleConfig: cv.ChatBubble()),
                 currentUser:
                     cv.ChatUser(id: _accountRepo.currentUserId, name: ''),
                 sendMessageConfig: const cv.SendMessageConfiguration(

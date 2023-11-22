@@ -81,8 +81,8 @@ class AttachLocationWidget extends StatelessWidget {
                 });
               }).showLocation();
             },
-            child: const Column(
-              children: [Icon(Icons.location_on), Text("Select on map")],
+            child: Column(
+              children: [const Icon(Icons.location_on), Text("Select_on_map".tr)],
             ),
           ));
   }

@@ -145,15 +145,6 @@ class _FriendProfilePageState extends State<FriendProfilePage>
       body: CustomScrollView(
         controller: _scrollController,
         slivers: <Widget>[
-          // SliverAppBar(
-          // expandedHeight: 250.0,
-          // flexibleSpace: FlexibleSpaceBar(
-          //   title: Text('Goa', textScaleFactor: 1),
-          //   background: Image.asset(
-          //     'assets/images/beach.png',
-          //     fit: BoxFit.fill,
-          //   ),
-          // )),
           SliverAppBar(
               // leading: controller.offset > 240 ? IconButton(onPressed: (){}, icon: Icon(Icons.arrow_back_ios)) : const SizedBox.shrink(),
               pinned: true,
@@ -168,7 +159,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                             topLeft: Radius.circular(30),
                             topRight: Radius.circular(30),
                           ),
-                          color: Get.theme.colorScheme.background,
+                           color: Get.theme.colorScheme.background,
                         ),
                         child: const Center(
                           child: SizedBox(
@@ -177,7 +168,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                         ),
                       )),
               ),
-              backgroundColor: Get.theme.colorScheme.background,
+              // backgroundColor: Get.theme.colorScheme.background,
               flexibleSpace: Obx(() => controller.offset > 240
                   ? FlexibleSpaceBar(
                       title: Text(
@@ -259,7 +250,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                             height: 20,
                           ),
                           _buildSection(
-                            title: "Animals",
+                            title: "Animals".tr,
                             body: StreamBuilder<List<Animal>?>(
                                 stream: _animalRepo
                                     .watchAllAnimal(widget.user.userId),
@@ -286,16 +277,16 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                       border: Border.all(color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: const Center(
+                                    child:  Center(
                                         child: Text(
-                                      "Not have animal",
+                                      "Not_have_animal".tr,
                                       // style: TextStyle(color: Colors.black26),
                                     )),
                                   );
                                 }),
                           ),
                           _buildSection(
-                            title: "About",
+                            title: "About".tr,
                             body: Container(
                               height: 60,
                               width: double.infinity,
@@ -313,9 +304,9 @@ class _FriendProfilePageState extends State<FriendProfilePage>
 
                                       ),
                                     )
-                                  : const Center(
+                                  :  Center(
                                       child: Text(
-                                      "Description",
+                                      "Description".tr,
 
                                     )),
                             ),
@@ -325,7 +316,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                   _userRepo.watchGallery(widget.user.userId),
                               builder: (context, snapshot) {
                                 return _buildSection(
-                                  title: "Gallery",
+                                  title: "Gallery".tr,
                                   body: snapshot.hasData &&
                                           snapshot.data != null &&
                                           snapshot.data!.isNotEmpty
@@ -349,16 +340,16 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                             borderRadius:
                                                 BorderRadius.circular(10),
                                           ),
-                                          child: const Center(
+                                          child:  Center(
                                               child: Text(
-                                            "Gallery is empty",
+                                            "gallery_is_empty".tr,
 
                                           )),
                                         ),
                                 );
                               }),
                           _buildSection(
-                            title: "Interests",
+                            title: "Interests".tr,
                             body: widget.user.interests?.isNotEmpty ?? false
                                 ? Container(
                                     decoration: BoxDecoration(
@@ -388,14 +379,14 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                       border: Border.all(color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: const Center(
+                                    child:  Center(
                                         child: Text(
-                                      "Not have interests",
+                                      "Not_have_interests".tr,
                                     )),
                                   ),
                           ),
                           _buildSection(
-                            title: "Posts",
+                            title: "Posts".tr,
                             body: StreamBuilder<List<Post>?>(
                                 stream:
                                     _postRepo.watchMyPosts(widget.user.userId),
@@ -425,9 +416,9 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                       border: Border.all(color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: const Center(
+                                    child:  Center(
                                         child: Text(
-                                      "Not have a post",
+                                      "Not_have_a_post".tr,
 
                                     )),
                                   );

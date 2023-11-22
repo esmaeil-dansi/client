@@ -58,7 +58,7 @@ class DiseasePatternPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                    const Text("not have a disease patterns !"),
+                    Text("not have a disease patterns".tr),
                   ],
                 );
               }),
@@ -70,8 +70,8 @@ class DiseasePatternPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add disease patterns",
+                  child: Text(
+                    "Add_disease_patterns".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {

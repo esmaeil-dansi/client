@@ -57,7 +57,7 @@ class WeightPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                    const Text("not have a weight !"),
+                    Text("not_have_a_weight".tr),
                   ],
                 );
               }),
@@ -69,8 +69,8 @@ class WeightPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add weight",
+                  child: Text(
+                    "Add_weight".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {

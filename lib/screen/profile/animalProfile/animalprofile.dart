@@ -19,6 +19,7 @@ import 'package:dog_datting_client/screen/heath/WeightPage.dart';
 import 'package:dog_datting_client/screen/profile/GalleryPage.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/galleryComment.dart';
+import 'package:dog_datting_client/screen/profile/NewAnimalFirstPage.dart';
 import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
@@ -142,7 +143,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       child: Directionality(
                         textDirection: TextDirection.rtl,
                         child: FloatingActionButton.extended(
-                            label: const Text("change profile"),
+                            label:  Text("change_profile".tr),
                             onPressed: () {
                               _animate();
                               _currIndex.update((val) {
@@ -170,7 +171,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       child: Directionality(
                         textDirection: TextDirection.rtl,
                         child: FloatingActionButton.extended(
-                            label: const Text("Add photo to gallery"),
+                            label:  Text("Add_photo_to_gallery".tr),
                             onPressed: () {
                               _animate();
                               _currIndex.update((val) {
@@ -219,14 +220,14 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
         controller: _scrollController,
         slivers: <Widget>[
           SliverAppBar(
-              leading: IconButton(
-                icon: const Icon(
-                  Icons.arrow_back,
-                ),
-                onPressed: () {
-                  Get.back();
-                },
-              ),
+              // leading: IconButton(
+              //   icon: const Icon(
+              //     Icons.arrow_back,
+              //   ),
+              //   onPressed: () {
+              //     Get.back();
+              //   },
+              // ),
               pinned: true,
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(0.0),
@@ -235,7 +236,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                     : Container(
                         decoration: BoxDecoration(
                           color: Get.theme.colorScheme.background,
-                          borderRadius: BorderRadius.only(
+                          borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(30),
                             topRight: Radius.circular(30),
                           ),
@@ -249,6 +250,28 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       )),
               ),
               expandedHeight: 300.0,
+              actions: [
+                IconButton(
+                    onPressed: () {
+                      Get.to(() => NewAnimalFirstPage(
+                            animal: widget.animal,
+                          ));
+                    },
+                    icon: const Icon(
+                      Icons.edit,
+                      color: Colors.amber,
+                    )),
+                IconButton(
+                    onPressed: () async {
+                      if (await _userRepo.deleteAnimal(widget.animal)) {
+                        Get.back();
+                      }
+                    },
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      color: Colors.redAccent,
+                    )),
+              ],
               backgroundColor: Get.theme.colorScheme.background,
               flexibleSpace: Obx(() => offset > 240
                   ? FlexibleSpaceBar(
@@ -293,6 +316,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                     ),
                                   ),
                                 )),
+
                             // SizedBox(height: 20,)
                           ],
                         ),
@@ -337,7 +361,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                             ),
                             InputDecorator(
                               decoration: InputDecoration(
-                                labelText: 'Description',
+                                labelText: 'Description'.tr,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),
@@ -349,7 +373,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                             ),
                             InputDecorator(
                               decoration: InputDecoration(
-                                labelText: 'Breed',
+                                labelText: 'Breed'.tr,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),
@@ -361,7 +385,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                             ),
                             InputDecorator(
                               decoration: InputDecoration(
-                                labelText: 'Sex',
+                                labelText: 'Sex'.tr,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),
@@ -373,7 +397,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                             ),
                             InputDecorator(
                               decoration: InputDecoration(
-                                labelText: 'Birthday',
+                                labelText: 'Birthday'.tr,
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),
@@ -395,8 +419,8 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                           stream: _userRepo.watchGallery(widget.animal.uid),
                           builder: (context, snapshot) {
                             return _buildSection(
-                                title: "Gallery",
-                                buttonText: "Add a photo",
+                                title: "Gallery".tr,
+                                buttonText: "Add_a_photo".tr,
                                 body: snapshot.hasData &&
                                         snapshot.data != null &&
                                         snapshot.data!.isNotEmpty
@@ -420,9 +444,9 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                           borderRadius:
                                               BorderRadius.circular(10),
                                         ),
-                                        child: const Center(
+                                        child:  Center(
                                             child: Text(
-                                          "gallery is empty",
+                                          "gallery_is_empty".tr,
                                         )),
                                       ),
                                 iconData: Icons.camera_alt,
@@ -435,7 +459,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       padding: const EdgeInsets.all(8.0),
                       child: InputDecorator(
                         decoration: InputDecoration(
-                            labelText: 'heath records \t ${widget.animal.name}',
+                            labelText: 'heath_records'.tr+'\t ${widget.animal.name}',
                             labelStyle: TextStyle(fontSize: 20)),
                         child: Padding(
                           padding: const EdgeInsets.only(top: 12),
@@ -447,24 +471,24 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                               crossAxisCount: 2,
                               // Generate 100 widgets that display their index in the List.
                               children: [
-                                _buildHeathItem("Vaccinations",
+                                _buildHeathItem("Vaccinations".tr,
                                     VaccinationsPage(widget.animal)),
-                                _buildHeathItem("Medication",
+                                _buildHeathItem("Medication".tr,
                                     MedicationPage(widget.animal)),
                                 _buildHeathItem(
-                                    "Weight", WeightPage(widget.animal)),
+                                    "Weight".tr, WeightPage(widget.animal)),
                                 _buildHeathItem(
-                                    "Food", FoodPage(widget.animal)),
-                                _buildHeathItem("Disease patterns",
+                                    "Food".tr, FoodPage(widget.animal)),
+                                _buildHeathItem("Disease_patterns".tr,
                                     DiseasePatternPage(widget.animal)),
                                 _buildHeathItem(
-                                    "Vet Visite", VetVisitsPage(widget.animal)),
+                                    "Vet_Visit".tr, VetVisitsPage(widget.animal)),
                                 _buildHeathItem(
-                                    "Deworming", DewormingPage(widget.animal)),
-                                _buildHeathItem("Tick protection",
+                                    "Deworming".tr, DewormingPage(widget.animal)),
+                                _buildHeathItem("Tick_protection".tr,
                                     TickProtectionPage(widget.animal)),
                                 _buildHeathItem(
-                                    "Diary", DairyPage(widget.animal)),
+                                    "Diary".tr, DairyPage(widget.animal)),
                               ]),
                         ),
                       ),
@@ -619,6 +643,6 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
     var y = d / 365;
     var m = y.floor();
 
-    return "${y.round()}\t year $m\t month";
+    return "${y.round()}\t year.tr $m\t month";
   }
 }

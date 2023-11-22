@@ -21,7 +21,6 @@ class FileService {
       var result = await FlutterImageCompress.compressWithFile(path,
           quality: 88, minHeight: 500, minWidth: 700);
       if (result != null) {
-        print(result.length);
         return result;
       }
     } catch (e) {
@@ -30,7 +29,7 @@ class FileService {
     return File(path).readAsBytesSync();
   }
 
-  Future<String?> uploadPostFiles(List<String> paths) async {
+  Future<String?> uploadFilesPacket(List<String> paths) async {
     try {
       String filePacketUuid = _uuid.v4();
       for (String path in paths) {

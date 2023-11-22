@@ -54,7 +54,7 @@ class _AddFriendPageState extends State<AddFriendPage> {
         //     ),
         //   ),
         // ),
-        title: const Text("Add Friends"),
+        title: Text("Add_Friends".tr),
       ),
       body: Stack(
         children: [
@@ -71,7 +71,7 @@ class _AddFriendPageState extends State<AddFriendPage> {
                               padding: const EdgeInsets.all(8.0),
                               child: TextFormField(
                                 decoration: InputDecoration(
-                                  label: const Text("search"),
+                                  label:  Text("search".tr),
                                   border: OutlineInputBorder(
                                     borderSide: const BorderSide(
                                         width: 3, color: Colors.red),
@@ -109,9 +109,13 @@ class _AddFriendPageState extends State<AddFriendPage> {
                                                   color: _selected
                                                           .contains(user.userId)
                                                       ? Get.theme.highlightColor
-                                                      : Get.theme.colorScheme.onInverseSurface,
+                                                      : Get.theme.colorScheme
+                                                          .onInverseSurface,
                                                   border: Border.all(
-                                                      color: Get.theme.colorScheme.onBackground),
+                                                      color: Get
+                                                          .theme
+                                                          .colorScheme
+                                                          .onBackground),
                                                   borderRadius:
                                                       BorderRadius.circular(10),
                                                 ),
@@ -198,10 +202,10 @@ class _AddFriendPageState extends State<AddFriendPage> {
                 alignment: Alignment.bottomCenter,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                      minimumSize: Size(MediaQuery.of(context).size.width, 55),
-                      ),
-                  child: const Text(
-                    "Submit",
+                    minimumSize: Size(MediaQuery.of(context).size.width, 55),
+                  ),
+                  child:  Text(
+                    "Submit".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {

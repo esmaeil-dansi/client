@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class SearchBox extends StatefulWidget {
   const SearchBox({super.key});
@@ -18,7 +19,7 @@ class _SearchBoxState extends State<SearchBox> {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: TextFormField(
             decoration: InputDecoration(
-                label: const Text("search"),
+                label:  Text("search".tr),
                 border: OutlineInputBorder(
                   borderSide: const BorderSide(width: 3, color: Colors.red),
                   //<-- SEE HERE

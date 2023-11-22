@@ -23,6 +23,7 @@ class DoctorAdapter extends TypeAdapter<Doctor> {
       ownerId: fields[3] as String,
       avatarInfo: fields[5] as String,
       name: fields[4] as String,
+      locationDetails: fields[8] as String,
       locationInfo: fields[7] as Location?,
       location: fields[6] as Location,
     );
@@ -31,7 +32,7 @@ class DoctorAdapter extends TypeAdapter<Doctor> {
   @override
   void write(BinaryWriter writer, Doctor obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -47,7 +48,9 @@ class DoctorAdapter extends TypeAdapter<Doctor> {
       ..writeByte(6)
       ..write(obj.location)
       ..writeByte(7)
-      ..write(obj.locationInfo);
+      ..write(obj.locationInfo)
+      ..writeByte(8)
+      ..write(obj.locationDetails);
   }
 
   @override

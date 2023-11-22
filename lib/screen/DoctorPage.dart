@@ -34,7 +34,6 @@ class _DoctorPageState extends State<DoctorPage> {
   }
 
   final _locationUtils = GetIt.I.get<LocationUtils>();
-  final _fileRepo = GetIt.I.get<FileRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +62,7 @@ class _DoctorPageState extends State<DoctorPage> {
                 children: [
                   TextFormField(
                     decoration: InputDecoration(
-                        label: const Text("search"),
+                        label:  Text("search".tr),
                         border: OutlineInputBorder(
                           borderSide:
                               const BorderSide(width: 3, color: Colors.red),
@@ -208,7 +207,7 @@ class _DoctorPageState extends State<DoctorPage> {
                                                         Navigator.pop(c);
                                                       },
                                                       child:
-                                                          const Text("close"),
+                                                           Text("close".tr),
                                                     ),
                                                     Obx(() => _rate.value != 0
                                                         ? TextButton(
@@ -222,8 +221,8 @@ class _DoctorPageState extends State<DoctorPage> {
                                                               Navigator.pop(c);
                                                               _rate.value = 0;
                                                             },
-                                                            child: const Text(
-                                                                "submit"))
+                                                            child:  Text(
+                                                                "submit".tr))
                                                         : const SizedBox
                                                             .shrink())
                                                   ],
@@ -329,13 +328,13 @@ class _DoctorPageState extends State<DoctorPage> {
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(c),
-                    child: const Text("Close")),
+                    child:  Text("Close".tr)),
                 TextButton(
                     onPressed: () {
                       Navigator.pop(c);
                       Get.to(() => ChatPage(chatId: doctor.ownerId));
                     },
-                    child: const Text("Chat")),
+                    child: Text("Chat".tr)),
               ],
               content: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -362,7 +361,7 @@ class _DoctorPageState extends State<DoctorPage> {
                     height: 5,
                   ),
                   InputDecorator(
-                    decoration: const InputDecoration(labelText: "location"),
+                    decoration:  InputDecoration(labelText: 'location'.tr),
                     child: Column(
                       children: [
                         Row(
@@ -386,8 +385,8 @@ class _DoctorPageState extends State<DoctorPage> {
                             height: 400,
                             width: MediaQuery.of(context).size.width,
                             child: InputDecorator(
-                              decoration: const InputDecoration(
-                                  labelText: "location on map"),
+                              decoration:  InputDecoration(
+                                  labelText: "location_on_map".tr),
                               child: FlutterMap(
                                 options: MapOptions(
                                   center: LatLng(doctor.locationInfo!.lat,

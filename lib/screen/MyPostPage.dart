@@ -4,6 +4,7 @@ import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/PostUi.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 
 class MyPostPage extends StatelessWidget {
@@ -16,7 +17,7 @@ class MyPostPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("my posts"),
+        title: Text("my_posts".tr),
       ),
       body: Center(
         child: Column(
@@ -34,11 +35,11 @@ class MyPostPage extends StatelessWidget {
                                 showDelete: true,
                               ));
                     }
-                    return SizedBox(
+                    return const SizedBox(
                       width: 40,
                       height: 10,
                       child: Center(
-                        child: const CircularProgressIndicator(
+                        child: CircularProgressIndicator(
                           color: Colors.green,
                         ),
                       ),

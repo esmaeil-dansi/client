@@ -11,27 +11,66 @@ import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-class NewAnimalSecondPage extends StatelessWidget {
+class NewAnimalSecondPage extends StatefulWidget {
   final Animal animal;
   final Function onSubmit;
+  final bool isEdit;
+
+  const NewAnimalSecondPage(
+      {required this.animal,
+      required this.onSubmit,
+      super.key,
+      this.isEdit = false});
+
+  @override
+  State<NewAnimalSecondPage> createState() => _NewAnimalSecondPageState();
+}
+
+class _NewAnimalSecondPageState extends State<NewAnimalSecondPage> {
   final _userRepo = GetIt.I.get<UserRepo>();
 
   final _type = AnimalType.DOG.obs;
+
   final _sex = AnimalSex.MALE.obs;
+
   final _passed = false.obs;
+
   final _neutered = false.obs;
+
   final _lost = false.obs;
 
   final _birthController = TextEditingController();
+
   final _deathController = TextEditingController();
+
   final _breedController = TextEditingController();
 
   final _key = GlobalKey<FormState>();
 
-  String size = "";
+  @override
+  void initState() {
+    if (widget.isEdit) {
+      _breedController.text = widget.animal.breed;
+      _birthController.text = DateFormat('yyyy-MM-dd')
+          .format(DateTime.fromMillisecondsSinceEpoch(widget.animal.birthDay));
+      _lost.update((val) {
+        _lost.value = widget.animal.lose;
+      });
 
-  NewAnimalSecondPage(
-      {required this.animal, required this.onSubmit, super.key});
+      _neutered.update((val) {
+        _neutered.value = widget.animal.neutered;
+      });
+
+      _type.update((val) {
+        _type.value = widget.animal.type;
+      });
+
+      _sex.update((val) {
+        _sex.value = widget.animal.sex;
+      });
+    }
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +91,7 @@ class NewAnimalSecondPage extends StatelessWidget {
         //   ),
         // ),
         title: CircleAvatar(
-          backgroundImage: Image.file(File(animal.avatarId)).image,
+          backgroundImage: Image.file(File(widget.animal.avatarId)).image,
         ),
       ),
       body: Stack(
@@ -70,11 +109,11 @@ class NewAnimalSecondPage extends StatelessWidget {
                       child: DropdownButtonFormField<AnimalType>(
                         validator: (c) {
                           if (c == null) {
-                            return "select one";
+                            return "select_one".tr;
                           }
                         },
                         decoration: InputDecoration(
-                          labelText: "group",
+                          labelText: "group".tr,
                           border: OutlineInputBorder(
                             borderSide:
                                 const BorderSide(width: 3, color: Colors.red),
@@ -91,7 +130,7 @@ class NewAnimalSecondPage extends StatelessWidget {
                         onChanged: (value) {
                           _type.update((val) {
                             _type.value = value!;
-                            animal.type = _type.value;
+                            widget.animal.type = _type.value;
                           });
                         },
                       ),
@@ -105,7 +144,7 @@ class NewAnimalSecondPage extends StatelessWidget {
                     readOnly: true,
                     focusNode: FocusNode(canRequestFocus: false),
                     decoration: InputDecoration(
-                      labelText: "breed",
+                      labelText: "Breed".tr,
                       suffixIcon: const Icon(Icons.arrow_drop_down),
                       border: OutlineInputBorder(
                         borderSide:
@@ -118,7 +157,7 @@ class NewAnimalSecondPage extends StatelessWidget {
                       Get.to(AnimalBreedSelectionPage(
                           onSelected: (b) {
                             _breedController.text = b;
-                            animal.breed = b;
+                            widget.animal.breed = b;
                           },
                           animalType: _type.value));
                     },
@@ -150,7 +189,7 @@ class NewAnimalSecondPage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 30),
                     child: InputDecorator(
                       decoration: InputDecoration(
-                        labelText: 'Date of birth',
+                        labelText: 'Date of birth'.tr,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.0),
                         ),
@@ -161,11 +200,11 @@ class NewAnimalSecondPage extends StatelessWidget {
                               child: TextField(
                             controller: _birthController,
                             //editing controller of this TextField
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                                 icon: Icon(CupertinoIcons.calendar),
                                 //icon of text field
                                 labelText:
-                                    "Select birth date" //label text of field
+                                    "Select_birth_date".tr //label text of field
                                 ),
                             readOnly: true,
                             //set it true, so that user will not able to edit text
@@ -178,12 +217,11 @@ class NewAnimalSecondPage extends StatelessWidget {
                                   lastDate: DateTime(2100));
 
                               if (pickedDate != null) {
-                                animal.birthDay =
+                                widget.animal.birthDay =
                                     pickedDate.millisecondsSinceEpoch;
-                                print(animal.birthDay);
+                                print(widget.animal.birthDay);
                                 _birthController.text =
                                     DateFormat('yyyy-MM-dd').format(pickedDate);
-
                               }
                             },
                           )),
@@ -191,7 +229,7 @@ class NewAnimalSecondPage extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 17),
                             child: Row(
                               children: [
-                                const Text("Lose"),
+                                Text("Lose".tr),
                                 Obx(() => Checkbox(
                                     value: _lost.value,
                                     onChanged: (v) => _lost.update((val) {
@@ -205,12 +243,12 @@ class NewAnimalSecondPage extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 1),
                             child: Row(
                               children: [
-                                const Text("Already passed away"),
+                                Text("Already_passed_away".tr),
                                 Obx(() => Checkbox(
                                     value: _passed.value,
                                     onChanged: (v) => _passed.update((val) {
                                           _passed.value = !_passed.value;
-                                          animal.passed = _passed.value;
+                                          widget.animal.passed = _passed.value;
                                         })))
                               ],
                             ),
@@ -220,11 +258,11 @@ class NewAnimalSecondPage extends StatelessWidget {
                                   child: TextField(
                                   controller: _deathController,
                                   //editing controller of this TextField
-                                  decoration: const InputDecoration(
+                                  decoration:  InputDecoration(
                                       icon: Icon(CupertinoIcons.calendar),
                                       //icon of text field
                                       labelText:
-                                          "Select Death date" //label text of field
+                                          "Select_Death_date".tr //label text of field
                                       ),
                                   readOnly: true,
                                   //set it true, so that user will not able to edit text
@@ -242,7 +280,7 @@ class NewAnimalSecondPage extends StatelessWidget {
                                       _deathController.text =
                                           DateFormat('yyyy-MM-dd')
                                               .format(pickedDate);
-                                      animal.death =
+                                      widget.animal.death =
                                           pickedDate.millisecondsSinceEpoch;
                                     }
                                   },
@@ -256,7 +294,7 @@ class NewAnimalSecondPage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 30),
                     child: InputDecorator(
                       decoration: InputDecoration(
-                        labelText: 'Sex',
+                        labelText: 'Sex'.tr,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.0),
                         ),
@@ -282,7 +320,8 @@ class NewAnimalSecondPage extends StatelessWidget {
                                             onChanged: (c) =>
                                                 _sex.update((val) {
                                                   _sex.value = c!;
-                                                  animal.sex = _sex.value;
+                                                  widget.animal.sex =
+                                                      _sex.value;
                                                 }))
                                       ],
                                     ),
@@ -292,11 +331,12 @@ class NewAnimalSecondPage extends StatelessWidget {
                           ),
                           Row(
                             children: [
-                              const Text("Neutered"),
+                               Text("Neutered".tr),
                               Obx(() => Checkbox(
                                   value: _neutered.value,
                                   onChanged: (v) => _neutered.update((val) {
-                                        animal.neutered = !_neutered.value;
+                                        widget.animal.neutered =
+                                            !_neutered.value;
                                         _neutered.value = !_neutered.value;
                                       })))
                             ],
@@ -315,18 +355,23 @@ class NewAnimalSecondPage extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                      minimumSize: Size(MediaQuery.of(context).size.width, 55),
-                      // backgroundColor: Colors.green
+                    minimumSize: Size(MediaQuery.of(context).size.width, 55),
+                    // backgroundColor: Colors.green
                   ),
-                  child: const Text(
-                    "submit",
+                  child: Text(
+                    widget.isEdit ? "Edit".tr : "submit".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
                     if (_key.currentState?.validate() ?? false) {
-                      _userRepo.addNewAnimal(animal);
+                      if (widget.isEdit) {
+                        _userRepo.editAnimal(widget.animal);
+                      } else {
+                        _userRepo.addNewAnimal(widget.animal);
+                      }
+
                       Get.back();
-                      onSubmit();
+                      widget.onSubmit();
                     }
                   },
                 )),

@@ -30,7 +30,7 @@ class AboutMePage extends StatelessWidget {
         //     ),
         //   ),
         // ),
-        title: const Text("About me"),
+        title: Text("About_me".tr),
       ),
       body: Stack(
         children: [
@@ -41,7 +41,7 @@ class AboutMePage extends StatelessWidget {
               maxLines: 4,
               minLines: 4,
               decoration: InputDecoration(
-                labelText: "description",
+                labelText: "description".tr,
                 border: OutlineInputBorder(
                   borderSide: const BorderSide(width: 3, color: Colors.red),
                   //<-- SEE HERE
@@ -56,12 +56,12 @@ class AboutMePage extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                      minimumSize: Size(MediaQuery.of(context).size.width, 55),
-                      // backgroundColor: Colors.green
+                    minimumSize: Size(MediaQuery.of(context).size.width, 55),
+                    // backgroundColor: Colors.green
                   ),
-                  child: const Text(
-                    "Ok",
-                    style: TextStyle(fontSize: 20),
+                  child: Text(
+                    "ok".tr,
+                    style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
                     _userRepo.updateMyInfo(_descTextController.text);

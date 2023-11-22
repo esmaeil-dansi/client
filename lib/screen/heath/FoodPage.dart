@@ -58,7 +58,7 @@ class FoodPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                    const Text("not have a food !"),
+                     Text("not_have_a_food".tr),
                   ],
                 );
               }),
@@ -70,8 +70,8 @@ class FoodPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add food",
+                  child:Text(
+                    "Add_food".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
@@ -105,7 +105,7 @@ class FoodPage extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text("amount : "),
+                   Text("amount".tr+" : "),
                   Text(food.amount.toString())
                 ],
               ),

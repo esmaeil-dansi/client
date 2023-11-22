@@ -57,8 +57,8 @@ class _StateSelectionPageState extends State<StateSelectionPage> {
           controller: _textEditingController,
           style: const TextStyle(color: Colors.white),
           cursorColor: Colors.white,
-          decoration: const InputDecoration(
-            hintText: 'Search...',
+          decoration:  InputDecoration(
+            hintText: 'search'.tr,
             hintStyle: TextStyle(color: Colors.white54),
             border: InputBorder.none,
           ),

@@ -2,14 +2,14 @@ import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/repo/messageRepo.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
-import 'package:dog_datting_client/services/messageService.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:chatview/chatview.dart' as cv;
 
 import 'package:rxdart/rxdart.dart';
+import 'package:get/get.dart';
 
 class ChatPage extends StatefulWidget {
   final String chatId;
@@ -96,11 +96,13 @@ class _ChatPageState extends State<ChatPage> {
                     inComingChatBubbleConfig: cv.ChatBubble(color: Colors.indigo,margin:  EdgeInsets.fromLTRB(
                         0, 0, 0, 0),padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5) )),
                 isLastPage: true,
-                loadingWidget: const Text("loading"),
+                loadingWidget:  Text("loading".tr),
                 currentUser:
                     cv.ChatUser(id: _accountRepo.currentUserId, name: ''),
                 loadMoreData: () async {
-                  print("----------------");
+                  if (kDebugMode) {
+                    print("----------------");
+                  }
                 },
 
                 sendMessageConfig: cv.SendMessageConfiguration(

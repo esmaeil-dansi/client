@@ -39,7 +39,7 @@ class AddWeightPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Add weight"),
+        title: Text("Add weight".tr),
       ),
       body: Stack(
         children: [
@@ -50,7 +50,7 @@ class AddWeightPage extends StatelessWidget {
                 children: [
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Weight',
+                      labelText: 'Weight'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -65,7 +65,7 @@ class AddWeightPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'date',
+                      labelText: 'Date'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -77,10 +77,10 @@ class AddWeightPage extends StatelessWidget {
                           Center(
                               child: TextField(
                             controller: _birthController,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                                 suffix: Icon(CupertinoIcons.time),
                                 //icon of text field
-                                labelText: "date" //label text of field
+                                labelText: "Date".tr //label text of field
                                 ),
                             readOnly: true,
                             //set it true, so that user will not able to edit text
@@ -128,7 +128,7 @@ class AddWeightPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Note',
+                      labelText: 'Note'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -216,8 +216,9 @@ class AddWeightPage extends StatelessWidget {
                                                                           AppBar(),
                                                                       body:
                                                                           Padding(
-                                                                        padding:
-                                                                            const EdgeInsets.all(8.0),
+                                                                        padding: const EdgeInsets
+                                                                            .all(
+                                                                            8.0),
                                                                         child:
                                                                             Image(
                                                                           image:
@@ -268,8 +269,9 @@ class AddWeightPage extends StatelessWidget {
                                                     .size
                                                     .height /
                                                 2,
-                                            child: const Center(
-                                                child: Text("not have image")),
+                                            child: Center(
+                                                child:
+                                                    Text("not_have_image".tr)),
                                           ),
                                   ))
                             ],
@@ -294,8 +296,8 @@ class AddWeightPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add weight",
+                  child: Text(
+                    "Add_weight".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {

@@ -70,8 +70,8 @@ class DewormingPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add deworming",
+                  child: Text(
+                    "Add_deworming".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
@@ -107,7 +107,7 @@ class DewormingPage extends StatelessWidget {
                 child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     shrinkWrap: true,
-                    itemCount: d.fileUuids?.length??0,
+                    itemCount: d.fileUuids?.length ?? 0,
                     itemBuilder: (c, i) {
                       return SizedBox(
                         height: 10,
@@ -115,7 +115,9 @@ class DewormingPage extends StatelessWidget {
                           padding: const EdgeInsets.all(8.0),
                           child: ClipRRect(
                               borderRadius: BorderRadius.circular(4.0),
-                              child: ImageUi(fileUid: d.fileUuids![i],)),
+                              child: ImageUi(
+                                fileUid: d.fileUuids![i],
+                              )),
                         ),
                       );
                     }),

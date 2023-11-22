@@ -118,9 +118,11 @@ class UserDao {
     box.put(interests.name, interests);
   }
 
-  Future<List<Interests>?> getAllInterests() async {
+  Stream<List<Interests>?> watchInterests() async* {
     var box = await _openInterests();
-    return box.values.toList();
+    yield box.values.toList();
+
+    yield* box.watch().map((event) => box.values.toList());
   }
 
   Future<List<Gallery>?> getGallery(String uid) async {

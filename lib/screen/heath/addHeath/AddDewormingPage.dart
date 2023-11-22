@@ -40,7 +40,7 @@ class AddDewormingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Add Deworming"),
+        title: Text("Add_Deworming".tr),
       ),
       body: Stack(
         children: [
@@ -51,7 +51,7 @@ class AddDewormingPage extends StatelessWidget {
                 children: [
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'preparation',
+                      labelText: 'preparation'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -62,8 +62,7 @@ class AddDewormingPage extends StatelessWidget {
                         children: [
                           TextField(
                             controller: _nameController,
-                            decoration:
-                                const InputDecoration(hintText: "label"),
+                            decoration: InputDecoration(hintText: "label".tr),
                           )
                         ],
                       ),
@@ -74,7 +73,7 @@ class AddDewormingPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Schedule',
+                      labelText: 'Schedule'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -90,7 +89,7 @@ class AddDewormingPage extends StatelessWidget {
                                 suffix: Icon(CupertinoIcons.time),
                                 //icon of text field
                                 labelText:
-                                    "Application on" //label text of field
+                                    "Application_on" //label text of field
                                 ),
                             readOnly: true,
                             //set it true, so that user will not able to edit text
@@ -111,7 +110,7 @@ class AddDewormingPage extends StatelessWidget {
                           ),
                           Row(
                             children: [
-                              Text("Duration until next cure"),
+                              Text("Duration_until_next_cure".tr),
                             ],
                           ),
                           Row(
@@ -180,8 +179,8 @@ class AddDewormingPage extends StatelessWidget {
                                 children: [
                                   Text(
                                     _reminder.value
-                                        ? "Turn off reminder"
-                                        : "Turn on reminder",
+                                        ? "Turn_off_reminder"
+                                        : "Turn_on_reminder",
                                     style: const TextStyle(color: Colors.black),
                                   ),
                                   const Icon(
@@ -201,7 +200,7 @@ class AddDewormingPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Note',
+                      labelText: 'Note'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -289,8 +288,9 @@ class AddDewormingPage extends StatelessWidget {
                                                                           AppBar(),
                                                                       body:
                                                                           Padding(
-                                                                        padding:
-                                                                            const EdgeInsets.all(8.0),
+                                                                        padding: const EdgeInsets
+                                                                            .all(
+                                                                            8.0),
                                                                         child:
                                                                             Image(
                                                                           image:
@@ -341,8 +341,9 @@ class AddDewormingPage extends StatelessWidget {
                                                     .size
                                                     .height /
                                                 2,
-                                            child: const Center(
-                                                child: Text("not have image")),
+                                            child: Center(
+                                                child:
+                                                    Text("not_have_image".tr)),
                                           ),
                                   ))
                             ],
@@ -367,9 +368,9 @@ class AddDewormingPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add Deworming",
-                    style: TextStyle(fontSize: 20),
+                  child: Text(
+                    "Add_Deworming".tr,
+                    style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {
                     Deworming d = Deworming(

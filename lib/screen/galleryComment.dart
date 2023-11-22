@@ -33,7 +33,7 @@ class GalleryComment extends StatelessWidget {
             ),
           ),
         ),
-        title: const Text('New photo'),
+        title:  Text('New_photo'.tr),
       ),
       body: Stack(
         // mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -63,7 +63,7 @@ class GalleryComment extends StatelessWidget {
                       style: const TextStyle(color: Colors.black),
                       minLines: 2,
                       decoration: InputDecoration(
-                        labelText: "description",
+                        labelText: "description".tr,
                         border: OutlineInputBorder(
                           borderSide:
                               const BorderSide(width: 3, color: Colors.black),
@@ -78,9 +78,9 @@ class GalleryComment extends StatelessWidget {
                           minimumSize:
                               Size(MediaQuery.of(context).size.width, 55),
                           backgroundColor: Colors.green),
-                      child: const Text(
-                        "Save",
-                        style: TextStyle(fontSize: 20),
+                      child:  Text(
+                        "Save".tr,
+                        style: const TextStyle(fontSize: 20),
                       ),
                       onPressed: () {
                         _userRepo.addGallery(

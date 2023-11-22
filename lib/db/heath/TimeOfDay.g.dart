@@ -8,7 +8,7 @@ part of 'TimeOfDay.dart';
 
 class TimeOfDayAdapter extends TypeAdapter<TimeOfDay> {
   @override
-  final int typeId = 36;
+  final int typeId = 38;
 
   @override
   TimeOfDay read(BinaryReader reader) {

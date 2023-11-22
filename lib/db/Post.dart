@@ -36,6 +36,9 @@ class Post {
   @HiveField(11)
   Location? locationInfo;
 
+  @HiveField(13)
+  List<String> topics;
+
   @HiveField(12)
   int likesCount = 0;
 
@@ -47,6 +50,7 @@ class Post {
       required this.time,
       required this.title,
       this.postId = 0,
+      required this.topics,
       this.likesCount = 0,
       this.locationInfo,
       required this.location,

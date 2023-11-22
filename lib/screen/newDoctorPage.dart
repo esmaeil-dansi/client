@@ -45,7 +45,7 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_i18n.get("New doctor")),
+        title: Text("New_doctor".tr),
       ),
       body: Stack(
         children: [
@@ -100,7 +100,7 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                             maxLength: 500,
                             controller: _textController,
                             decoration: InputDecoration(
-                              labelText: "description",
+                              labelText: "description".tr,
                               border: OutlineInputBorder(
                                 borderSide: const BorderSide(
                                     width: 3, color: Colors.red),
@@ -121,7 +121,7 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                     padding: const EdgeInsets.all(8.0),
                     child: InputDecorator(
                       decoration: InputDecoration(
-                        labelText: 'location',
+                        labelText: 'location'.tr,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.0),
                         ),
@@ -134,9 +134,9 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                               controller: _locationController,
                               readOnly: true,
                               focusNode: FocusNode(canRequestFocus: false),
-                              decoration: const InputDecoration(
-                                hintText: "location",
-                                suffixIcon: Icon(Icons.arrow_drop_down),
+                              decoration:  InputDecoration(
+                                hintText: "location".tr,
+                                suffixIcon: const Icon(Icons.arrow_drop_down),
                                 // border: OutlineInputBorder(
                                 //   borderSide:
                                 //   const BorderSide(width: 3, color: Colors.red),
@@ -164,8 +164,8 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                             padding: const EdgeInsets.all(8.0),
                             child: TextField(
                               controller: _locationInfoController,
-                              decoration: const InputDecoration(
-                                hintText: "location details",
+                              decoration:  InputDecoration(
+                                hintText: "location_details".tr,
                                 // border: OutlineInputBorder(
                                 //   borderSide: const BorderSide(
                                 //       width: 3, color: Colors.red),
@@ -200,8 +200,8 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                         minimumSize:
                             Size(MediaQuery.of(context).size.width, 55),
                         ),
-                    child: const Text(
-                      "submit",
+                    child: Text(
+                      "submit".tr,
                       style: TextStyle(fontSize: 20),
                     ),
                     onPressed: () async {

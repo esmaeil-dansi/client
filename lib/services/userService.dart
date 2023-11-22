@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:dog_datting_client/dao/StoryDao.dart';
+import 'package:dog_datting_client/db/AdminRequest.dart';
+import 'package:dog_datting_client/db/Advertising.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/AnimalSex.dart';
 import 'package:dog_datting_client/db/AnimalType.dart';
@@ -46,6 +48,36 @@ class UserService {
     return null;
   }
 
+  Future<List<Advertising>> fetchAdvertising() async {
+    var result = <Advertising>[];
+    try {
+      var res = await _httpService.get("/fetchAdvertising");
+      if (res.statusCode == 200) {
+        for (var a in (res.data as List<dynamic>)) {
+          result.add(Advertising.fromJson(a));
+        }
+      }
+    } catch (e) {
+      print(e);
+    }
+    return result;
+  }
+
+  Future<List<AdminRequest>> fetchAdminRequest(String requester) async {
+    var result = <AdminRequest>[];
+    try {
+      var res = await _httpService.get("/fetchRequests/$requester");
+      if (res.statusCode == 200) {
+        for (var a in (res.data as List<dynamic>)) {
+          result.add(AdminRequest.fromJson(a));
+        }
+      }
+    } catch (e) {
+      print(e);
+    }
+    return result;
+  }
+
   Future<String?> getUserName(String userId) async {
     try {
       var res = await _httpService.get("/getUsername/$userId");
@@ -79,14 +111,14 @@ class UserService {
     }
   }
 
-  Future<Animal?> editAnimal(Animal animal) async {
+  Future<bool> editAnimal(Animal animal) async {
     try {
       await _httpService.post("/editAnimal", animal.toJson());
-      return animal;
+      return true;
     } catch (e) {
       print(e);
     }
-    return null;
+    return false;
   }
 
   Future<List<HeathRes>?> fetchHeath(String animalUid) async {
@@ -110,6 +142,28 @@ class UserService {
       }
     }
     return null;
+  }
+
+  Future<bool> submitRequest(int requestId, String uerId) async {
+    try {
+      return (await _httpService.post("/submitRequest/$requestId/$uerId", ''))
+              .statusCode ==
+          200;
+    } catch (e) {
+      print(e);
+    }
+    return false;
+  }
+
+  Future<bool> rejectRequest(int requestId, String uerId) async {
+    try {
+      return (await _httpService.post("/rejectRequest/$requestId/$uerId", ''))
+              .statusCode ==
+          200;
+    } catch (e) {
+      print(e);
+    }
+    return false;
   }
 
   Future<bool> addHeath(Heath heath, String animalUid, String fileUuid) async {
@@ -222,6 +276,22 @@ class UserService {
     return false;
   }
 
+  Future<void> createAdvertisement(
+      Advertising advertising, String sender) async {
+    try {
+      if (advertising.fileUuid.isNotEmpty) {
+        var res = await _fileRepo.uploadFile(advertising.fileUuid);
+        advertising.fileUuid = res!;
+      }
+      await _httpService.post(
+          "/createAdvertising/$sender", advertising.toJson());
+    } catch (e) {
+      if (kDebugMode) {
+        print(e);
+      }
+    }
+  }
+
   Future<void> createNotification(
       Notifications notifications, String sender) async {
     try {
@@ -332,10 +402,28 @@ class UserService {
     return null;
   }
 
+  Future<List<String>?> fetchTopics() async {
+    try {
+      var res = await _httpService.get("/getAllTopics");
+
+      List<String> result = [];
+      for (var g in res.data as List<dynamic>) {
+        result.add(g["name"]);
+      }
+      return result;
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
   Future<bool> editInterests(User user) async {
     try {
       await _httpService.post(
-          "/editInterests/${user.userId}", user.interests ?? [].join(","));
+          "/editInterests/${user.userId}",
+          user.interests != null && user.interests!.isNotEmpty
+              ? user.interests!.join(",")
+              : ",");
       return true;
     } catch (e) {
       print(e);
@@ -368,6 +456,17 @@ class UserService {
     // } catch (e) {
     //   print(e.toString());
     // }
+    return false;
+  }
+
+  Future<bool> createTopic(String topic) async {
+    try {
+      var res = await _httpService.post("/createTopic/$topic", "");
+      return res.statusCode == 200;
+      return true;
+    } catch (e) {
+      print(e);
+    }
     return false;
   }
 }

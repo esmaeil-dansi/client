@@ -9,14 +9,32 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 
-class NewAnimalFirstPage extends StatelessWidget {
+class NewAnimalFirstPage extends StatefulWidget {
+  Animal? animal;
+
+  NewAnimalFirstPage({super.key, this.animal});
+
+  @override
+  State<NewAnimalFirstPage> createState() => _NewAnimalFirstPageState();
+}
+
+class _NewAnimalFirstPageState extends State<NewAnimalFirstPage> {
   final _path = "".obs;
+
   final _nameTextController = TextEditingController();
+
   final _descTextController = TextEditingController();
 
   final _key = GlobalKey<FormState>();
 
-  NewAnimalFirstPage({super.key});
+  @override
+  void initState() {
+    if (widget.animal != null) {
+      _descTextController.text = widget.animal!.description;
+      _nameTextController.text = widget.animal!.name;
+    }
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +54,7 @@ class NewAnimalFirstPage extends StatelessWidget {
         //     ),
         //   ),
         // ),
-        title: const Text("New Animal"),
+        title: Text(widget.animal != null ? "Edit".tr : "New_Animal".tr),
       ),
       body: Stack(
         children: [
@@ -91,7 +109,7 @@ class NewAnimalFirstPage extends StatelessWidget {
                       child: TextFormField(
                         validator: (x) {
                           if (x == null || x.isEmpty) {
-                            return "insert a name";
+                            return "insert_a_name".tr;
                           }
                           return null;
                         },
@@ -99,7 +117,7 @@ class NewAnimalFirstPage extends StatelessWidget {
                         maxLines: 4,
                         minLines: 1,
                         decoration: InputDecoration(
-                          labelText: "name",
+                          labelText: "name".tr,
                           border: OutlineInputBorder(
                             borderSide:
                                 const BorderSide(width: 3, color: Colors.red),
@@ -120,7 +138,7 @@ class NewAnimalFirstPage extends StatelessWidget {
                       maxLines: 4,
                       minLines: 4,
                       decoration: InputDecoration(
-                        labelText: "description",
+                        labelText: "Description".tr,
                         border: OutlineInputBorder(
                           borderSide:
                               const BorderSide(width: 3, color: Colors.red),
@@ -140,22 +158,32 @@ class NewAnimalFirstPage extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                      minimumSize: Size(MediaQuery.of(context).size.width, 55),
-                      // backgroundColor: Colors.green
+                    minimumSize: Size(MediaQuery.of(context).size.width, 55),
+                    // backgroundColor: Colors.green
                   ),
-                  child: const Text(
-                    "Next",
+                  child:  Text(
+                    "Next".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
                     if (_key.currentState?.validate() ?? false) {
+                      if (widget.animal != null) {
+                        widget.animal!.name = _nameTextController.text;
+                        widget.animal!.description = _descTextController.text;
+                        if (_path.value.isNotEmpty) {
+                          widget.animal!.avatarId = _path.value;
+                        }
+                      }
                       Get.to(() => NewAnimalSecondPage(
-                            animal: Animal(
-                                uid: "${GetIt.I.get<AccountRepo>().currentUserId}_${DateTime.now()
-                                        .millisecondsSinceEpoch}",
-                                avatarId: _path.value,
-                                name: _nameTextController.text,
-                                description: _descTextController.text),
+                            isEdit: widget.animal != null,
+                            animal: widget.animal != null
+                                ? widget.animal!
+                                : Animal(
+                                    uid:
+                                        "${GetIt.I.get<AccountRepo>().currentUserId}_${DateTime.now().millisecondsSinceEpoch}",
+                                    avatarId: _path.value,
+                                    name: _nameTextController.text,
+                                    description: _descTextController.text),
                             onSubmit: () {
                               Get.back();
                             },

@@ -21,7 +21,7 @@ class ShopAdapter extends TypeAdapter<Shop> {
       title: fields[1] as String,
       shopId: fields[2] as String,
       description: fields[4] as String,
-      filesId: (fields[3] as List).cast<String>(),
+      avatar: fields[3] as String,
     );
   }
 
@@ -36,7 +36,7 @@ class ShopAdapter extends TypeAdapter<Shop> {
       ..writeByte(2)
       ..write(obj.shopId)
       ..writeByte(3)
-      ..write(obj.filesId)
+      ..write(obj.avatar)
       ..writeByte(4)
       ..write(obj.description);
   }

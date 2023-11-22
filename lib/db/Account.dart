@@ -20,10 +20,14 @@ class Account {
   @HiveField(4)
   String username;
 
+  @HiveField(5)
+  bool isAdmin;
+
   Account(
       {this.id = "",
       this.name = "",
       required this.email,
+      this.isAdmin = false,
       this.username = "",
       this.isLogged = false});
 }

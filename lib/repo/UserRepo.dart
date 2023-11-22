@@ -1,5 +1,9 @@
+import 'package:dog_datting_client/dao/AdminRequestDao.dart';
+import 'package:dog_datting_client/dao/AdvertisingDao.dart';
 import 'package:dog_datting_client/dao/AnimalDao.dart';
 import 'package:dog_datting_client/dao/UserDao.dart';
+import 'package:dog_datting_client/db/AdminRequest.dart';
+import 'package:dog_datting_client/db/Advertising.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/db/Interests.dart';
@@ -17,6 +21,8 @@ class UserRepo {
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _fileRepo = GetIt.I.get<FileRepo>();
   final _animalDao = GetIt.I.get<AnimalDao>();
+  final _advertisementDao = GetIt.I.get<AdvertisingDao>();
+  final _adminReqDao = GetIt.I.get<AdminRequestDao>();
 
   Future<void> fetchCurrentUsrInfo() async {
     try {
@@ -26,6 +32,44 @@ class UserRepo {
       }
     } catch (e) {
       print(e);
+    }
+  }
+
+  Future<void> rejectRequest(AdminRequest adminRequest) async {
+    try {
+      if (await _userService.rejectRequest(
+          adminRequest.id, _accountRepo.currentUserId)) {
+        _adminReqDao.delete(adminRequest.id);
+      }
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<User?> getCurrentUser() => _userDao.get(_accountRepo.currentUserId);
+
+  Future<void> submitRequest(AdminRequest adminRequest) async {
+    try {
+      if (await _userService.submitRequest(
+          adminRequest.id, _accountRepo.currentUserId)) {
+        _adminReqDao.delete(adminRequest.id);
+      }
+    } catch (e) {
+      print(e);
+    }
+  }
+
+  Future<void> fetchAdminRequest() async {
+    var res = await _userService.fetchAdminRequest(_accountRepo.currentUserId);
+    for (var element in res) {
+      _adminReqDao.save(element);
+    }
+  }
+
+  Future<void> fetchAdvertising() async {
+    var res = await _userService.fetchAdvertising();
+    for (var element in res) {
+      _advertisementDao.save(element);
     }
   }
 
@@ -67,6 +111,18 @@ class UserRepo {
     try {
       if (await _userService.deleteGallery(gallery)) {
         await _userDao.deleteGallery(gallery);
+        return true;
+      }
+    } catch (e) {
+      print(e);
+    }
+    return false;
+  }
+
+  Future<bool> editAnimal(Animal animal) async {
+    try {
+      if (await _userService.editAnimal(animal)) {
+        _animalDao.save(animal);
         return true;
       }
     } catch (e) {
@@ -135,6 +191,15 @@ class UserRepo {
     fetchFriends(user);
   }
 
+  Future<void> fetchTopics() async {
+    var res = await _userService.fetchTopics();
+    if (res != null) {
+      res.forEach((element) {
+        _userDao.saveInterests(Interests(name: element));
+      });
+    }
+  }
+
   Future<void> addNewAnimal(Animal animal) async {
     if (animal.avatarId.isNotEmpty) {
       await _fileRepo.saveLocalFile(animal.avatarId);
@@ -178,6 +243,20 @@ class UserRepo {
     }
   }
 
+  Future<bool> createAdvertisement(Advertising advertising) async {
+    try {
+      if (advertising.fileUuid.isNotEmpty) {
+        _fileRepo.saveLocalFile(advertising.fileUuid);
+      }
+      await _userService.createAdvertisement(
+          advertising, _accountRepo.currentUserId);
+      return true;
+    } catch (e) {
+      print(e.toString());
+    }
+    return false;
+  }
+
   Future<void> createNotification(Notifications notifications) async {
     try {
       if (notifications.fileId.isNotEmpty) {
@@ -191,15 +270,15 @@ class UserRepo {
     }
   }
 
-  Future<void> createTopic() async {
-    //todo
+  Future<void> createTopic(String topic) async {
+    if (await _userService.createTopic(topic)) {
+      _userDao.saveInterests(Interests(name: topic));
+    }
   }
 
   Future<void> saveInterests(String s) async {
     _userDao.saveInterests(Interests(name: s));
   }
-
-  Future<List<Interests>?> getAllInterests() => _userDao.getAllInterests();
 
   Stream<List<Gallery>?> watchGallery(String uid) => _userDao.watchGallery(uid);
 
@@ -208,6 +287,8 @@ class UserRepo {
   Future<List<User>?> getAll() => _userDao.getAll();
 
   Stream<List<User>?> watchAll() => _userDao.watchAllUser();
+
+  Stream<List<Interests>?> watchAllInterests() => _userDao.watchInterests();
 
   Stream<List<User>?> watchFriends() => _userDao.watchFriends();
 

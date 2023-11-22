@@ -1,4 +1,6 @@
 import 'package:dog_datting_client/dao/AccountDao.dart';
+import 'package:dog_datting_client/dao/AdminRequestDao.dart';
+import 'package:dog_datting_client/dao/AdvertisingDao.dart';
 import 'package:dog_datting_client/dao/AnimalDao.dart';
 import 'package:dog_datting_client/dao/ChatDao.dart';
 import 'package:dog_datting_client/dao/CommentDao.dart';
@@ -12,6 +14,8 @@ import 'package:dog_datting_client/dao/ShopDao.dart';
 import 'package:dog_datting_client/dao/StoryDao.dart';
 import 'package:dog_datting_client/dao/UserDao.dart';
 import 'package:dog_datting_client/db/Account.dart';
+import 'package:dog_datting_client/db/AdminRequest.dart';
+import 'package:dog_datting_client/db/Advertising.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/AnimalSex.dart';
 import 'package:dog_datting_client/db/AnimalType.dart';
@@ -29,6 +33,8 @@ import 'package:dog_datting_client/db/MessageType.dart';
 import 'package:dog_datting_client/db/Place.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
+import 'package:dog_datting_client/db/Shop.dart';
+import 'package:dog_datting_client/db/ShopItem.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/db/heath/Diary.dart';
@@ -43,7 +49,9 @@ import 'package:dog_datting_client/db/heath/TimeOfDay.dart' as tod;
 import 'package:dog_datting_client/db/heath/Vaccinations.dart';
 import 'package:dog_datting_client/db/heath/VetVisits.dart';
 import 'package:dog_datting_client/db/heath/Weight.dart';
+import 'package:dog_datting_client/models/PlaceType.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:dog_datting_client/repo/I18N.dart';
 import 'package:dog_datting_client/repo/PlaceRepo.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
@@ -51,11 +59,13 @@ import 'package:dog_datting_client/repo/animelRepo.dart';
 import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/repo/messageRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
+import 'package:dog_datting_client/repo/shopRepo.dart';
 import 'package:dog_datting_client/screen/lodingPage.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:dog_datting_client/services/accountService.dart';
 import 'package:dog_datting_client/services/doctorService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
+import 'package:dog_datting_client/services/shopService.dart';
 import 'package:dog_datting_client/services/firebaseService.dart';
 import 'package:dog_datting_client/services/messageService.dart';
 import 'package:dog_datting_client/services/notificationService.dart';
@@ -72,9 +82,12 @@ import 'package:hive_flutter/adapters.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'dart:async';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:rxdart/rxdart.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences s = await SharedPreferences.getInstance();
+  var localeCode = s.getString(LOCALE);
   WidgetsFlutterBinding.ensureInitialized();
   if (GetPlatform.isAndroid) {
     await Firebase.initializeApp(
@@ -83,11 +96,11 @@ void main() async {
   await setupDI();
 
   runApp(GetMaterialApp(
+      translations: I18N(),
       debugShowMaterialGrid: false,
       theme: FlexThemeData.light(scheme: FlexScheme.green),
-      // The Mandy red, dark theme.
       darkTheme: FlexThemeData.dark(scheme: FlexScheme.blumineBlue),
-      // Use dark or light theme based on system setting.
+      locale: Locale(localeCode ?? 'en'),
       themeMode: Get.isDarkMode ? ThemeMode.dark : ThemeMode.light,
       debugShowCheckedModeBanner: false,
       home: const LoadingPage()));
@@ -97,6 +110,7 @@ Future<void> setupDI() async {
   await Hive.initFlutter("DogDatting/db");
   Hive.registerAdapter(AnimalAdapter());
   Hive.registerAdapter(AnimalTypeAdapter());
+  Hive.registerAdapter(ShopAdapter());
   Hive.registerAdapter(UserAdapter());
   Hive.registerAdapter(AccountAdapter());
   Hive.registerAdapter(FileInfoAdapter());
@@ -108,6 +122,7 @@ Future<void> setupDI() async {
   Hive.registerAdapter(ChatAdapter());
   Hive.registerAdapter(DoctorAdapter());
   Hive.registerAdapter(StoryAdapter());
+  Hive.registerAdapter(PlaceTypeAdapter());
   Hive.registerAdapter(LocationAdapter());
   Hive.registerAdapter(AnimalSexAdapter());
   Hive.registerAdapter(GalleryAdapter());
@@ -127,6 +142,9 @@ Future<void> setupDI() async {
   Hive.registerAdapter(VetVisitsAdapter());
   Hive.registerAdapter(WeightAdapter());
   Hive.registerAdapter(tod.TimeOfDayAdapter());
+  Hive.registerAdapter(AdminRequestAdapter());
+  Hive.registerAdapter(AdvertisingAdapter());
+  Hive.registerAdapter(ShopItemAdapter());
 
   GetIt.I.registerSingleton<DoctorDao>(DoctorDao());
   GetIt.I.registerSingleton<PlaceDao>(PlaceDao());
@@ -137,6 +155,8 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<MessageDao>(MessageDao());
   GetIt.I.registerSingleton<PostDao>(PostDao());
   GetIt.I.registerSingleton<AccountDao>(AccountDao());
+  GetIt.I.registerSingleton<AdvertisingDao>(AdvertisingDao());
+  GetIt.I.registerSingleton<AdminRequestDao>(AdminRequestDao());
   GetIt.I.registerSingleton<FileInfoDao>(FileInfoDao());
   GetIt.I.registerSingleton<ShopDao>(ShopDao());
   GetIt.I.registerSingleton<CommentDao>(CommentDao());
@@ -151,6 +171,7 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<FileService>(FileService());
   GetIt.I.registerSingleton<FileRepo>(FileRepo());
   GetIt.I.registerSingleton<UserService>(UserService());
+  GetIt.I.registerSingleton<ShopService>(ShopService());
 
   GetIt.I.registerSingleton<DoctorService>(DoctorService());
   GetIt.I.registerSingleton<LocationUtils>(LocationUtils());
@@ -159,6 +180,7 @@ Future<void> setupDI() async {
 
   GetIt.I.registerSingleton<PostRepo>(PostRepo());
   GetIt.I.registerSingleton<PlaceRepo>(PlaceRepo());
+  GetIt.I.registerSingleton<ShopRepo>(ShopRepo());
 
   GetIt.I.registerSingleton<UserRepo>(UserRepo());
   GetIt.I.registerSingleton<AnimalRepo>(AnimalRepo());

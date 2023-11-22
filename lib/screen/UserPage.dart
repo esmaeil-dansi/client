@@ -5,6 +5,7 @@ import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:dog_datting_client/screen/PostUi.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 
 class UserPage extends StatefulWidget {
@@ -13,11 +14,11 @@ class UserPage extends StatefulWidget {
   @override
   State<UserPage> createState() => _UserPageState();
 
-  UserPage({required this.userId});
+  const UserPage({super.key, required this.userId});
 }
 
 class _UserPageState extends State<UserPage> {
-  var _postRepo = GetIt.I.get<PostRepo>();
+  final _postRepo = GetIt.I.get<PostRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -33,14 +34,14 @@ class _UserPageState extends State<UserPage> {
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white70,
-                    side: BorderSide(color: Colors.black)),
+                    side: const BorderSide(color: Colors.black)),
                 onPressed: () {
                   Navigator.of(context).push(MaterialPageRoute(
                       builder: (c) => ChatPage(chatId: widget.userId)));
                 },
-                child: Text(
-                  "send message",
-                  style: TextStyle(color: Colors.black),
+                child:  Text(
+                  "send_message".tr,
+                  style: const TextStyle(color: Colors.black),
                 ),
               ),
             ),

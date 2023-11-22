@@ -20,6 +20,7 @@ class AccountAdapter extends TypeAdapter<Account> {
       id: fields[0] as String,
       name: fields[1] as String,
       email: fields[2] as String,
+      isAdmin: fields[5] as bool,
       username: fields[4] as String,
       isLogged: fields[3] as bool,
     );
@@ -28,7 +29,7 @@ class AccountAdapter extends TypeAdapter<Account> {
   @override
   void write(BinaryWriter writer, Account obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -38,7 +39,9 @@ class AccountAdapter extends TypeAdapter<Account> {
       ..writeByte(3)
       ..write(obj.isLogged)
       ..writeByte(4)
-      ..write(obj.username);
+      ..write(obj.username)
+      ..writeByte(5)
+      ..write(obj.isAdmin);
   }
 
   @override

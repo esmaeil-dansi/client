@@ -1,10 +1,8 @@
-import 'dart:io';
-
-import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
 import 'package:dog_datting_client/repo/postRepo.dart';
 import 'package:dog_datting_client/screen/UserPage.dart';
+import 'package:dog_datting_client/screen/shared/ImageUI.dart';
+import 'package:dog_datting_client/screen/shared/loader.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
@@ -12,7 +10,6 @@ import 'package:dog_datting_client/screen/CommentsPage.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:get/get.dart';
 import 'CircleAvatar.dart';
 
@@ -33,8 +30,6 @@ class PostUi extends StatelessWidget {
       this.showAvatar = true,
       this.showComment = true});
 
-  final _fileRepo = GetIt.I.get<FileRepo>();
-  final _postDao = GetIt.I.get<PostDao>();
   final _postRepo = GetIt.I.get<PostRepo>();
   final _locationUtils = GetIt.I.get<LocationUtils>();
 
@@ -54,26 +49,10 @@ class PostUi extends StatelessWidget {
                         autoPlayInterval: 4000,
                         isLoop: true,
                         children: post.fileUuids
-                            .map((e) => ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: FutureBuilder<File?>(
-                                  future: _fileRepo.getFile(e),
-                                  builder: (c, f) {
-                                    if (f.hasData && f.data != null) {
-                                      return LimitedBox(
-                                        maxWidth: 350,
-                                        child: Image(
-                                          image: Image.file(f.data!).image,
-                                          fit: BoxFit.fill,
-                                        ),
-                                      );
-                                    }
-                                    return _buildLoader();
-                                  },
-                                )))
+                            .map((e) => ImageUi(fileUid: e))
                             .toList(),
                       )
-                    : _buildLoader(),
+                    : buildLoader(),
               ),
               if (showAvatar)
                 Positioned(
@@ -147,7 +126,7 @@ class PostUi extends StatelessWidget {
                       },
                     ),
                     IconButton(
-                      tooltip: "comment",
+                      tooltip: "comment".tr,
                       icon: const Icon(CupertinoIcons.chat_bubble_2),
                       onPressed: () {
                         Navigator.of(context).push(MaterialPageRoute(
@@ -179,34 +158,29 @@ class PostUi extends StatelessWidget {
               children: [
                 if (showComment)
                   SizedBox(
-                    width: MediaQuery.of(context).size.width / 2,
+                    width: MediaQuery.of(context).size.width * 2 / 3,
                     child: Text(
-                      post.description,
-                      overflow: TextOverflow.ellipsis,
+                      post.topics.join(","),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w300),
+                      overflow: TextOverflow.clip,
                     ),
                   ),
-                Text("likes\t${post.likesCount.toString()}"),
+                Text("${"likes".tr}\t${post.likesCount.toString()}"),
               ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width * 2 / 3,
+              child: Text(
+                post.description,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           )
         ],
-      ),
-    );
-  }
-
-  Widget _buildLoader() {
-    return Shimmer.fromColors(
-      baseColor: Colors.blueGrey,
-      highlightColor: Colors.blueGrey.shade100,
-      child: Container(
-        decoration: BoxDecoration(
-            color: Colors.blueGrey, borderRadius: BorderRadius.circular(15)),
-        width: 350.0,
-        height: 200.0,
-        child: SizedBox(
-          width: 350.0,
-          height: 200.0,
-        ),
       ),
     );
   }

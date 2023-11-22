@@ -71,7 +71,7 @@ class _PlacesPageState extends State<PlacesPage> {
                   child: TextFormField(
                     controller: _textController,
                     decoration: InputDecoration(
-                        label: const Text("search"),
+                        label:  Text("search".tr),
                         border: OutlineInputBorder(
                           borderSide: const BorderSide(
                               width: 3, color: Colors.red),

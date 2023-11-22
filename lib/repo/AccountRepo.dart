@@ -12,6 +12,7 @@ class AccountRepo {
   final _accountService = GetIt.I.get<AccountService>();
 
   String currentUserId = '';
+  bool isAdmin = false;
 
   Future<bool> singingByEmail(
       {required String email,
@@ -60,6 +61,7 @@ class AccountRepo {
   Future<bool> isLogin() async {
     var account = await _accountDao.getAccount();
     currentUserId = account?.id ?? '';
+    isAdmin = account?.isAdmin??false;
     if (currentUserId.isNotEmpty) {
       GetIt.I
           .get<UserRepo>()
@@ -76,8 +78,11 @@ class AccountRepo {
     if (res != null) {
       if (res.statusCode == 200 && res.data != null) {
         currentUserId = res.data["id"].toString();
+        isAdmin = res.data['admin'] as bool;
+        //todo
         _accountDao.save(Account(
             email: email,
+            isAdmin: res.data['admin'],
             username: res.data["username"],
             name: res.data["name"],
             isLogged: true,

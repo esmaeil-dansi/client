@@ -141,7 +141,7 @@ class _ProfilePageState extends State<ProfilePage>
                       child: Directionality(
                         textDirection: TextDirection.rtl,
                         child: FloatingActionButton.extended(
-                            label: const Text("change profile"),
+                            label: Text("change profile".tr),
                             onPressed: () {
                               _animate();
                               _currIndex.update((val) {
@@ -169,7 +169,7 @@ class _ProfilePageState extends State<ProfilePage>
                       child: Directionality(
                         textDirection: TextDirection.rtl,
                         child: FloatingActionButton.extended(
-                            label: const Text("Add photo to gallery"),
+                            label: Text("Add_photo_to_gallery".tr),
                             onPressed: () {
                               _animate();
                               _currIndex.update((val) {
@@ -217,7 +217,6 @@ class _ProfilePageState extends State<ProfilePage>
         controller: _scrollController,
         slivers: <Widget>[
           SliverAppBar(
-              leading: const SizedBox.shrink(),
               pinned: false,
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(25.0),
@@ -324,8 +323,8 @@ class _ProfilePageState extends State<ProfilePage>
                                     height: 10,
                                   ),
                                   _buildSection(
-                                      title: "My Animal",
-                                      buttonText: "add",
+                                      title: "My_Animal".tr,
+                                      buttonText: "Add".tr,
                                       body: StreamBuilder<List<Animal>?>(
                                           stream: _animalRepo.watchMyAnimal(),
                                           builder: (c, as) {
@@ -349,15 +348,15 @@ class _ProfilePageState extends State<ProfilePage>
                                               height: 60,
                                               width: double.infinity,
                                               decoration: BoxDecoration(
-                                                color: Colors.white,
+                                                color: Get.theme.focusColor,
                                                 border: Border.all(
-                                                    color: Colors.black),
+                                                    color: Get.theme.cardColor),
                                                 borderRadius:
                                                     BorderRadius.circular(10),
                                               ),
-                                              child: const Center(
+                                              child: Center(
                                                   child: Text(
-                                                "you not have animal",
+                                                "you_not_have_animal".tr,
                                               )),
                                             );
                                           }),
@@ -366,8 +365,8 @@ class _ProfilePageState extends State<ProfilePage>
                                       onTap: () =>
                                           Get.to(() => NewAnimalFirstPage())),
                                   _buildSection(
-                                      title: "About me",
-                                      buttonText: "Edit",
+                                      title: "About_me".tr,
+                                      buttonText: "Edit".tr,
                                       body: Container(
                                         height: 60,
                                         width: double.infinity,
@@ -385,13 +384,11 @@ class _ProfilePageState extends State<ProfilePage>
                                                     const EdgeInsets.all(8.0),
                                                 child: Text(
                                                   user.info!,
-
                                                 ),
                                               )
-                                            : const Center(
+                                            : Center(
                                                 child: Text(
-                                                "your description",
-
+                                                "your_description".tr,
                                               )),
                                       ),
                                       iconData: Icons.edit,
@@ -403,8 +400,8 @@ class _ProfilePageState extends State<ProfilePage>
                                           _accountRepo.currentUserId),
                                       builder: (context, snapshot) {
                                         return _buildSection(
-                                            title: "My gallery",
-                                            buttonText: "Add a photo",
+                                            title: "My_gallery".tr,
+                                            buttonText: "Add_a_photo".tr,
                                             body: snapshot.hasData &&
                                                     snapshot.data != null &&
                                                     snapshot.data!.isNotEmpty
@@ -435,10 +432,10 @@ class _ProfilePageState extends State<ProfilePage>
                                                           BorderRadius.circular(
                                                               10),
                                                     ),
-                                                    child: const Center(
+                                                    child: Center(
                                                         child: Text(
-                                                      "your gallery is empty",
-
+                                                      "your_gallery_is_empty"
+                                                          .tr,
                                                     )),
                                                   ),
                                             iconData: Icons.camera_alt,
@@ -447,8 +444,8 @@ class _ProfilePageState extends State<ProfilePage>
                                             });
                                       }),
                                   _buildSection(
-                                      title: "My friends",
-                                      buttonText: "Add a friends",
+                                      title: "My_friends".tr,
+                                      buttonText: "Add_a_friends".tr,
                                       body: StreamBuilder<List<User>?>(
                                           stream: _userRepo.watchFriends(),
                                           builder: (c, as) {
@@ -469,8 +466,12 @@ class _ProfilePageState extends State<ProfilePage>
                                                       const EdgeInsets.all(8.0),
                                                   child: LimitedBox(
                                                     maxHeight: 100,
-                                                    child: ListView.builder(
-                                                        shrinkWrap: true,
+                                                    child: GridView.builder(
+                                                        gridDelegate:
+                                                            const SliverGridDelegateWithFixedCrossAxisCount(
+                                                          crossAxisCount: 2,
+                                                          childAspectRatio: 4,
+                                                        ),
                                                         itemCount:
                                                             as.data!.length,
                                                         itemBuilder:
@@ -492,9 +493,9 @@ class _ProfilePageState extends State<ProfilePage>
                                                 borderRadius:
                                                     BorderRadius.circular(10),
                                               ),
-                                              child: const Center(
+                                              child: Center(
                                                   child: Text(
-                                                "you not have friend",
+                                                "you_not_have_friend".tr,
                                               )),
                                             );
                                           }),
@@ -502,8 +503,8 @@ class _ProfilePageState extends State<ProfilePage>
                                       onTap: () =>
                                           Get.to(() => const AddFriendPage())),
                                   _buildSection(
-                                      title: "My interests",
-                                      buttonText: "Edit",
+                                      title: "My_interests".tr,
+                                      buttonText: "Edit".tr,
                                       body: user.interests?.isNotEmpty ?? false
                                           ? Container(
                                               decoration: BoxDecoration(
@@ -518,12 +519,40 @@ class _ProfilePageState extends State<ProfilePage>
                                                     const EdgeInsets.all(8.0),
                                                 child: LimitedBox(
                                                   maxHeight: 100,
-                                                  child: ListView.builder(
+                                                  child: GridView.builder(
+                                                      gridDelegate:
+                                                          const SliverGridDelegateWithFixedCrossAxisCount(
+                                                        crossAxisCount: 2,
+                                                        childAspectRatio: 4,
+                                                      ),
                                                       itemCount: user
-                                                          .interests!.length,
+                                                          .interests?.length,
                                                       itemBuilder: (c, index) {
-                                                        return Text(user
-                                                            .interests![index]);
+                                                        return Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                      3),
+                                                          child: Container(
+                                                            decoration:
+                                                                BoxDecoration(
+                                                              color:Get.theme.focusColor,
+                                                              border: Border.all(
+                                                                  color: Colors
+                                                                      .black),
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          7),
+                                                            ),
+                                                            child: Center(
+                                                              child: Text(
+                                                                  user.interests![
+                                                                      index]),
+                                                            ),
+                                                          ),
+                                                        );
                                                       }),
                                                 ),
                                               ),
@@ -538,9 +567,9 @@ class _ProfilePageState extends State<ProfilePage>
                                                 borderRadius:
                                                     BorderRadius.circular(10),
                                               ),
-                                              child: const Center(
+                                              child: Center(
                                                   child: Text(
-                                                "you not have interests",
+                                                "you_not_have_interests".tr,
                                                 // style: TextStyle(
                                                 //     color: Colors.black26),
                                               )),
@@ -550,8 +579,8 @@ class _ProfilePageState extends State<ProfilePage>
                                             user: user,
                                           ))),
                                   _buildSection(
-                                      title: "My posts",
-                                      buttonText: "Add new post",
+                                      title: "My_posts".tr,
+                                      buttonText: "Add_new_post".tr,
                                       body: StreamBuilder<List<Post>?>(
                                           stream: _postRepo.watchMyPosts(
                                               _accountRepo.currentUserId),
@@ -584,10 +613,9 @@ class _ProfilePageState extends State<ProfilePage>
                                                 borderRadius:
                                                     BorderRadius.circular(10),
                                               ),
-                                              child: const Center(
+                                              child: Center(
                                                   child: Text(
-                                                "you not have a post",
-
+                                                "you_not_have_a_post".tr,
                                               )),
                                             );
                                           }),
@@ -741,7 +769,7 @@ class _ProfilePageState extends State<ProfilePage>
             Container(
               decoration: BoxDecoration(
                 // color: Colors.white,
-                border: Border.all(color:Get.theme.primaryColor),
+                border: Border.all(color: Get.theme.primaryColor),
                 borderRadius: BorderRadius.circular(7),
               ),
               child: Padding(
@@ -759,7 +787,10 @@ class _ProfilePageState extends State<ProfilePage>
                     Text(
                       user.name ?? "",
                       style: const TextStyle(fontSize: 16),
-                    ) ,SizedBox(width: 10,)
+                    ),
+                    SizedBox(
+                      width: 10,
+                    )
                   ],
                 ),
               ),

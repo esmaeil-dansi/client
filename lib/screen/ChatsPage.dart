@@ -33,7 +33,7 @@ class _ChatsPageState extends State<ChatsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Chats"),
+        title:  Text("Chats".tr),
       ),
       body: Center(
         child: StreamBuilder<List<Chat>>(
@@ -125,7 +125,7 @@ class _ChatsPageState extends State<ChatsPage> {
                     );
                   });
             }
-            return Text("Empty");
+            return Text("Empty".tr);
           },
         ),
       ),

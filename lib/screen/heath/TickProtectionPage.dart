@@ -59,7 +59,7 @@ class TickProtectionPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                    const Text("not have a tickprotection !"),
+                    Text("not_have_a_tickprotection".tr),
                   ],
                 );
               }),
@@ -71,8 +71,8 @@ class TickProtectionPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add tick protection",
+                  child:  Text(
+                    "Add_tick_protection".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {

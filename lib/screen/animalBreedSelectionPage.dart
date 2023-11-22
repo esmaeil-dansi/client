@@ -70,9 +70,9 @@ class _StateSelectionPageState extends State<AnimalBreedSelectionPage> {
           controller: _textEditingController,
           style: const TextStyle(color: Colors.white),
           cursorColor: Colors.white,
-          decoration: const InputDecoration(
-            hintText: 'Search...',
-            hintStyle: TextStyle(color: Colors.white54),
+          decoration: InputDecoration(
+            hintText: '${'search'.tr}...',
+            hintStyle: const TextStyle(color: Colors.white54),
             border: InputBorder.none,
           ),
           onChanged: (value) {

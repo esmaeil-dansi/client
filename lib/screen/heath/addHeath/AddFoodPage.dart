@@ -39,7 +39,7 @@ class AddFoodPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Add food"),
+        title: Text("Add_food".tr),
       ),
       body: Stack(
         children: [
@@ -50,7 +50,7 @@ class AddFoodPage extends StatelessWidget {
                 children: [
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'food',
+                      labelText: 'food'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -63,12 +63,12 @@ class AddFoodPage extends StatelessWidget {
                             child: DropdownButtonFormField<FoodType>(
                               validator: (c) {
                                 if (c == null) {
-                                  return "select one";
+                                  return "select_one".tr;
                                 }
                                 return null;
                               },
-                              decoration: const InputDecoration(
-                                labelText: "group",
+                              decoration: InputDecoration(
+                                labelText: "group".tr,
                               ),
                               items: FoodType.values
                                   .map((e) => DropdownMenuItem<FoodType>(
@@ -87,7 +87,7 @@ class AddFoodPage extends StatelessWidget {
                           ),
                           TextField(
                             controller: _nameController,
-                            decoration: const InputDecoration(hintText: "name"),
+                            decoration: InputDecoration(hintText: "name".tr),
                           )
                         ],
                       ),
@@ -98,7 +98,7 @@ class AddFoodPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Feeding plan',
+                      labelText: 'Feeding_plan'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -110,10 +110,10 @@ class AddFoodPage extends StatelessWidget {
                           Center(
                               child: TextField(
                             controller: _birthController,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                                 suffix: Icon(CupertinoIcons.time),
                                 //icon of text field
-                                labelText: "date" //label text of field
+                                labelText: "Date".tr //label text of field
                                 ),
                             readOnly: true,
                             //set it true, so that user will not able to edit text
@@ -159,7 +159,7 @@ class AddFoodPage extends StatelessWidget {
                                 children: [
                                   Row(
                                     children: [
-                                      const Text("one time"),
+                                      Text("one_time".tr),
                                       const SizedBox(
                                         width: 10,
                                       ),
@@ -178,7 +178,7 @@ class AddFoodPage extends StatelessWidget {
                                   ),
                                   Row(
                                     children: [
-                                      const Text("Daily"),
+                                      Text("Daily".tr),
                                       const SizedBox(
                                         width: 10,
                                       ),
@@ -229,14 +229,18 @@ class AddFoodPage extends StatelessWidget {
                                         children: [
                                           Text(
                                             _reminder.value
-                                                ? "Turn off reminder"
-                                                : "Turn on reminder",
+                                                ? "Turn_off_reminder".tr
+                                                : "Turn_on_reminder".tr,
                                             style: const TextStyle(
                                                 color: Colors.black),
                                           ),
                                           Icon(
-                                            ! _reminder.value?Icons.alarm:Icons.alarm_off_sharp,
-                                            color: !_reminder.value? Colors.green:Colors.black,
+                                            !_reminder.value
+                                                ? Icons.alarm
+                                                : Icons.alarm_off_sharp,
+                                            color: !_reminder.value
+                                                ? Colors.green
+                                                : Colors.black,
                                           ),
                                         ],
                                       ),
@@ -301,14 +305,14 @@ class AddFoodPage extends StatelessWidget {
                                                   _timeOfDays.add(tod.TimeOfDay(
                                                       hour: 12, minute: 00));
                                                 },
-                                                child: const Row(
+                                                child: Row(
                                                   children: [
                                                     Icon(Icons
                                                         .add_circle_outline),
                                                     SizedBox(
                                                       width: 5,
                                                     ),
-                                                    Text("Add time")
+                                                    Text("Add_time".tr)
                                                   ],
                                                 ))
                                           ],
@@ -327,7 +331,7 @@ class AddFoodPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Feed amount',
+                      labelText: 'Feed_amount'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -350,7 +354,7 @@ class AddFoodPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Note',
+                      labelText: 'Note'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -438,8 +442,9 @@ class AddFoodPage extends StatelessWidget {
                                                                           AppBar(),
                                                                       body:
                                                                           Padding(
-                                                                        padding:
-                                                                            const EdgeInsets.all(8.0),
+                                                                        padding: const EdgeInsets
+                                                                            .all(
+                                                                            8.0),
                                                                         child:
                                                                             Image(
                                                                           image:
@@ -490,8 +495,9 @@ class AddFoodPage extends StatelessWidget {
                                                     .size
                                                     .height /
                                                 2,
-                                            child: const Center(
-                                                child: Text("not have image")),
+                                            child: Center(
+                                                child:
+                                                    Text("not_have_image".tr)),
                                           ),
                                   ))
                             ],
@@ -516,8 +522,8 @@ class AddFoodPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add food",
+                  child: Text(
+                    "Add_food".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {

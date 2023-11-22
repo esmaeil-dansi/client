@@ -47,14 +47,14 @@ class _LoginPageState extends State<LoginPage> {
                     userType: LoginUserType.name,
                     fieldValidator: (_) {
                       if (_ == null || _.isEmpty) {
-                        return "select a name";
+                        return "select_a_name".tr;
                       }
                       _name = _;
                       return null;
                     },
-                    displayName: "name"),
+                    displayName: "name".tr),
                 UserFormField(
-                    keyName: "username",
+                    keyName: "username".tr,
                     defaultValue: "",
                     userType: LoginUserType.name,
                     fieldValidator: (_) {
@@ -65,7 +65,7 @@ class _LoginPageState extends State<LoginPage> {
                       _username = _;
                       return null;
                     },
-                    displayName: "username"),
+                    displayName: "username".tr),
               ],
               title: 'dog date',
               // logo: ClipRRect( child: AssetImage(

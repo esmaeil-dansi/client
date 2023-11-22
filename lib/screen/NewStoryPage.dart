@@ -6,8 +6,7 @@ import 'package:dog_datting_client/db/Doctor.dart';
 import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/I18N.dart';
-import 'package:dog_datting_client/services/doctorService.dart';
+import 'package:get/get.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -27,7 +26,6 @@ class NewStoryPage extends StatefulWidget {
 class _NewStoryPageState extends State<NewStoryPage> {
   final BehaviorSubject<String> _selectedFilePaths = BehaviorSubject.seeded("");
   final BehaviorSubject<bool> _startUploadPost = BehaviorSubject.seeded(false);
-  final _i18n = GetIt.I.get<I18N>();
 
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _userService = GetIt.I.get<UserService>();
@@ -45,7 +43,7 @@ class _NewStoryPageState extends State<NewStoryPage> {
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(_i18n.get("new story")),
+        title: Text("New story".tr),
       ),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -170,7 +168,7 @@ class _NewStoryPageState extends State<NewStoryPage> {
                                   );
                                 }
                                 return Text(
-                                  _i18n.get("Submit"),
+                                  "Submit".tr,
                                   style: const TextStyle(fontSize: 18),
                                 );
                               })),

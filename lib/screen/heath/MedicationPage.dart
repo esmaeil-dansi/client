@@ -58,7 +58,7 @@ class MedicationPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                    const Text("not have a medication !"),
+                     Text("not_have_a_medication".tr),
                   ],
                 );
               }),
@@ -70,8 +70,8 @@ class MedicationPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add medication",
+                  child:  Text(
+                    "Add_medication".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
@@ -104,7 +104,7 @@ class MedicationPage extends StatelessWidget {
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [const Text("amount : "), Text(m.dosage)],
+                children: [ Text("amount".tr+ ":"), Text(m.dosage)],
               ),
               Text(m.note),
               Expanded(

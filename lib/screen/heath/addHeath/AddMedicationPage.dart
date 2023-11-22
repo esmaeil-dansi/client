@@ -42,7 +42,7 @@ class AddMedicationPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Add medication"),
+        title: Text("Add medication".tr),
       ),
       body: Stack(
         children: [
@@ -53,14 +53,14 @@ class AddMedicationPage extends StatelessWidget {
                 children: [
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Medication name',
+                      labelText: 'Medication_name'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
                     ),
                     child: TextField(
                       controller: _nameController,
-                      decoration: const InputDecoration(hintText: "name"),
+                      decoration: InputDecoration(hintText: "name".tr),
                     ),
                   ),
                   const SizedBox(
@@ -68,7 +68,7 @@ class AddMedicationPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Frequency',
+                      labelText: 'Frequency'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -80,11 +80,11 @@ class AddMedicationPage extends StatelessWidget {
                           Center(
                               child: TextField(
                             controller: _birthController,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                                 suffix: Icon(CupertinoIcons.time),
                                 //icon of text field
                                 labelText:
-                                    "first intake on" //label text of field
+                                    "first_intake_on".tr //label text of field
                                 ),
                             readOnly: true,
                             //set it true, so that user will not able to edit text
@@ -130,7 +130,7 @@ class AddMedicationPage extends StatelessWidget {
                                 children: [
                                   Row(
                                     children: [
-                                      const Text("One time"),
+                                      Text("one_time".tr),
                                       const SizedBox(
                                         width: 10,
                                       ),
@@ -149,7 +149,7 @@ class AddMedicationPage extends StatelessWidget {
                                   ),
                                   Row(
                                     children: [
-                                      const Text("Serveral time"),
+                                      Text("Serveral_time".tr),
                                       const SizedBox(
                                         width: 10,
                                       ),
@@ -195,14 +195,18 @@ class AddMedicationPage extends StatelessWidget {
                                         children: [
                                           Text(
                                             _reminder.value
-                                                ? "Turn off reminder"
-                                                : "Turn on reminder",
+                                                ? "Turn_off_reminder"
+                                                : "Turn_on_reminder",
                                             style: const TextStyle(
                                                 color: Colors.black),
                                           ),
-                                           Icon(
-                                           ! _reminder.value?Icons.alarm:Icons.alarm_off_sharp,
-                                            color: !_reminder.value? Colors.green:Colors.black,
+                                          Icon(
+                                            !_reminder.value
+                                                ? Icons.alarm
+                                                : Icons.alarm_off_sharp,
+                                            color: !_reminder.value
+                                                ? Colors.green
+                                                : Colors.black,
                                           ),
                                         ],
                                       ),
@@ -264,7 +268,7 @@ class AddMedicationPage extends StatelessWidget {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.end,
                                       children: [
-                                        Text("for"),
+                                        Text("for".tr),
                                         SizedBox(
                                           width: 6,
                                         ),
@@ -298,7 +302,7 @@ class AddMedicationPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Dosage',
+                      labelText: 'Dosage'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -313,7 +317,7 @@ class AddMedicationPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Note',
+                      labelText: 'Note'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -397,8 +401,9 @@ class AddMedicationPage extends StatelessWidget {
                                                                           AppBar(),
                                                                       body:
                                                                           Padding(
-                                                                        padding:
-                                                                            const EdgeInsets.all(8.0),
+                                                                        padding: const EdgeInsets
+                                                                            .all(
+                                                                            8.0),
                                                                         child:
                                                                             Image(
                                                                           image:
@@ -449,8 +454,9 @@ class AddMedicationPage extends StatelessWidget {
                                                     .size
                                                     .height /
                                                 2,
-                                            child: const Center(
-                                                child: Text("not have image")),
+                                            child: Center(
+                                                child:
+                                                    Text("not_have_image".tr)),
                                           ),
                                   ))
                             ],
@@ -475,8 +481,8 @@ class AddMedicationPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add medication",
+                  child: Text(
+                    "Add_medication".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {

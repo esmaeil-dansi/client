@@ -2,10 +2,9 @@ import 'dart:io';
 
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Place.dart';
-import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/models/GermanCity.dart';
+import 'package:dog_datting_client/models/PlaceType.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/I18N.dart';
 import 'package:dog_datting_client/repo/PlaceRepo.dart';
 import 'package:dog_datting_client/screen/stateSelectionPage.dart';
 import 'package:dog_datting_client/utils/AttachLoation.dart';
@@ -31,9 +30,8 @@ class _NewPlacePageState extends State<NewPlacePage> {
   final BehaviorSubject<List<String>> _selectedFilePaths =
       BehaviorSubject.seeded([]);
   final BehaviorSubject<bool> _startUploadPost = BehaviorSubject.seeded(false);
-  final _i18n = GetIt.I.get<I18N>();
 
-  final getx.Rx<LatLng> _locationInfo = LatLng(0.0, 0.0).obs;
+  final getx.Rx<LatLng> _locationInfo = const LatLng(0.0, 0.0).obs;
   Coords? coords;
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _placeRepo = GetIt.I.get<PlaceRepo>();
@@ -42,31 +40,31 @@ class _NewPlacePageState extends State<NewPlacePage> {
   final _descriptionTextController = TextEditingController();
   final _nameTextController = TextEditingController();
 
-  PostType postType = PostType.SALE;
+  final _type = PlaceType.ALL.obs;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: FractionalOffset(0.0, 0.0),
-              end: FractionalOffset(1.0, 1.0),
-              colors: <Color>[
-                Colors.deepPurple.shade400,
-                Colors.blue,
-              ],
-              stops: <double>[0.0, 1.0],
-              tileMode: TileMode.decal,
-            ),
-          ),
-        ),
+        // flexibleSpace: Container(
+        //   decoration: BoxDecoration(
+        //     gradient: LinearGradient(
+        //       begin: FractionalOffset(0.0, 0.0),
+        //       end: FractionalOffset(1.0, 1.0),
+        //       colors: <Color>[
+        //         Colors.deepPurple.shade400,
+        //         Colors.blue,
+        //       ],
+        //       stops: <double>[0.0, 1.0],
+        //       tileMode: TileMode.decal,
+        //     ),
+        //   ),
+        // ),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(_i18n.get("New Place")),
+        title: Text("New_Place".tr),
       ),
       body: Stack(
         children: [
@@ -81,7 +79,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                     controller: _nameTextController,
                     minLines: 1,
                     decoration: InputDecoration(
-                      labelText: "name",
+                      labelText: "name".tr,
                       border: OutlineInputBorder(
                         borderSide:
                             const BorderSide(width: 3, color: Colors.red),
@@ -99,7 +97,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                     controller: _descriptionTextController,
                     maxLength: 500,
                     decoration: InputDecoration(
-                      labelText: "description...",
+                      labelText: "description".tr,
                       border: OutlineInputBorder(
                         borderSide:
                             const BorderSide(width: 3, color: Colors.red),
@@ -108,12 +106,48 @@ class _NewPlacePageState extends State<NewPlacePage> {
                       ),
                     ),
                   ),
+                  SizedBox(
+                    height: 10,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: DropdownButtonFormField<PlaceType>(
+                      validator: (c) {
+                        if (c == null) {
+                          return "select_one".tr;
+                        }
+                      },
+                      decoration: InputDecoration(
+                        labelText: "Accepted".tr,
+                        border: OutlineInputBorder(
+                          borderSide:
+                              const BorderSide(width: 3, color: Colors.red),
+                          //<-- SEE HERE
+                          borderRadius: BorderRadius.circular(10.0),
+                        ),
+                      ),
+                      items: PlaceType.values
+                          .map((e) => DropdownMenuItem<PlaceType>(
+                                value: e,
+                                child: Text(e.name),
+                              ))
+                          .toList(),
+                      onChanged: (value) {
+                        _type.update((val) {
+                          _type.value = value!;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
                   TextFormField(
                     controller: _locationController,
                     readOnly: true,
                     focusNode: FocusNode(canRequestFocus: false),
                     decoration: InputDecoration(
-                      labelText: "location",
+                      labelText: "location".tr,
                       suffixIcon: const Icon(Icons.arrow_drop_down),
                       border: OutlineInputBorder(
                         borderSide:
@@ -136,7 +170,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'map',
+                      labelText: 'map'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -325,8 +359,8 @@ class _NewPlacePageState extends State<NewPlacePage> {
                                       height:
                                           MediaQuery.of(context).size.height /
                                               2,
-                                      child: const Center(
-                                          child: Text("not have image")),
+                                      child: Center(
+                                          child: Text("not_have_image".tr)),
                                     ),
                             );
                           },
@@ -353,6 +387,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                       _startUploadPost.add(true);
                       Place place = Place(
                         name: _nameTextController.text,
+                        type: _type.value,
                         packetId:
                             DateTime.now().millisecondsSinceEpoch.toString(),
                         owner: _accountRepo.currentUserId,
@@ -403,7 +438,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                             );
                           }
                           return Text(
-                            _i18n.get("Submit"),
+                            "Submit".tr,
                             style: const TextStyle(fontSize: 18),
                           );
                         })),

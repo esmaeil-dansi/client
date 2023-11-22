@@ -59,6 +59,14 @@ class PostService {
     List<dynamic> posts = data as List<dynamic>;
 
     for (var element in posts) {
+      var s =<String>[];
+      var topics = element["topics"];
+      if (topics != null && topics.toString().isNotEmpty) {
+
+        for (var t in topics as List<dynamic>) {
+          s.add(t.toString());
+        }
+      }
       Post post = Post(
           ownerId: element["ownerId"] as String,
           time: element["time"] as int,
@@ -66,6 +74,9 @@ class PostService {
           fileUuids: _extractFilePath(element["fileUuids"]),
           type: getPostType(element["type"] as String),
           postId: element["id"] as int,
+          topics: element["topics"] != null
+              ? s
+              : [],
           likesCount: element["likes"],
           isFavorite: element["myFavorite"],
           title: element["title"] ?? "",
@@ -90,7 +101,7 @@ class PostService {
   Future<(int id, int time)?> uploadPostToServer(Post post) async {
     try {
       var fileUuid = post.fileUuids.isNotEmpty
-          ? await _fileService.uploadPostFiles(post.fileUuids)
+          ? await _fileService.uploadFilesPacket(post.fileUuids)
           : "";
       if (fileUuid != null) {
         for (var element in post.fileUuids) {
@@ -99,6 +110,7 @@ class PostService {
         models.Post p = models.Post(
             description: post.description,
             fileUuid: fileUuid,
+            topics: post.topics,
             location: post.location,
             ownerId: post.ownerId,
             title: post.title,

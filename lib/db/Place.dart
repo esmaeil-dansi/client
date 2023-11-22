@@ -1,4 +1,5 @@
 import 'package:dog_datting_client/db/Location.dart';
+import 'package:dog_datting_client/models/PlaceType.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:hive/hive.dart';
 
@@ -36,6 +37,9 @@ class Place {
   @HiveField(10)
   Location? locationInfo;
 
+  @HiveField(11)
+  PlaceType type;
+
   Place(
       {required this.name,
       this.submitted = false,
@@ -44,6 +48,7 @@ class Place {
       required this.location,
       required this.fileUuids,
       this.rate = 0,
+      this.type = PlaceType.ALL,
       this.locationInfo,
       this.description = "",
       this.id = 0});
@@ -54,6 +59,7 @@ class Place {
       "owner": owner,
       "location": location.toJson(),
       "fileUuid": fileUuid,
+      "type": type.name,
       "description": description
     };
     if (locationInfo != null) {
@@ -67,6 +73,9 @@ class Place {
       return Place(
         submitted: true,
         name: data["name"],
+        type: PlaceType.values
+            .where((element) => element.name == data["type"])
+            .first,
         description: data["description"],
         fileUuids: _extractFilePath(data["fileUuids"]),
         locationInfo: data["locationInfo"] != null

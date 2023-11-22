@@ -17,12 +17,12 @@ void showSelectImageBottomSheet(Function(List<String>) onSelected,
               onPressed: () {
                 _handelAttachImage(1, onSelected, multi);
               },
-              child: const Column(
+              child:  Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(CupertinoIcons.camera, size: 25),
                   Text(
-                    "open camera",
+                    "open_camera".tr,
                     style: TextStyle(color: Colors.black),
                   )
                 ],
@@ -31,7 +31,7 @@ void showSelectImageBottomSheet(Function(List<String>) onSelected,
               onPressed: () {
                 _handelAttachImage(0, onSelected, multi);
               },
-              child: const Column(
+              child:  Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
@@ -39,8 +39,8 @@ void showSelectImageBottomSheet(Function(List<String>) onSelected,
                     size: 25,
                   ),
                   Text(
-                    "open gallery",
-                    style: TextStyle(color: Colors.black),
+                    "open_gallery".tr,
+                    style: const TextStyle(color: Colors.black),
                   )
                 ],
               ))

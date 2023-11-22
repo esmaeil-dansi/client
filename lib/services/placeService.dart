@@ -30,7 +30,7 @@ class PlaceService {
     try {
       String fileUuid = "";
       if (place.fileUuids.isNotEmpty) {
-        fileUuid = await _fileService.uploadPostFiles(place.fileUuids) ?? "";
+        fileUuid = await _fileService.uploadFilesPacket(place.fileUuids) ?? "";
       }
       var res = await _service.post("/createNewPlace", place.toJson(fileUuid));
       if (res.statusCode == 200) {

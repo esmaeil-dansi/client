@@ -6,12 +6,9 @@ import 'package:dog_datting_client/db/Notifications.dart';
 import 'package:dog_datting_client/repo/AccountRepo.dart';
 import 'package:dog_datting_client/repo/UserRepo.dart';
 import 'package:dog_datting_client/screen/shared/AttachLocationWidget.dart';
-import 'package:dog_datting_client/utils/AttachLoation.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:get_it/get_it.dart';
 
@@ -32,21 +29,21 @@ class CreateNotificationPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: const FractionalOffset(0.0, 0.0),
-              end: const FractionalOffset(1.0, 1.0),
-              colors: <Color>[
-                Colors.deepPurple.shade400,
-                Colors.blue,
-              ],
-              stops: const <double>[0.0, 1.0],
-              tileMode: TileMode.decal,
-            ),
-          ),
-        ),
-        title: const Text("Create new notification"),
+        // flexibleSpace: Container(
+        //   decoration: BoxDecoration(
+        //     gradient: LinearGradient(
+        //       begin: const FractionalOffset(0.0, 0.0),
+        //       end: const FractionalOffset(1.0, 1.0),
+        //       colors: <Color>[
+        //         Colors.deepPurple.shade400,
+        //         Colors.blue,
+        //       ],
+        //       stops: const <double>[0.0, 1.0],
+        //       tileMode: TileMode.decal,
+        //     ),
+        //   ),
+        // ),
+        title:  Text("Create_new_notification".tr),
       ),
       body: Stack(
         children: [
@@ -63,11 +60,11 @@ class CreateNotificationPage extends StatelessWidget {
                       child: DropdownButtonFormField<NotificationType>(
                         validator: (c) {
                           if (c == null) {
-                            return "select one";
+                            return "select one".tr;
                           }
                         },
                         decoration: InputDecoration(
-                          labelText: "type",
+                          labelText: "type".tr,
                           border: OutlineInputBorder(
                             borderSide:
                                 const BorderSide(width: 3, color: Colors.red),
@@ -95,7 +92,7 @@ class CreateNotificationPage extends StatelessWidget {
                     maxLines: 3,
                     controller: _textController,
                     decoration: InputDecoration(
-                      labelText: "description",
+                      labelText: "description".tr,
                       // suffixIcon: const Icon(Icons.arrow_drop_down),
                       border: OutlineInputBorder(
                         borderSide:
@@ -105,12 +102,12 @@ class CreateNotificationPage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 20,
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Image',
+                      labelText: 'Image'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -166,7 +163,7 @@ class CreateNotificationPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'location',
+                      labelText: 'location'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -185,8 +182,8 @@ class CreateNotificationPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Send",
+                  child:  Text(
+                    "Send".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () {

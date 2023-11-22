@@ -31,7 +31,7 @@ class AddVaccinationsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Add vaccine"),
+        title:  Text("Add vaccine".tr),
       ),
       body: Stack(
         children: [
@@ -42,14 +42,14 @@ class AddVaccinationsPage extends StatelessWidget {
                 children: [
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'vaccine',
+                      labelText: 'vaccine'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
                     ),
                     child: TextField(
                       controller: _nameController,
-                      decoration: const InputDecoration(hintText: "name"),
+                      decoration:  InputDecoration(hintText: "name".tr),
                     ),
                   ),
                   const SizedBox(
@@ -57,7 +57,7 @@ class AddVaccinationsPage extends StatelessWidget {
                   ),
                   InputDecorator(
                       decoration: InputDecoration(
-                        labelText: 'Time course',
+                        labelText: 'Time_course'.tr,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.0),
                         ),
@@ -69,11 +69,11 @@ class AddVaccinationsPage extends StatelessWidget {
                               Center(
                                   child: TextField(
                                 controller: _initTimerController,
-                                decoration: const InputDecoration(
+                                decoration:  InputDecoration(
                                     suffix: Icon(CupertinoIcons.time),
                                     //icon of text field
                                     labelText:
-                                        "start time" //label text of field
+                                        "start_time".tr //label text of field
                                     ),
                                 readOnly: true,
                                 //set it true, so that user will not able to edit text
@@ -115,10 +115,10 @@ class AddVaccinationsPage extends StatelessWidget {
                               Center(
                                   child: TextField(
                                 controller: _endTimeController,
-                                decoration: const InputDecoration(
+                                decoration:  InputDecoration(
                                     suffix: Icon(CupertinoIcons.time),
                                     //icon of text field
-                                    labelText: "end Time" //label text of field
+                                    labelText: "end_Time".tr //label text of field
                                     ),
                                 readOnly: true,
                                 //set it true, so that user will not able to edit text
@@ -167,7 +167,7 @@ class AddVaccinationsPage extends StatelessWidget {
                   ),
                   InputDecorator(
                     decoration: InputDecoration(
-                      labelText: 'Note',
+                      labelText: 'Note'.tr,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10.0),
                       ),
@@ -307,8 +307,8 @@ class AddVaccinationsPage extends StatelessWidget {
                                                     .size
                                                     .height /
                                                 2,
-                                            child: const Center(
-                                                child: Text("not have image")),
+                                            child:  Center(
+                                                child: Text("not_have_image".tr)),
                                           ),
                                   ))
                             ],
@@ -333,8 +333,8 @@ class AddVaccinationsPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child: const Text(
-                    "Add vaccine",
+                  child:  Text(
+                    "Add_vaccine".tr,
                     style: TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {

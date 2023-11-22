@@ -28,7 +28,7 @@ class NotificationPage extends StatelessWidget {
         ),
       ),
       appBar: AppBar(
-        title: const Text("Notifications"),
+        title:  Text("Notifications".tr),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -113,7 +113,7 @@ class NotificationPage extends StatelessWidget {
                   );
                 } else {
                   return const Center(
-                    child: Text("Noy have notifications"),
+                    child: Text("Not_have_notifications"),
                   );
                 }
               })

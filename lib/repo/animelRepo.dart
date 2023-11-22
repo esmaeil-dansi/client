@@ -117,7 +117,7 @@ class AnimalRepo {
   Future<void> addFood(Food food) async {
     String fileUuid = "";
     if (food.fileUuids != null && food.fileUuids!.isNotEmpty) {
-      fileUuid = await _fileService.uploadPostFiles(food.fileUuids!) ?? "";
+      fileUuid = await _fileService.uploadFilesPacket(food.fileUuids!) ?? "";
       for (var element in food.fileUuids!) {
         _fileRepo.saveLocalFile(element);
       }
@@ -133,7 +133,7 @@ class AnimalRepo {
   Future<void> addDairy(Diary d) async {
     String fileUuid = "";
     if (d.fileUuids != null && d.fileUuids!.isNotEmpty) {
-      fileUuid = await _fileService.uploadPostFiles(d.fileUuids!) ?? "";
+      fileUuid = await _fileService.uploadFilesPacket(d.fileUuids!) ?? "";
       for (var element in d.fileUuids!) {
         _fileRepo.saveLocalFile(element);
       }
@@ -149,7 +149,7 @@ class AnimalRepo {
   Future<void> addDeworming(Deworming d) async {
     String fileUuid = "";
     if (d.fileUuids != null && d.fileUuids!.isNotEmpty) {
-      fileUuid = await _fileService.uploadPostFiles(d.fileUuids!) ?? "";
+      fileUuid = await _fileService.uploadFilesPacket(d.fileUuids!) ?? "";
       for (var element in d.fileUuids!) {
         _fileRepo.saveLocalFile(element);
       }
@@ -165,7 +165,7 @@ class AnimalRepo {
   Future<void> addDiseasePattern(DiseasePattern d) async {
     String fileUuid = "";
     if (d.fileUuids != null && d.fileUuids!.isNotEmpty) {
-      fileUuid = await _fileService.uploadPostFiles(d.fileUuids!) ?? "";
+      fileUuid = await _fileService.uploadFilesPacket(d.fileUuids!) ?? "";
       for (var element in d.fileUuids!) {
         _fileRepo.saveLocalFile(element);
       }
@@ -181,7 +181,7 @@ class AnimalRepo {
   Future<void> addMedication(Medication d) async {
     String fileUuid = "";
     if (d.fileUuids != null && d.fileUuids!.isNotEmpty) {
-      fileUuid = await _fileService.uploadPostFiles(d.fileUuids!) ?? "";
+      fileUuid = await _fileService.uploadFilesPacket(d.fileUuids!) ?? "";
       for (var element in d.fileUuids!) {
         _fileRepo.saveLocalFile(element);
       }
@@ -197,7 +197,7 @@ class AnimalRepo {
   Future<void> addTickProtection(TickProtection d) async {
     String fileUuid = "";
     if (d.fileUuids != null && d.fileUuids!.isNotEmpty) {
-      fileUuid = await _fileService.uploadPostFiles(d.fileUuids!) ?? "";
+      fileUuid = await _fileService.uploadFilesPacket(d.fileUuids!) ?? "";
       for (var element in d.fileUuids!) {
         _fileRepo.saveLocalFile(element);
       }
@@ -213,7 +213,7 @@ class AnimalRepo {
   Future<void> addVaccinations(Vaccinations d) async {
     String fileUuid = "";
     if (d.fileUuids != null && d.fileUuids!.isNotEmpty) {
-      fileUuid = await _fileService.uploadPostFiles(d.fileUuids!) ?? "";
+      fileUuid = await _fileService.uploadFilesPacket(d.fileUuids!) ?? "";
       for (var element in d.fileUuids!) {
         _fileRepo.saveLocalFile(element);
       }
@@ -229,7 +229,7 @@ class AnimalRepo {
   Future<void> addVetVisits(VetVisits d) async {
     String fileUuid = "";
     if (d.fileUuids != null && d.fileUuids!.isNotEmpty) {
-      fileUuid = await _fileService.uploadPostFiles(d.fileUuids!) ?? "";
+      fileUuid = await _fileService.uploadFilesPacket(d.fileUuids!) ?? "";
       for (var element in d.fileUuids!) {
         _fileRepo.saveLocalFile(element);
       }
@@ -245,7 +245,7 @@ class AnimalRepo {
   Future<void> addWeight(Weight d) async {
     String fileUuid = "";
     if (d.fileUuids != null && d.fileUuids!.isNotEmpty) {
-      fileUuid = await _fileService.uploadPostFiles(d.fileUuids!) ?? "";
+      fileUuid = await _fileService.uploadFilesPacket(d.fileUuids!) ?? "";
       for (var element in d.fileUuids!) {
         _fileRepo.saveLocalFile(element);
       }

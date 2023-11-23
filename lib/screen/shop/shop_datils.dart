@@ -48,77 +48,76 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
         actions: [
           Obx(() => _selectedItems.isNotEmpty
               ? GestureDetector(
-            onTap: (){
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (BuildContext context) => UsePaypal(
-                      sandboxMode: true,
-                      clientId:
-                      "AW1TdvpSGbIM5iP4HJNI5TyTmwpY9Gv9dYw8_8yW5lYIbCqf326vrkrp0ce9TAqjEGMHiV3OqJM_aRT0",
-                      secretKey:
-                      "EHHtTDjnmTZATYBPiGzZC_AZUfMpMAzj2VZUeqlFUrRJA_C0pQNCxDccB5qoRQSEdcOnnKQhycuOWdP9",
-                      returnURL: "https://samplesite.com/return",
-                      cancelURL: "https://samplesite.com/cancel",
-                      transactions: const [
-                        {
-                          "amount": {
-                            "total": '10.12',
-                            "currency": "USD",
-                            "details": {
-                              "subtotal": '10.12',
-                              "shipping": '0',
-                              "shipping_discount": 0
-                            }
-                          },
-                          "description":
-                          "The payment transaction description.",
-                          // "payment_options": {
-                          //   "allowed_payment_method":
-                          //       "INSTANT_FUNDING_SOURCE"
-                          // },
-                          "item_list": {
-                            "items": [
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (BuildContext context) => UsePaypal(
+                            sandboxMode: true,
+                            clientId:
+                                "AW1TdvpSGbIM5iP4HJNI5TyTmwpY9Gv9dYw8_8yW5lYIbCqf326vrkrp0ce9TAqjEGMHiV3OqJM_aRT0",
+                            secretKey:
+                                "EHHtTDjnmTZATYBPiGzZC_AZUfMpMAzj2VZUeqlFUrRJA_C0pQNCxDccB5qoRQSEdcOnnKQhycuOWdP9",
+                            returnURL: "https://samplesite.com/return",
+                            cancelURL: "https://samplesite.com/cancel",
+                            transactions: const [
                               {
-                                "name": "A demo product",
-                                "quantity": 1,
-                                "price": '10.12',
-                                "currency": "USD"
+                                "amount": {
+                                  "total": '10.12',
+                                  "currency": "USD",
+                                  "details": {
+                                    "subtotal": '10.12',
+                                    "shipping": '0',
+                                    "shipping_discount": 0
+                                  }
+                                },
+                                "description":
+                                    "The payment transaction description.",
+                                // "payment_options": {
+                                //   "allowed_payment_method":
+                                //       "INSTANT_FUNDING_SOURCE"
+                                // },
+                                "item_list": {
+                                  "items": [
+                                    {
+                                      "name": "A demo product",
+                                      "quantity": 1,
+                                      "price": '10.12',
+                                      "currency": "USD"
+                                    }
+                                  ],
+
+                                  // shipping address is not required though
+                                  "shipping_address": {
+                                    "recipient_name": "Jane Foster",
+                                    "line1": "Travis County",
+                                    "line2": "",
+                                    "city": "Austin",
+                                    "country_code": "US",
+                                    "postal_code": "73301",
+                                    "phone": "+00000000",
+                                    "state": "Texas"
+                                  },
+                                }
                               }
                             ],
-
-                            // shipping address is not required though
-                            "shipping_address": {
-                              "recipient_name": "Jane Foster",
-                              "line1": "Travis County",
-                              "line2": "",
-                              "city": "Austin",
-                              "country_code": "US",
-                              "postal_code": "73301",
-                              "phone": "+00000000",
-                              "state": "Texas"
+                            note: "Contact us for any questions on your order.",
+                            onSuccess: (Map params) async {
+                              print("onSuccess: $params");
                             },
-                          }
-                        }
-                      ],
-                      note: "Contact us for any questions on your order.",
-                      onSuccess: (Map params) async {
-                        print("onSuccess: $params");
-                      },
-                      onError: (error) {
-                        print("onError: $error");
-                      },
-                      onCancel: (params) {
-                        print('cancelled: $params');
-                      }),
-                ),
-              );
-            },
-                child: badges.Badge(
+                            onError: (error) {
+                              print("onError: $error");
+                            },
+                            onCancel: (params) {
+                              print('cancelled: $params');
+                            }),
+                      ),
+                    );
+                  },
+                  child: badges.Badge(
                     // position: badges.BadgePosition.topEnd(top: 10, en),
                     showBadge: true,
                     ignorePointer: true,
-                    onTap: () {
-                    },
+                    onTap: () {},
                     badgeContent: Padding(
                       padding: const EdgeInsets.all(3.0),
                       child: Text(_selectedItems.length.toString()),
@@ -135,7 +134,8 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
                       badgeColor: Colors.blue,
                       padding: const EdgeInsets.all(2),
                       borderRadius: BorderRadius.circular(50),
-                      borderSide: const BorderSide(color: Colors.white, width: 1),
+                      borderSide:
+                          const BorderSide(color: Colors.white, width: 1),
                       // borderGradient: const badges.BadgeGradient.linear(
                       //     colors: [Colors.red, Colors.black]),
                       // badgeGradient: const badges.BadgeGradient.linear(
@@ -151,7 +151,7 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
                       size: 27,
                     ),
                   ),
-              )
+                )
               : const SizedBox.shrink()),
           const SizedBox(
             width: 10,
@@ -187,14 +187,24 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
                             Text(shopItem.name),
                             IconButton(
                                 onPressed: () {
-                                  if (_selectedItems.contains(shopItem)) {
-                                    _selectedItems.remove(shopItem);
+                                  if (widget.shop.shopId ==
+                                      _accountRepo.currentUserId) {
+                                    _shopRepo.deleteShopItem(
+                                        widget.shop.shopId, shopItem.id);
                                   } else {
-                                    _selectedItems.add(shopItem);
+                                    if (_selectedItems.contains(shopItem)) {
+                                      _selectedItems.remove(shopItem);
+                                    } else {
+                                      _selectedItems.add(shopItem);
+                                    }
                                   }
                                 },
-                                icon: Obx(() =>
-                                    _selectedItems.contains(shopItem)
+                                icon: widget.shop.shopId ==
+                                        _accountRepo.currentUserId
+                                    ? const Icon(CupertinoIcons.delete,
+                                        color: Colors.red)
+                                    : Obx(() => _selectedItems
+                                            .contains(shopItem)
                                         ? const Icon(Icons.remove_circle,
                                             color: Colors.blue)
                                         : const Icon(Icons.add_circle_outline,

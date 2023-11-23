@@ -43,7 +43,7 @@ class PointToLatlngPage extends State<PointToLatLngPage> {
         shrinkWrap: true,
         children: [
           LimitedBox(
-            maxHeight: MediaQuery.of(context).size.height/2,
+            maxHeight: MediaQuery.of(context).size.height / 2,
             child: Stack(
               children: [
                 FlutterMap(
@@ -125,16 +125,18 @@ class PointToLatlngPage extends State<PointToLatLngPage> {
                               pointerLocation = currentLocation;
                             });
                           },
-                          icon: Icon(
+                          icon: const Icon(
                             Icons.my_location,
                             color: Colors.indigo,
                             size: 30,
                           ),
                           color: Colors.white,
                         ),
-                        SizedBox(height: 20,),
+                        const SizedBox(
+                          height: 20,
+                        ),
                         FloatingActionButton(
-                          child: Icon(
+                          child: const Icon(
                             Icons.send_outlined,
                             color: Colors.white,
                             size: 30,
@@ -178,60 +180,59 @@ class AttachLocation {
 
   void showLocation() {
     Get.bottomSheet(
-        FutureBuilder<LocationPermission>(
-          future: Geolocator.checkPermission(),
-          builder: (context, havePermission) {
-            if (havePermission.hasData &&
-                havePermission.data != null &&
-                havePermission.data! == LocationPermission.always) {
-              return FutureBuilder<Position>(
-                future: Geolocator.getCurrentPosition(),
-                builder: (c, position) {
-                  if (position.hasData && position.data != null) {
-                    return Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.black),
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      height: MediaQuery.of(context).size.height/2,
-                      child: PointToLatLngPage(
-                        onSelected: onSelected,
-                        position: position.data!,
-                      ),
-                    );
-                  } else {
-                    return const SizedBox.shrink();
-                  }
-                },
-              );
-            } else {
-              const defaultPosition = Position(
-                longitude: 51.338113116657055,
-                latitude: 35.699693143116974,
-                timestamp: null,
-                accuracy: 0.0,
-                altitude: 0.0,
-                heading: 0.0,
-                speed: 0.0,
-                speedAccuracy: 0.0,
-              );
-              return Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: Colors.black),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                height: MediaQuery.of(context).size.height/3,
-                child:
-                PointToLatLngPage(
-                  position: defaultPosition,
-                  onSelected: onSelected,
-                ),
-              );
-            }
-          },
-        ),
-        );
+      FutureBuilder<LocationPermission>(
+        future: Geolocator.checkPermission(),
+        builder: (context, havePermission) {
+          if (havePermission.hasData &&
+              havePermission.data != null &&
+              havePermission.data! == LocationPermission.always) {
+            return FutureBuilder<Position>(
+              future: Geolocator.getCurrentPosition(),
+              builder: (c, position) {
+                if (position.hasData && position.data != null) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: Colors.black),
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    height: MediaQuery.of(context).size.height / 2,
+                    child: PointToLatLngPage(
+                      onSelected: onSelected,
+                      position: position.data!,
+                    ),
+                  );
+                } else {
+                  return const SizedBox.shrink();
+                }
+              },
+            );
+          } else {
+            const defaultPosition = Position(
+              longitude: 51.338113116657055,
+              latitude: 35.699693143116974,
+              timestamp: null,
+              accuracy: 0.0,
+              altitude: 0.0,
+              heading: 0.0,
+              speed: 0.0,
+              speedAccuracy: 0.0,
+            );
+            return Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: Colors.black),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              height: MediaQuery.of(context).size.height / 2,
+              child: PointToLatLngPage(
+                position: defaultPosition,
+                onSelected: onSelected,
+              ),
+            );
+          }
+        },
+      ),
+    );
   }
 }

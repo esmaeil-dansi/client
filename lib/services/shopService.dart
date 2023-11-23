@@ -23,15 +23,20 @@ class ShopService {
     return false;
   }
 
-  Future<bool> deleteShop(Shop shop) async {
+  Future<bool> deleteShopItem(int id) async {
     try {
-      String fileUuid = "";
-      if (shop.avatar.isNotEmpty) {
-        fileUuid = await _fileService.uploadFile(shop.avatar) ?? "";
-      }
-      shop.avatar = fileUuid;
-      var response = await _httpService.post("/deleteShop", shop.toJson());
-      return response.statusCode == 200;
+      await _httpService.get("/deleteShopItem/$id");
+      return true;
+    } catch (e) {
+      print(e);
+    }
+    return false;
+  }
+
+  Future<bool> deleteShop(int id) async {
+    try {
+      await _httpService.get("/deleteShop/$id");
+      return true;
     } catch (e) {
       print(e);
     }
@@ -80,7 +85,7 @@ class ShopService {
       if (response.statusCode == 200) {
         List<dynamic> data = response.data as List<dynamic>;
         for (var json in data) {
-          var shop = ShopItem.fromJson(json,shopId);
+          var shop = ShopItem.fromJson(json, shopId);
           if (shop != null) {
             result.add(shop);
           }

@@ -68,11 +68,17 @@ class _ShopPageState extends State<ShopPage> {
                           itemBuilder: (c, index) {
                             return Padding(
                               padding: const EdgeInsets.all(10.0),
-                              child: ShopUi(s.data![index]),
+                              child: ShopUi(
+                                s.data![index],
+                                showIcon: true,
+                              ),
                             );
                           },
                           separatorBuilder: (c, i) {
-                            return const Divider(indent: 2.0,thickness: 9.0,);
+                            return const Divider(
+                              indent: 2.0,
+                              thickness: 9.0,
+                            );
                           },
                           itemCount: s.data!.length),
                     ),

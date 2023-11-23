@@ -171,7 +171,7 @@ class _NewPostPageState extends State<NewPostPage> {
                                           // _to.removeAt(index);
                                         },
                                         child: Padding(
-                                          padding: const EdgeInsets.all(4.0),
+                                          padding: const EdgeInsets.all(1.0),
                                           child: Container(
                                             decoration: BoxDecoration(
                                               color: Colors.white,
@@ -184,8 +184,8 @@ class _NewPostPageState extends State<NewPostPage> {
                                               padding:
                                                   const EdgeInsets.all(3.0),
                                               child: Row(
-                                                // crossAxisAlignment:
-                                                //     CrossAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
                                                 mainAxisAlignment:
                                                     MainAxisAlignment
                                                         .spaceBetween,

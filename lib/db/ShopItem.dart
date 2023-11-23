@@ -44,6 +44,7 @@ class ShopItem {
       return ShopItem(
         shopId: shopId,
         details: json['details'],
+        id: json['id'] as int,
         price: json['price'],
         name: json['name'],
         filesUuid: (json['fileUuids'] as List<dynamic>)

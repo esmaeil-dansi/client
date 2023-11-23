@@ -10,7 +10,21 @@ class ShopRepo {
 
   Future<bool> createShop(Shop shop) => _shopService.createShop(shop);
 
-  Future<bool> deleteShop(Shop shop) => _shopService.deleteShop(shop);
+  Future<void> deleteShop(Shop shop)async  {
+               try{
+                 if(await _shopService.deleteShop(shop.id!)){
+                     _shopDao.deleteShop(shop.id!);
+                 }
+               } catch(e){}
+  }
+
+  Future<void> deleteShopItem(String shopId, int id) async {
+    try {
+      if (await _shopService.deleteShopItem(id)) {
+        _shopDao.deleteShopItem(shopId, id);
+      }
+    } catch (e) {}
+  }
 
   Stream<List<ShopItem>> watchShopItems(String shopId) =>
       _shopDao.watchShopItems(shopId);

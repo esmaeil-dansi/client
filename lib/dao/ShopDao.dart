@@ -5,7 +5,7 @@ import 'package:hive/hive.dart';
 class ShopDao {
   save(Shop shop) async {
     var box = await _open();
-    box.put(shop.avatar, shop);
+    box.put(shop.id, shop);
   }
 
   String _key() => "shops";
@@ -56,5 +56,15 @@ class ShopDao {
     } catch (_) {
       yield [];
     }
+  }
+
+  void deleteShop(int shopId) async {
+    var box = await _open();
+    box.delete(shopId);
+  }
+
+  void deleteShopItem(String shopId, int id) async {
+    var box = await _openShopItem(shopId);
+    box.delete(id);
   }
 }

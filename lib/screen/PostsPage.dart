@@ -61,7 +61,8 @@ class _PostsPageState extends State<PostsPage> {
           var res = <Post>[];
           _filteredPosts.clear();
           for (var element in u.interests!) {
-            res.addAll(_posts.where((p) => p.topics.map((e) => e.trim()).contains(element.trim())));
+            res.addAll(_posts.where(
+                (p) => p.topics.map((e) => e.trim()).contains(element.trim())));
           }
           _filteredPosts.addAll(res);
         }
@@ -99,7 +100,7 @@ class _PostsPageState extends State<PostsPage> {
                     child: TextFormField(
                       controller: _textController,
                       decoration: InputDecoration(
-                          label:  Text("search".tr),
+                          label: Text("search".tr),
                           border: OutlineInputBorder(
                             borderSide:
                                 const BorderSide(width: 3, color: Colors.red),

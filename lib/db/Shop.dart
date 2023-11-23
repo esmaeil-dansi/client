@@ -21,12 +21,16 @@ class Shop {
   @HiveField(4)
   String description;
 
+  @HiveField(5)
+  int? id;
+
   Shop(
       {required this.ownerId,
       required this.title,
       required this.shopId,
       required this.description,
-      this.avatar = ""});
+      this.avatar = "",
+      this.id = 0});
 
   static Shop? fromJson(Map<String, dynamic> json) {
     try {
@@ -34,6 +38,7 @@ class Shop {
           ownerId: json["ownerId"],
           title: json["name"],
           shopId: json["shopId"],
+          id: json["id"],
           description: json["description"],
           avatar: json["avatar"]);
     } catch (e) {

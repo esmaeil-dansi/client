@@ -1,10 +1,9 @@
-
 import 'package:dog_datting_client/dao/DoctorDao.dart';
 import 'package:dog_datting_client/db/Doctor.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
-import 'package:dog_datting_client/screen/newDoctorPage.dart';
+import 'package:dog_datting_client/screen/doctor/new_doctor_page.dart';
 import 'package:dog_datting_client/services/doctorService.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/cupertino.dart';
@@ -25,6 +24,7 @@ class DoctorPage extends StatefulWidget {
 class _DoctorPageState extends State<DoctorPage> {
   final _doctorDao = GetIt.I.get<DoctorDao>();
   final _doctorService = GetIt.I.get<DoctorService>();
+  final _accountRepo = GetIt.I.get<AccountRepo>();
   final _rate = 0.obs;
 
   @override
@@ -62,7 +62,7 @@ class _DoctorPageState extends State<DoctorPage> {
                 children: [
                   TextFormField(
                     decoration: InputDecoration(
-                        label:  Text("search".tr),
+                        label: Text("search".tr),
                         border: OutlineInputBorder(
                           borderSide:
                               const BorderSide(width: 3, color: Colors.red),
@@ -196,94 +196,102 @@ class _DoctorPageState extends State<DoctorPage> {
                                       GestureDetector(
                                         behavior: HitTestBehavior.translucent,
                                         onTap: () {
-                                          showDialog(
-                                              context: context,
-                                              builder: (c) {
-                                                return AlertDialog(
-                                                  actions: [
-                                                    TextButton(
-                                                      onPressed: () {
-                                                        _rate.value = 0;
-                                                        Navigator.pop(c);
-                                                      },
-                                                      child:
-                                                           Text("close".tr),
-                                                    ),
-                                                    Obx(() => _rate.value != 0
-                                                        ? TextButton(
-                                                            onPressed:
-                                                                () async {
-                                                              await _doctorService
-                                                                  .rate(
-                                                                      _rate
-                                                                          .value,
-                                                                      doctor);
-                                                              Navigator.pop(c);
-                                                              _rate.value = 0;
-                                                            },
-                                                            child:  Text(
-                                                                "submit".tr))
-                                                        : const SizedBox
-                                                            .shrink())
-                                                  ],
-                                                  content: SizedBox(
-                                                    height:
-                                                        MediaQuery.of(context)
-                                                                .size
-                                                                .height /
-                                                            4,
-                                                    child: Column(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .spaceBetween,
-                                                      children: [
-                                                        Avatar(
-                                                          doctor.avatarInfo,
-                                                          isAvatar: false,
-                                                        ),
-                                                        Obx(
-                                                          () =>
-                                                              RatingBarIndicator(
-                                                            rating: _rate.value
-                                                                .toDouble(),
-                                                            itemBuilder:
-                                                                (context,
-                                                                        index) =>
-                                                                    Padding(
-                                                              padding:
-                                                                  const EdgeInsets
-                                                                      .only(
-                                                                      left: 6,
-                                                                      right: 6),
-                                                              child:
-                                                                  GestureDetector(
-                                                                onTap: () {
-                                                                  _rate.update(
-                                                                      (val) {
-                                                                    _rate.value =
-                                                                        index +
-                                                                            1;
-                                                                  });
-                                                                },
+                                          if (!_accountRepo
+                                              .isCurrentUser(doctor.ownerId)) {
+                                            showDialog(
+                                                context: context,
+                                                builder: (c) {
+                                                  return AlertDialog(
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () {
+                                                          _rate.value = 0;
+                                                          Navigator.pop(c);
+                                                        },
+                                                        child: Text("close".tr),
+                                                      ),
+                                                      Obx(() => _rate.value != 0
+                                                          ? TextButton(
+                                                              onPressed:
+                                                                  () async {
+                                                                await _doctorService
+                                                                    .rate(
+                                                                        _rate
+                                                                            .value,
+                                                                        doctor);
+                                                                if (c.mounted) {
+                                                                  Navigator.pop(
+                                                                      c);
+                                                                }
+
+                                                                _rate.value = 0;
+                                                              },
+                                                              child: Text(
+                                                                  "submit".tr))
+                                                          : const SizedBox
+                                                              .shrink())
+                                                    ],
+                                                    content: SizedBox(
+                                                      height:
+                                                          MediaQuery.of(context)
+                                                                  .size
+                                                                  .height /
+                                                              4,
+                                                      child: Column(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                        children: [
+                                                          Avatar(
+                                                            doctor.avatarInfo,
+                                                            isAvatar: false,
+                                                          ),
+                                                          Obx(
+                                                            () =>
+                                                                RatingBarIndicator(
+                                                              rating: _rate
+                                                                  .value
+                                                                  .toDouble(),
+                                                              itemBuilder:
+                                                                  (context,
+                                                                          index) =>
+                                                                      Padding(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .only(
+                                                                        left: 6,
+                                                                        right:
+                                                                            6),
                                                                 child:
-                                                                    const Icon(
-                                                                  Icons.star,
-                                                                  color: Colors
-                                                                      .amber,
+                                                                    GestureDetector(
+                                                                  onTap: () {
+                                                                    _rate.update(
+                                                                        (val) {
+                                                                      _rate.value =
+                                                                          index +
+                                                                              1;
+                                                                    });
+                                                                  },
+                                                                  child:
+                                                                      const Icon(
+                                                                    Icons.star,
+                                                                    color: Colors
+                                                                        .amber,
+                                                                  ),
                                                                 ),
                                                               ),
+                                                              itemCount: 5,
+                                                              itemSize: 40.0,
+                                                              direction: Axis
+                                                                  .horizontal,
                                                             ),
-                                                            itemCount: 5,
-                                                            itemSize: 40.0,
-                                                            direction:
-                                                                Axis.horizontal,
-                                                          ),
-                                                        )
-                                                      ],
+                                                          )
+                                                        ],
+                                                      ),
                                                     ),
-                                                  ),
-                                                );
-                                              });
+                                                  );
+                                                });
+                                          }
                                         },
                                         child: Padding(
                                           padding: const EdgeInsets.only(
@@ -327,8 +335,7 @@ class _DoctorPageState extends State<DoctorPage> {
         builder: (c) => AlertDialog(
               actions: [
                 TextButton(
-                    onPressed: () => Navigator.pop(c),
-                    child:  Text("Close".tr)),
+                    onPressed: () => Navigator.pop(c), child: Text("Close".tr)),
                 TextButton(
                     onPressed: () {
                       Navigator.pop(c);
@@ -361,7 +368,7 @@ class _DoctorPageState extends State<DoctorPage> {
                     height: 5,
                   ),
                   InputDecorator(
-                    decoration:  InputDecoration(labelText: 'location'.tr),
+                    decoration: InputDecoration(labelText: 'location'.tr),
                     child: Column(
                       children: [
                         Row(
@@ -382,10 +389,10 @@ class _DoctorPageState extends State<DoctorPage> {
                         Text(doctor.locationDetails),
                         if (doctor.locationInfo != null)
                           SizedBox(
-                            height: 400,
+                            height: MediaQuery.of(context).size.height / 3,
                             width: MediaQuery.of(context).size.width,
                             child: InputDecorator(
-                              decoration:  InputDecoration(
+                              decoration: InputDecoration(
                                   labelText: "location_on_map".tr),
                               child: FlutterMap(
                                 options: MapOptions(

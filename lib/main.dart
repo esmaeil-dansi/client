@@ -10,6 +10,7 @@ import 'package:dog_datting_client/dao/HeathDao.dart';
 import 'package:dog_datting_client/dao/MessageDao.dart';
 import 'package:dog_datting_client/dao/PlaceDao.dart';
 import 'package:dog_datting_client/dao/PostDao.dart';
+import 'package:dog_datting_client/dao/SettingDao.dart';
 import 'package:dog_datting_client/dao/ShopDao.dart';
 import 'package:dog_datting_client/dao/StoryDao.dart';
 import 'package:dog_datting_client/dao/UserDao.dart';
@@ -33,6 +34,7 @@ import 'package:dog_datting_client/db/MessageType.dart';
 import 'package:dog_datting_client/db/Place.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
+import 'package:dog_datting_client/db/Settings.dart';
 import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/db/ShopItem.dart';
 import 'package:dog_datting_client/db/Story.dart';
@@ -50,32 +52,35 @@ import 'package:dog_datting_client/db/heath/Vaccinations.dart';
 import 'package:dog_datting_client/db/heath/VetVisits.dart';
 import 'package:dog_datting_client/db/heath/Weight.dart';
 import 'package:dog_datting_client/models/PlaceType.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
 import 'package:dog_datting_client/repo/I18N.dart';
-import 'package:dog_datting_client/repo/PlaceRepo.dart';
-import 'package:dog_datting_client/repo/UserRepo.dart';
-import 'package:dog_datting_client/repo/animelRepo.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
-import 'package:dog_datting_client/repo/messageRepo.dart';
-import 'package:dog_datting_client/repo/postRepo.dart';
-import 'package:dog_datting_client/repo/shopRepo.dart';
+import 'package:dog_datting_client/repo/place_repo.dart';
+import 'package:dog_datting_client/repo/user_repo.dart';
+import 'package:dog_datting_client/repo/animel_repo.dart';
+import 'package:dog_datting_client/repo/file_repo.dart';
+import 'package:dog_datting_client/repo/message_repo.dart';
+import 'package:dog_datting_client/repo/post_repo.dart';
+import 'package:dog_datting_client/repo/shop_repo.dart';
 import 'package:dog_datting_client/screen/lodingPage.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:dog_datting_client/services/accountService.dart';
+import 'package:dog_datting_client/services/advertising_service.dart';
 import 'package:dog_datting_client/services/doctorService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
+import 'package:dog_datting_client/services/setting_service.dart';
 import 'package:dog_datting_client/services/shopService.dart';
 import 'package:dog_datting_client/services/firebaseService.dart';
 import 'package:dog_datting_client/services/messageService.dart';
 import 'package:dog_datting_client/services/notificationService.dart';
 import 'package:dog_datting_client/services/placeService.dart';
-import 'package:dog_datting_client/services/postService.dart';
+import 'package:dog_datting_client/services/post_service.dart';
 import 'package:dog_datting_client/services/userService.dart';
 import 'package:dog_datting_client/utils/firebase_option.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:hive/hive.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/adapters.dart';
@@ -83,11 +88,17 @@ import 'package:firebase_core/firebase_core.dart';
 import 'dart:async';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:logger/logger.dart';
 
 void main() async {
+  var logger = Logger();
   WidgetsFlutterBinding.ensureInitialized();
-  SharedPreferences s = await SharedPreferences.getInstance();
-  var localeCode = s.getString(LOCALE);
+  try {
+    unawaited(MobileAds.instance.initialize());
+  } catch (e) {
+    logger.e(e);
+  }
+  var localeCode = (await SharedPreferences.getInstance()).getString(LOCALE);
   WidgetsFlutterBinding.ensureInitialized();
   if (GetPlatform.isAndroid) {
     await Firebase.initializeApp(
@@ -145,6 +156,7 @@ Future<void> setupDI() async {
   Hive.registerAdapter(AdminRequestAdapter());
   Hive.registerAdapter(AdvertisingAdapter());
   Hive.registerAdapter(ShopItemAdapter());
+  Hive.registerAdapter(SettingsAdapter());
 
   GetIt.I.registerSingleton<DoctorDao>(DoctorDao());
   GetIt.I.registerSingleton<PlaceDao>(PlaceDao());
@@ -159,6 +171,7 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<AdminRequestDao>(AdminRequestDao());
   GetIt.I.registerSingleton<FileInfoDao>(FileInfoDao());
   GetIt.I.registerSingleton<ShopDao>(ShopDao());
+  GetIt.I.registerSingleton<SettingDao>(SettingDao());
   GetIt.I.registerSingleton<CommentDao>(CommentDao());
   GetIt.I.registerSingleton<HeathDao>(HeathDao());
 
@@ -167,11 +180,13 @@ Future<void> setupDI() async {
 
   //
   GetIt.I.registerSingleton<HttpService>(HttpService());
+  GetIt.I.registerSingleton<SettingService>(SettingService());
   GetIt.I.registerSingleton<NotificationService>(NotificationService());
   GetIt.I.registerSingleton<FileService>(FileService());
   GetIt.I.registerSingleton<FileRepo>(FileRepo());
   GetIt.I.registerSingleton<UserService>(UserService());
   GetIt.I.registerSingleton<ShopService>(ShopService());
+  GetIt.I.registerSingleton<AdvertisingService>(AdvertisingService());
 
   GetIt.I.registerSingleton<DoctorService>(DoctorService());
   GetIt.I.registerSingleton<LocationUtils>(LocationUtils());

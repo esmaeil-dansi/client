@@ -1,5 +1,6 @@
 import 'package:dog_datting_client/db/Post.dart';
-import 'package:dog_datting_client/repo/postRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/post_repo.dart';
 import 'package:dog_datting_client/screen/UserPage.dart';
 import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
@@ -11,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 import 'package:get/get.dart';
-import 'CircleAvatar.dart';
+import '../CircleAvatar.dart';
 
 class PostUi extends StatelessWidget {
   final Post post;
@@ -31,6 +32,7 @@ class PostUi extends StatelessWidget {
       this.showComment = true});
 
   final _postRepo = GetIt.I.get<PostRepo>();
+  final _accountRepo = GetIt.I.get<AccountRepo>();
   final _locationUtils = GetIt.I.get<LocationUtils>();
 
   @override
@@ -74,7 +76,7 @@ class PostUi extends StatelessWidget {
                                         UserPage(userId: post.ownerId))),
                           )),
                     )),
-              if (showDelete)
+              if (false)
                 Padding(
                     padding: const EdgeInsets.only(right: 5, top: 5),
                     child: IconButton(
@@ -125,14 +127,29 @@ class PostUi extends StatelessWidget {
                         // _postDao.save(post);
                       },
                     ),
-                    IconButton(
-                      tooltip: "comment".tr,
-                      icon: const Icon(CupertinoIcons.chat_bubble_2),
-                      onPressed: () {
-                        Navigator.of(context).push(MaterialPageRoute(
-                            builder: (c) =>
-                                CommentsPage(postId: post.postId!.toString())));
-                      },
+                    Stack(
+                      children: [
+                        IconButton(
+                          tooltip: "comment".tr,
+                          icon: const Icon(CupertinoIcons.chat_bubble_2),
+                          onPressed: () {
+                            Navigator.of(context).push(MaterialPageRoute(
+                                builder: (c) => CommentsPage(
+
+                                    postId: post.postId!.toString())));
+                          },
+                        ),
+                        Positioned(
+                            right: 1,
+                            top: 2,
+                            child: Container(
+                              width: 16,
+                                height: 16,
+                                decoration: BoxDecoration(
+                                  color: Colors.white38,
+                                    borderRadius: BorderRadius.circular(50)),
+                                child: Center(child: Text(post.commentCount.toString()))))
+                      ],
                     ),
                     if (showSendMessage)
                       IconButton(

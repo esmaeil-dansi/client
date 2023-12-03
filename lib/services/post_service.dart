@@ -4,7 +4,7 @@ import 'package:dog_datting_client/db/FileInfo.dart';
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
 import 'package:get_it/get_it.dart';
@@ -59,24 +59,22 @@ class PostService {
     List<dynamic> posts = data as List<dynamic>;
 
     for (var element in posts) {
-      var s =<String>[];
+      var s = <String>[];
       var topics = element["topics"];
       if (topics != null && topics.toString().isNotEmpty) {
-
         for (var t in topics as List<dynamic>) {
           s.add(t.toString());
         }
       }
       Post post = Post(
           ownerId: element["ownerId"] as String,
+          commentCount: element["commentsCount"],
           time: element["time"] as int,
           description: element["description"] as String,
           fileUuids: _extractFilePath(element["fileUuids"]),
           type: getPostType(element["type"] as String),
           postId: element["id"] as int,
-          topics: element["topics"] != null
-              ? s
-              : [],
+          topics: element["topics"] != null ? s : [],
           likesCount: element["likes"],
           isFavorite: element["myFavorite"],
           title: element["title"] ?? "",

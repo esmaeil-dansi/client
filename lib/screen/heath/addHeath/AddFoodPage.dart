@@ -4,7 +4,7 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Food.dart';
 import 'package:dog_datting_client/db/heath/TimeOfDay.dart' as tod;
 import 'package:dog_datting_client/db/heath/FoodType.dart';
-import 'package:dog_datting_client/repo/animelRepo.dart';
+import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

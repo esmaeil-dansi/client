@@ -11,7 +11,7 @@ import 'package:dog_datting_client/db/Message.dart';
 import 'package:dog_datting_client/db/MessageType.dart';
 import 'package:dog_datting_client/db/Notifications.dart';
 import 'package:dog_datting_client/models/Message.dart' as M;
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:dog_datting_client/services/notificationService.dart';
 import 'package:stomp_dart_client/stomp.dart';

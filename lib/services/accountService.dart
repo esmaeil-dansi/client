@@ -3,26 +3,6 @@ import 'package:dio/dio.dart';
 class AccountService {
   final _dio = Dio(BaseOptions(baseUrl: "http://85.214.33.87:8090"));
 
-  Future<int> singingByEmail(
-      {required String email,
-      required String password,
-      required String username,
-      required String name}) async {
-    try {
-      var res = await _dio.post("/singingByEmail",
-          data: SignupByEmail(
-                  email: email,
-                  password: password,
-                  username: username,
-                  name: name)
-              .toJson());
-      return res.statusCode!;
-    } catch (e) {
-      print(e.toString());
-    }
-    return 500;
-  }
-
   Future<Response<dynamic>?> sendRecoverEmail({required String email}) async {
     try {
       var res = await _dio.get(
@@ -50,17 +30,23 @@ class AccountService {
     return null;
   }
 
-  Future<Response<dynamic>?> loginByEmail(
+  Future<Response> singingByEmail(
+          {required String email,
+          required String password,
+          required String username,
+          required String name}) =>
+      _dio.post("/singingByEmail",
+          data: SignupByEmail(
+                  email: email,
+                  password: password,
+                  username: username,
+                  name: name)
+              .toJson());
+
+  Future<Response> loginByEmail(
       {required String email, required String password}) async {
-    Response? res;
-    try {
-      res = await _dio.post("/login",
-          data: LoginByEmail(email: email, password: password).toJson());
-      return res;
-    } catch (e) {
-      print(e.toString());
-      return res;
-    }
+    return await _dio.post("/login",
+        data: LoginByEmail(email: email, password: password).toJson());
   }
 
   void shareLocation(
@@ -126,8 +112,12 @@ class SignupByEmail {
       required this.username,
       this.name = ""});
 
-  Map<String, dynamic> toJson() =>
-      {'password': password, 'email': email, 'username': username, 'name': name};
+  Map<String, dynamic> toJson() => {
+        'password': password,
+        'email': email,
+        'username': username,
+        'name': name
+      };
 }
 
 class Recovery {

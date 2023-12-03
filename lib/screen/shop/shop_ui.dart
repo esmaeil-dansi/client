@@ -1,10 +1,11 @@
 import 'package:dog_datting_client/db/Shop.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/shopRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/shop_repo.dart';
 import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:dog_datting_client/screen/shop/shop_datils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 
@@ -17,21 +18,41 @@ class ShopUi extends StatelessWidget {
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _shopRepo = GetIt.I.get<ShopRepo>();
 
+  final _showDescription = false.obs;
+
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      // mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.all(4.0),
-          child: ImageUi(fileUid: shop.avatar),
-        ),
+        if (!showIcon)
+          ImageUi(fileUid: shop.avatar)
+        else
+          ImageSlideshow(
+            autoPlayInterval: 7000,
+            isLoop: true,
+            children: [ImageUi(fileUid: shop.avatar)],
+          ),
         Padding(
           padding: const EdgeInsets.all(10.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(shop.title, style: const TextStyle(fontSize: 18)),
+              Row(
+                children: [
+                  Text(shop.title, style: const TextStyle(fontSize: 18)),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.expand_circle_down,
+                      size: 18,
+                    ),
+                    onPressed: () {
+                      _showDescription.value = !_showDescription.value;
+                    },
+                  ),
+                ],
+              ),
               if (showIcon)
                 if (shop.ownerId == _accountRepo.currentUserId)
                   Row(
@@ -69,20 +90,14 @@ class ShopUi extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(
-          height: 2,
-        ),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: InputDecorator(
-            decoration: InputDecoration(
-              labelText: 'description'.tr,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10.0),
-              ),
-            ),
-            child: Text(shop.description, style: const TextStyle(fontSize: 16)),
-          ),
+        Obx(
+          () => _showDescription.value
+              ? Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(shop.description,
+                      style: const TextStyle(fontSize: 16)),
+                )
+              : const SizedBox.shrink(),
         ),
       ],
     );

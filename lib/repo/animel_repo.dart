@@ -11,8 +11,8 @@ import 'package:dog_datting_client/db/heath/Vaccinations.dart';
 import 'package:dog_datting_client/db/heath/VetVisits.dart';
 import 'package:dog_datting_client/db/heath/Weight.dart';
 import 'package:dog_datting_client/models/Heath.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:dog_datting_client/services/fileService.dart';
 import 'package:dog_datting_client/services/userService.dart';
 

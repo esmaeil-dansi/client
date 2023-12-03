@@ -1,5 +1,5 @@
 import 'package:dog_datting_client/dao/AdminRequestDao.dart';
-import 'package:dog_datting_client/repo/UserRepo.dart';
+import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:dog_datting_client/screen/PlaceUi.dart';
 import 'package:dog_datting_client/screen/shop/shop_ui.dart';

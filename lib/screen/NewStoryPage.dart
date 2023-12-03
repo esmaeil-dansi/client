@@ -5,7 +5,7 @@ import 'package:dog_datting_client/dao/StoryDao.dart';
 import 'package:dog_datting_client/db/Doctor.dart';
 import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/db/Story.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:get/get.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

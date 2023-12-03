@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';

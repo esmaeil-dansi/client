@@ -4,11 +4,11 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/User.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/UserRepo.dart';
-import 'package:dog_datting_client/repo/animelRepo.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
-import 'package:dog_datting_client/repo/postRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/user_repo.dart';
+import 'package:dog_datting_client/repo/animel_repo.dart';
+import 'package:dog_datting_client/repo/file_repo.dart';
+import 'package:dog_datting_client/repo/post_repo.dart';
 import 'package:dog_datting_client/screen/AboutMePage.dart';
 import 'package:dog_datting_client/screen/AddFriendPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
@@ -16,7 +16,7 @@ import 'package:dog_datting_client/screen/profile/FriendProfilePage.dart';
 import 'package:dog_datting_client/screen/InterestsPage.dart';
 import 'package:dog_datting_client/screen/profile/GalleryPage.dart';
 import 'package:dog_datting_client/screen/profile/NewAnimalFirstPage.dart';
-import 'package:dog_datting_client/screen/NewPostPage.dart';
+import 'package:dog_datting_client/screen/new_post_page.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/galleryComment.dart';
 import 'package:dog_datting_client/screen/profile/animalProfile/animalprofile.dart';
@@ -452,6 +452,9 @@ class _ProfilePageState extends State<ProfilePage>
                                             if (as.hasData &&
                                                 as.data != null &&
                                                 as.data!.isNotEmpty) {
+                                              as.data!.removeWhere((element) =>
+                                                  element.userId ==
+                                                  _accountRepo.currentUserId);
                                               return Container(
                                                 decoration: BoxDecoration(
                                                   color: Get.theme.focusColor,
@@ -537,7 +540,8 @@ class _ProfilePageState extends State<ProfilePage>
                                                           child: Container(
                                                             decoration:
                                                                 BoxDecoration(
-                                                              color:Get.theme.focusColor,
+                                                              color: Get.theme
+                                                                  .focusColor,
                                                               border: Border.all(
                                                                   color: Colors
                                                                       .black),

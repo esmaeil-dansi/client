@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
-import 'package:dog_datting_client/services/postService.dart';
+import 'package:dog_datting_client/services/post_service.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:get_it/get_it.dart';
 

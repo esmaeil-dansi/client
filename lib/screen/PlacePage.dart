@@ -1,5 +1,5 @@
 import 'package:dog_datting_client/db/Place.dart';
-import 'package:dog_datting_client/repo/PlaceRepo.dart';
+import 'package:dog_datting_client/repo/place_repo.dart';
 
 import 'package:dog_datting_client/screen/PlaceUi.dart';
 import 'package:dog_datting_client/screen/newPlacePage.dart';

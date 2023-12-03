@@ -5,10 +5,10 @@ import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/models/GermanCity.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/AllTopicsPage.dart';
 import 'package:dog_datting_client/screen/stateSelectionPage.dart';
-import 'package:dog_datting_client/services/postService.dart';
+import 'package:dog_datting_client/services/post_service.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 
 import 'package:flutter/cupertino.dart';

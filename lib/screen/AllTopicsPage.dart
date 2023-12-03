@@ -1,4 +1,4 @@
-import 'package:dog_datting_client/repo/UserRepo.dart';
+import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';

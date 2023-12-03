@@ -42,6 +42,9 @@ class Post {
   @HiveField(12)
   int likesCount = 0;
 
+  @HiveField(13)
+  int commentCount = 0;
+
   Post(
       {required this.ownerId,
       required this.description,
@@ -52,6 +55,7 @@ class Post {
       this.postId = 0,
       required this.topics,
       this.likesCount = 0,
+      this.commentCount = 0,
       this.locationInfo,
       required this.location,
       this.isFavorite = false});

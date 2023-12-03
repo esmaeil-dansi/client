@@ -1,4 +1,4 @@
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/ScreenPage.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -79,7 +79,7 @@ class _LoginPageState extends State<LoginPage> {
                   var res = await _accountRepo.loginByEmail(
                       email: _.name, password: _.password);
                   if (res.$1) {
-                    Get.offAll(const ScreenPage());
+                    Get.offAll(() => const ScreenPage());
                   } else {
                     return res.$2;
                   }
@@ -91,7 +91,7 @@ class _LoginPageState extends State<LoginPage> {
                 var res =
                     await _accountRepo.sendVerificationCode(code: int.parse(_));
                 if (res) {
-                  Get.offAll(const ScreenPage());
+                  Get.offAll(() => const ScreenPage());
                 } else {
                   return "error";
                 }
@@ -105,29 +105,19 @@ class _LoginPageState extends State<LoginPage> {
                 }
               },
               onResendCode: (_) async {
-                var res = await _accountRepo.singingByEmail(
+                return _accountRepo.singingByEmail(
                     email: _.name!,
                     password: _.password!,
                     username: _username,
                     name: _name);
-                if (res) {
-                  return "";
-                } else {
-                  return "Error";
-                }
               },
               onSignup: (_) async {
                 if (_termOfService.checked) {
-                  var res = await _accountRepo.singingByEmail(
+                  return _accountRepo.singingByEmail(
                       email: _.name!,
                       password: _.password!,
                       username: _username,
                       name: _name);
-                  if (res) {
-                    return "";
-                  } else {
-                    return "Error";
-                  }
                 } else {
                   _termOfService.printError();
                 }

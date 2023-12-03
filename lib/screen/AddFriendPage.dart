@@ -1,6 +1,6 @@
 import 'package:dog_datting_client/db/User.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/UserRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -18,12 +18,14 @@ class _AddFriendPageState extends State<AddFriendPage> {
   final _userRepo = GetIt.I.get<UserRepo>();
   final _accountRepo = GetIt.I.get<AccountRepo>();
 
-  final RxList<String> _selected = (<String>[]).obs;
+  final RxList<String> _added = (<String>[]).obs;
+  final RxList<String> _allFriends = (<String>[]).obs;
+  final RxList<String> _removed = (<String>[]).obs;
 
   void _fetch() async {
     var res = await _userRepo.getFriends();
     if (res != null) {
-      _selected.addAll(res
+      _allFriends.addAll(res
           .where((element) => element.userId != _accountRepo.currentUserId)
           .map((e) => e.userId));
     }
@@ -40,20 +42,6 @@ class _AddFriendPageState extends State<AddFriendPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        // flexibleSpace: Container(
-        //   decoration: BoxDecoration(
-        //     gradient: LinearGradient(
-        //       begin: const FractionalOffset(0.0, 0.0),
-        //       end: const FractionalOffset(1.0, 1.0),
-        //       colors: <Color>[
-        //         Colors.deepPurple.shade400,
-        //         Colors.blue,
-        //       ],
-        //       stops: const <double>[0.0, 1.0],
-        //       tileMode: TileMode.decal,
-        //     ),
-        //   ),
-        // ),
         title: Text("Add_Friends".tr),
       ),
       body: Stack(
@@ -71,7 +59,7 @@ class _AddFriendPageState extends State<AddFriendPage> {
                               padding: const EdgeInsets.all(8.0),
                               child: TextFormField(
                                 decoration: InputDecoration(
-                                  label:  Text("search".tr),
+                                  label: Text("search".tr),
                                   border: OutlineInputBorder(
                                     borderSide: const BorderSide(
                                         width: 3, color: Colors.red),
@@ -97,16 +85,20 @@ class _AddFriendPageState extends State<AddFriendPage> {
                                               behavior:
                                                   HitTestBehavior.translucent,
                                               onTap: () {
-                                                if (_selected
+                                                if (_allFriends
                                                     .contains(user.userId)) {
-                                                  _selected.remove(user.userId);
+                                                  _added.remove(user.userId);
+                                                  _allFriends.remove(user.userId);
+                                                  _removed.add(user.userId);
                                                 } else {
-                                                  _selected.add(user.userId);
+                                                  _added.add(user.userId);
+                                                  _allFriends.add(user.userId);
+                                                  _removed.remove(user.userId);
                                                 }
                                               },
                                               child: Container(
                                                 decoration: BoxDecoration(
-                                                  color: _selected
+                                                  color: _allFriends
                                                           .contains(user.userId)
                                                       ? Get.theme.highlightColor
                                                       : Get.theme.colorScheme
@@ -150,8 +142,7 @@ class _AddFriendPageState extends State<AddFriendPage> {
                                                               if (user.name !=
                                                                   user.username)
                                                                 Text(
-                                                                  user.username ??
-                                                                      "",
+                                                                  user.username,
                                                                   style: const TextStyle(
                                                                       fontSize:
                                                                           21,
@@ -167,7 +158,7 @@ class _AddFriendPageState extends State<AddFriendPage> {
                                                         padding:
                                                             const EdgeInsets
                                                                 .all(8.0),
-                                                        child: Icon(!_selected
+                                                        child: Icon(!_allFriends
                                                                 .contains(
                                                                     user.userId)
                                                             ? CupertinoIcons
@@ -204,12 +195,12 @@ class _AddFriendPageState extends State<AddFriendPage> {
                   style: ElevatedButton.styleFrom(
                     minimumSize: Size(MediaQuery.of(context).size.width, 55),
                   ),
-                  child:  Text(
+                  child: Text(
                     "Submit".tr,
-                    style: TextStyle(fontSize: 20),
+                    style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {
-                    _userRepo.manageFriends(_selected);
+                    _userRepo.manageFriends(_added, _removed);
                     Get.back();
                   },
                 )),

@@ -35,5 +35,6 @@ const Food_DB_ID = 35;
 const Advertising_DB_ID = 37;
 const Time_Of_day_DB_ID = 38;
 const Admin_Request_DB_ID = 39;
+const Settings_DB_ID = 40;
 
 const LOCALE = "locale";

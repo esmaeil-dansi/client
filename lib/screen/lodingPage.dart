@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:get/get.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -27,9 +27,8 @@ class _LoadingPageState extends State<LoadingPage> {
     var s = await SharedPreferences.getInstance();
     if (s.getBool("darkTheme") ?? false) {
       Get.changeThemeMode(ThemeMode.dark);
-    }  else{
+    } else {
       Get.changeThemeMode(ThemeMode.light);
-
     }
   }
 
@@ -37,7 +36,7 @@ class _LoadingPageState extends State<LoadingPage> {
   void initState() {
     fetchTheme();
     super.initState();
-    Timer(const Duration(milliseconds: 2000), () async {
+    Timer(const Duration(milliseconds: 100), () async {
       _animationEnded.add(true);
       var isLogin = await _accountRepo.isLogin();
       if (mounted) {

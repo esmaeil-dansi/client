@@ -9,8 +9,8 @@ import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/db/Interests.dart';
 import 'package:dog_datting_client/db/Notifications.dart';
 import 'package:dog_datting_client/db/User.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:dog_datting_client/services/userService.dart';
 import 'package:get_it/get_it.dart';
 
@@ -226,13 +226,25 @@ class UserRepo {
   Stream<List<Notifications>?> watchNotification() =>
       _userDao.watchNotifications();
 
-  Future<void> manageFriends(List<String> friends) async {
+  Future<void> manageFriends(
+      List<String> addedFriends, List<String> removedFriends) async {
     try {
-      friends.forEach((element) async {
+      addedFriends.forEach((element) async {
         try {
           if (await _userService.addFriend(
               _accountRepo.currentUserId, element)) {
             _userDao.save(User(userId: element, myFriend: true));
+          }
+        } catch (e) {
+          print(e);
+        }
+      });
+
+      removedFriends.forEach((element) async {
+        try {
+          if (await _userService.removeFriend(
+              _accountRepo.currentUserId, element)) {
+            _userDao.save(User(userId: element, myFriend: false));
           }
         } catch (e) {
           print(e);

@@ -1,6 +1,6 @@
-import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/UserRepo.dart';
-import 'package:dog_datting_client/repo/messageRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/user_repo.dart';
+import 'package:dog_datting_client/repo/message_repo.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';

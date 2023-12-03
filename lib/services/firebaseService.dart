@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:dog_datting_client/services/notificationService.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';

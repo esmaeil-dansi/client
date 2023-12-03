@@ -1,8 +1,8 @@
 import 'package:dog_datting_client/dao/DoctorDao.dart';
 import 'package:dog_datting_client/db/Doctor.dart';
 import 'package:dog_datting_client/db/Location.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/file_repo.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:dog_datting_client/services/HttpService.dart';

@@ -1,13 +1,13 @@
 import 'dart:io';
 import 'package:dog_datting_client/dao/AccountDao.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
-import 'package:dog_datting_client/screen/MyPostPage.dart';
+import 'package:dog_datting_client/repo/file_repo.dart';
+import 'package:dog_datting_client/screen/post/my_post_page.dart';
 import 'package:dog_datting_client/screen/profile/ProfilePage.dart';
 import 'package:dog_datting_client/services/userService.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';
 
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/loginPage.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

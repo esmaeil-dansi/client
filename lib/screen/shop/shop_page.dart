@@ -1,6 +1,6 @@
 import 'package:dog_datting_client/dao/ShopDao.dart';
 import 'package:dog_datting_client/db/Shop.dart';
-import 'package:dog_datting_client/repo/shopRepo.dart';
+import 'package:dog_datting_client/repo/shop_repo.dart';
 import 'package:dog_datting_client/screen/shop/new_shop_page.dart';
 import 'package:dog_datting_client/screen/shop/shop_ui.dart';
 import 'package:flutter/cupertino.dart';
@@ -76,8 +76,8 @@ class _ShopPageState extends State<ShopPage> {
                           },
                           separatorBuilder: (c, i) {
                             return const Divider(
-                              indent: 2.0,
-                              thickness: 9.0,
+                              indent: 1.0,
+                              thickness: 1.0,
                             );
                           },
                           itemCount: s.data!.length),

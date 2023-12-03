@@ -1,7 +1,7 @@
 import 'package:dog_datting_client/services/messageService.dart';
 import 'package:flutter/material.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/messageRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/message_repo.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:chatview/chatview.dart' as cv;

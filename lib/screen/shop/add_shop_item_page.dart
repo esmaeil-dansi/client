@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/db/ShopItem.dart';
-import 'package:dog_datting_client/repo/shopRepo.dart';
+import 'package:dog_datting_client/repo/shop_repo.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -11,19 +11,34 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 
-class AddShopItemPage extends StatelessWidget {
+class AddShopItemPage extends StatefulWidget {
   final Shop shop;
 
-  AddShopItemPage({super.key, required this.shop});
+  const AddShopItemPage({super.key, required this.shop});
 
+  @override
+  State<AddShopItemPage> createState() => _AddShopItemPageState();
+}
+
+class _AddShopItemPageState extends State<AddShopItemPage> {
   final _selectedFilePaths = <String>[].obs;
+
+
   final _startUploadPost = false.obs;
 
   final _shopRepo = GetIt.I.get<ShopRepo>();
 
   final _descriptionTextController = TextEditingController();
+
   final _amountTextController = TextEditingController();
+
   final _nameTextController = TextEditingController();
+
+  @override
+  void initState() {
+
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +48,7 @@ class AddShopItemPage extends StatelessWidget {
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(shop.title),
+        title: Text(widget.shop.title),
       ),
       body: Stack(
         children: [
@@ -262,7 +277,7 @@ class AddShopItemPage extends StatelessWidget {
                       val = true;
                     });
                     ShopItem shopItem = ShopItem(
-                      shopId: shop.shopId,
+                      shopId: widget.shop.shopId,
                       name: _nameTextController.text,
                       details: _descriptionTextController.text,
                       filesUuid: _selectedFilePaths,

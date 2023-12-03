@@ -1,7 +1,9 @@
+import 'dart:math';
+
 import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/db/ShopItem.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/shopRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/shop_repo.dart';
 import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
 import 'package:dog_datting_client/screen/shop/add_shop_item_page.dart';
@@ -9,6 +11,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_paypal/flutter_paypal.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
+import 'package:flutter_paypal_native/flutter_paypal_native.dart';
+import 'package:flutter_paypal_native/models/custom/currency_code.dart';
+import 'package:flutter_paypal_native/models/custom/environment.dart';
+import 'package:flutter_paypal_native/models/custom/order_callback.dart';
+import 'package:flutter_paypal_native/models/custom/purchase_unit.dart';
+import 'package:flutter_paypal_native/models/custom/user_action.dart';
+import 'package:flutter_paypal_native/str_helper.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:badges/badges.dart' as badges;
@@ -27,10 +36,63 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
   final _shopRepo = GetIt.I.get<ShopRepo>();
   final _accountRepo = GetIt.I.get<AccountRepo>();
 
+  final _flutterPaypalPlugin = FlutterPaypalNative.instance;
+
   @override
   void initState() {
     _shopRepo.fetchShopItems(widget.shop.shopId);
+    initPayPal();
     super.initState();
+  }
+
+  void initPayPal() async {
+    //set debugMode for error logging
+    FlutterPaypalNative.isDebugMode = true;
+
+    //initiate payPal plugin
+    await _flutterPaypalPlugin.init(
+      //your app id !!! No Underscore!!! see readme.md for help
+      returnUrl:
+          "com.piccmaq.flutter.paypal.flutter.paypal.example://paypalpay",
+      //client id from developer dashboard
+      clientID: "AZzDS9l0jS.....",
+      //sandbox, staging, live etc
+      payPalEnvironment: FPayPalEnvironment.sandbox,
+      //what currency do you plan to use? default is US dollars
+      currencyCode: FPayPalCurrencyCode.usd,
+      //action paynow?
+      action: FPayPalUserAction.payNow,
+    );
+
+    //call backs for payment
+    _flutterPaypalPlugin.setPayPalOrderCallback(
+      callback: FPayPalOrderCallback(
+        onCancel: () {
+          print("cancelled");
+          //user canceled the payment
+          //  showResult("cancel");
+        },
+        onSuccess: (data) {
+          //successfully paid
+          //remove all items from queue
+          _flutterPaypalPlugin.removeAllPurchaseItems();
+          String orderID = data.orderId ?? "";
+          //  showResult("Order successful $orderID");
+        },
+        onError: (data) {
+          print(data);
+          //an error occured
+          //  showResult("error: ${data.reason}");
+        },
+        onShippingChange: (data) {
+          print("........................");
+          //the user updated the shipping address
+          // showResult(
+          //   "shipping change: ${data.shippingAddress?.addressLine1 ?? ""}",
+          // );
+        },
+      ),
+    );
   }
 
   @override
@@ -49,69 +111,84 @@ class _ShopDetailsPageState extends State<ShopDetailsPage> {
           Obx(() => _selectedItems.isNotEmpty
               ? GestureDetector(
                   onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (BuildContext context) => UsePaypal(
-                            sandboxMode: true,
-                            clientId:
-                                "AW1TdvpSGbIM5iP4HJNI5TyTmwpY9Gv9dYw8_8yW5lYIbCqf326vrkrp0ce9TAqjEGMHiV3OqJM_aRT0",
-                            secretKey:
-                                "EHHtTDjnmTZATYBPiGzZC_AZUfMpMAzj2VZUeqlFUrRJA_C0pQNCxDccB5qoRQSEdcOnnKQhycuOWdP9",
-                            returnURL: "https://samplesite.com/return",
-                            cancelURL: "https://samplesite.com/cancel",
-                            transactions: const [
-                              {
-                                "amount": {
-                                  "total": '10.12',
-                                  "currency": "USD",
-                                  "details": {
-                                    "subtotal": '10.12',
-                                    "shipping": '0',
-                                    "shipping_discount": 0
-                                  }
-                                },
-                                "description":
-                                    "The payment transaction description.",
-                                // "payment_options": {
-                                //   "allowed_payment_method":
-                                //       "INSTANT_FUNDING_SOURCE"
-                                // },
-                                "item_list": {
-                                  "items": [
-                                    {
-                                      "name": "A demo product",
-                                      "quantity": 1,
-                                      "price": '10.12',
-                                      "currency": "USD"
-                                    }
-                                  ],
+                    if (_flutterPaypalPlugin.canAddMorePurchaseUnit) {
+                      _flutterPaypalPlugin.addPurchaseUnit(
+                        FPayPalPurchaseUnit(
+                          // random prices
+                          amount: Random().nextDouble() * 100,
 
-                                  // shipping address is not required though
-                                  "shipping_address": {
-                                    "recipient_name": "Jane Foster",
-                                    "line1": "Travis County",
-                                    "line2": "",
-                                    "city": "Austin",
-                                    "country_code": "US",
-                                    "postal_code": "73301",
-                                    "phone": "+00000000",
-                                    "state": "Texas"
-                                  },
-                                }
-                              }
-                            ],
-                            note: "Contact us for any questions on your order.",
-                            onSuccess: (Map params) async {
-                              print("onSuccess: $params");
-                            },
-                            onError: (error) {
-                              print("onError: $error");
-                            },
-                            onCancel: (params) {
-                              print('cancelled: $params');
-                            }),
-                      ),
-                    );
+                          ///please use your own algorithm for referenceId. Maybe ProductID?
+                          referenceId: FPayPalStrHelper.getRandomString(16),
+                        ),
+                      );
+                      // initPayPal();
+                      _flutterPaypalPlugin.makeOrder(
+                        action: FPayPalUserAction.payNow,
+                      );
+                      // Navigator.of(context).push(
+                      //   MaterialPageRoute(
+                      //     builder: (BuildContext context) => UsePaypal(
+                      //         sandboxMode: true,
+                      //         clientId:
+                      //             "AW1TdvpSGbIM5iP4HJNI5TyTmwpY9Gv9dYw8_8yW5lYIbCqf326vrkrp0ce9TAqjEGMHiV3OqJM_aRT0",
+                      //         secretKey:
+                      //             "EHHtTDjnmTZATYBPiGzZC_AZUfMpMAzj2VZUeqlFUrRJA_C0pQNCxDccB5qoRQSEdcOnnKQhycuOWdP9",
+                      //         returnURL: "https://samplesite.com/return",
+                      //         cancelURL: "https://samplesite.com/cancel",
+                      //         transactions: const [
+                      //           {
+                      //             "amount": {
+                      //               "total": '10.12',
+                      //               "currency": "USD",
+                      //               "details": {
+                      //                 "subtotal": '10.12',
+                      //                 "shipping": '0',
+                      //                 "shipping_discount": 0
+                      //               }
+                      //             },
+                      //             "description":
+                      //                 "The payment transaction description.",
+                      //             // "payment_options": {
+                      //             //   "allowed_payment_method":
+                      //             //       "INSTANT_FUNDING_SOURCE"
+                      //             // },
+                      //             "item_list": {
+                      //               "items": [
+                      //                 {
+                      //                   "name": "A demo product",
+                      //                   "quantity": 1,
+                      //                   "price": '10.12',
+                      //                   "currency": "USD"
+                      //                 }
+                      //               ],
+                      //
+                      //               // shipping address is not required though
+                      //               "shipping_address": {
+                      //                 "recipient_name": "Jane Foster",
+                      //                 "line1": "Travis County",
+                      //                 "line2": "",
+                      //                 "city": "Austin",
+                      //                 "country_code": "US",
+                      //                 "postal_code": "73301",
+                      //                 "phone": "+00000000",
+                      //                 "state": "Texas"
+                      //               },
+                      //             }
+                      //           }
+                      //         ],
+                      //         note: "Contact us for any questions on your order.",
+                      //         onSuccess: (Map params) async {
+                      //           print("onSuccess: $params");
+                      //         },
+                      //         onError: (error) {
+                      //           print("onError: $error");
+                      //         },
+                      //         onCancel: (params) {
+                      //           print('cancelled: $params');
+                      //         }),
+                      //   ),
+                      // );
+                    }
                   },
                   child: badges.Badge(
                     // position: badges.BadgePosition.topEnd(top: 10, en),

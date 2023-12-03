@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:dog_datting_client/models/GermanCity.dart';
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/services/accountService.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';

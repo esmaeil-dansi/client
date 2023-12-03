@@ -1,10 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:dog_datting_client/dao/AccountDao.dart';
 import 'package:dog_datting_client/db/Account.dart';
 import 'package:dog_datting_client/db/User.dart';
-import 'package:dog_datting_client/repo/UserRepo.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/services/accountService.dart';
-import 'package:dog_datting_client/services/fileService.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
 class AccountRepo {
@@ -14,23 +14,7 @@ class AccountRepo {
   String currentUserId = '';
   bool isAdmin = false;
 
-  Future<bool> singingByEmail(
-      {required String email,
-      required String password,
-      required String username,
-      required String name}) async {
-    var res = await _accountService.singingByEmail(
-        email: email, password: password, username: username, name: name);
-    if (res == 200) {
-      _accountDao.save(Account(
-        email: email,
-        username: username,
-        name: name,
-      ));
-      return true;
-    }
-    return false;
-  }
+  get adUnitId => "ca-app-pub-3940256099942544/6300978111";
 
   Future<String> getUsername() async => (await _accountDao.getAccount())!.name;
 
@@ -43,8 +27,6 @@ class AccountRepo {
     }
     return false;
   }
-
-
 
   Future<bool> recovery(
       {required String email,
@@ -61,7 +43,7 @@ class AccountRepo {
   Future<bool> isLogin() async {
     var account = await _accountDao.getAccount();
     currentUserId = account?.id ?? '';
-    isAdmin = account?.isAdmin??false;
+    isAdmin = account?.isAdmin ?? false;
     if (currentUserId.isNotEmpty) {
       GetIt.I
           .get<UserRepo>()
@@ -73,13 +55,12 @@ class AccountRepo {
 
   Future<(bool, String)> loginByEmail(
       {required String email, required String password}) async {
-    var res =
-        await _accountService.loginByEmail(email: email, password: password);
-    if (res != null) {
+    try {
+      var res =
+          await _accountService.loginByEmail(email: email, password: password);
       if (res.statusCode == 200 && res.data != null) {
         currentUserId = res.data["id"].toString();
         isAdmin = res.data['admin'] as bool;
-        //todo
         _accountDao.save(Account(
             email: email,
             isAdmin: res.data['admin'],
@@ -89,11 +70,47 @@ class AccountRepo {
             id: res.data["id"]));
         GetIt.I.get<UserRepo>().fetchCurrentUsrInfo();
         return (true, "");
-      } else if (res.statusCode == 400) {
+      }
+    } on DioError catch (e) {
+      if (e.response?.statusCode == 400) {
         return (false, "password not correct");
+      } else if (e.response?.statusCode == 404) {
+        return (false, "user not found");
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print(e);
       }
     }
+
     return (false, "error");
+  }
+
+  bool isCurrentUser(String userId) => currentUserId == userId;
+
+  Future<String> singingByEmail(
+      {required String email,
+      required String password,
+      required String username,
+      required String name}) async {
+    try {
+      await _accountService.singingByEmail(
+          email: email, password: password, username: username, name: name);
+
+      _accountDao.save(Account(
+        email: email,
+        username: username,
+        name: name,
+      ));
+      return "";
+    } on DioError catch (e) {
+      if (e.response?.statusCode == 400) {
+        return ("this email is already used");
+      }
+    } catch (e) {
+      print(e);
+    }
+    return ("error");
   }
 
   Future<bool> usernameIsExit(String username) =>

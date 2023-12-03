@@ -1,17 +1,19 @@
-import 'package:dog_datting_client/repo/AccountRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/Constance.dart';
-import 'package:dog_datting_client/repo/UserRepo.dart';
-import 'package:dog_datting_client/repo/messageRepo.dart';
+import 'package:dog_datting_client/repo/user_repo.dart';
+import 'package:dog_datting_client/repo/message_repo.dart';
 import 'package:dog_datting_client/screen/AdminRequestsPage.dart';
 import 'package:dog_datting_client/screen/ChatsPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
-import 'package:dog_datting_client/screen/DoctorPage.dart';
+import 'package:dog_datting_client/screen/advertisment/advertisement_setting.dart';
+import 'package:dog_datting_client/screen/doctor/doctor_page.dart';
 import 'package:dog_datting_client/screen/PlacePage.dart';
-import 'package:dog_datting_client/screen/PostsPage.dart';
+import 'package:dog_datting_client/screen/post/posts_page.dart';
 import 'package:dog_datting_client/screen/NotificationPage.dart';
 import 'package:dog_datting_client/screen/shop/shop_page.dart';
 import 'package:dog_datting_client/screen/profile/ProfilePage.dart';
 import 'package:dog_datting_client/screen/loginPage.dart';
+import 'package:dog_datting_client/services/advertising_service.dart';
 import 'package:dog_datting_client/services/firebaseService.dart';
 import 'package:dog_datting_client/utils/locationUtils.dart';
 import 'package:get/get.dart';
@@ -22,7 +24,7 @@ import 'package:lottie/lottie.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../repo/postRepo.dart';
+import '../repo/post_repo.dart';
 import 'NewAdvertismentPage.dart';
 
 class ScreenPage extends StatefulWidget {
@@ -39,6 +41,7 @@ class _HomePageState extends State<ScreenPage> {
   final List<Widget> _pages = <Widget>[];
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _userRepo = GetIt.I.get<UserRepo>();
+  final _advertisingService = GetIt.I.get<AdvertisingService>();
 
   final _locationUtils = GetIt.I.get<LocationUtils>();
   final MessageRepo _messageRepo = GetIt.I.get<MessageRepo>();
@@ -59,6 +62,7 @@ class _HomePageState extends State<ScreenPage> {
 
   @override
   void initState() {
+    _advertisingService.init();
     _initShared();
     _messageRepo.startConnection();
     _checkLocation();
@@ -126,7 +130,7 @@ class _HomePageState extends State<ScreenPage> {
                     children: [
                       Lottie.asset('assets/wellcom.json',
                           width: 70, height: 70, repeat: true),
-                      Text("${"Version".tr}1.7")
+                      Text("${"Version".tr}1.9")
                     ],
                   ),
                 ),
@@ -145,10 +149,11 @@ class _HomePageState extends State<ScreenPage> {
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(30)),
                           child: GestureDetector(
-                            onTap: () => Get.to(() => NewAdvertisementPage()),
+                            onTap: () =>
+                                Get.to(() => const AdvertisementSetting()),
                             child: ListTile(
                                 leading: const Icon(
-                                  Icons.add_circle_outline,
+                                  Icons.settings,
                                   // color: Colors.white,
                                 ),
                                 title: Text(
@@ -416,20 +421,7 @@ class _HomePageState extends State<ScreenPage> {
         ),
       ),
       appBar: AppBar(
-        flexibleSpace: Container(
-            // decoration: BoxDecoration(
-            //   gradient: LinearGradient(
-            //     begin: const FractionalOffset(0.0, 0.0),
-            //     end: const FractionalOffset(1.0, 1.0),
-            //     colors: <Color>[
-            //       Colors.deepPurple.shade400,
-            //       Colors.blue,
-            //     ],
-            //     stops: const <double>[0.0, 1.0],
-            //     tileMode: TileMode.decal,
-            //   ),
-            // ),
-            ),
+        flexibleSpace: Container(),
         leading: Builder(
           builder: (c) => GestureDetector(
             child: Padding(
@@ -442,13 +434,13 @@ class _HomePageState extends State<ScreenPage> {
           ),
         ),
         actions: [
-          Obx(() => IconButton(
-              onPressed: () {},
-              icon: Icon(
-                CupertinoIcons.location_solid,
-                color:
-                    _locationEnabled.value ? Colors.limeAccent : Colors.white30,
-              ))),
+          // Obx(() => IconButton(
+          //     onPressed: () {},
+          //     icon: Icon(
+          //       CupertinoIcons.location_solid,
+          //       color:
+          //           _locationEnabled.value ? Colors.limeAccent : Colors.white30,
+          //     ))),
           IconButton(
               onPressed: () {
                 Get.to(() => const ChatsPage(), transition: Transition.zoom);

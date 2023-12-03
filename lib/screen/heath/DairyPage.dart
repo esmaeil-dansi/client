@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Diary.dart';
-import 'package:dog_datting_client/repo/animelRepo.dart';
+import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddDairyPage.dart';
 import 'package:dog_datting_client/screen/shared/ImageUI.dart';
 import 'package:flutter/material.dart';

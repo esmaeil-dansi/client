@@ -77,9 +77,12 @@ dependencies:
   fluttertoast: 8.2.1
   geocoding: 2.1.0
   stomp_dart_client: 0.4.4
+  flutter_paypal_native: ^2.0.2
   badges: 3.1.2
   flutter_paypal:
     git: https://github.com/EsmaeilDansi/flutter_paypal
+  google_mobile_ads: ^3.1.0
+
 
 
 

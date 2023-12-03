@@ -13,8 +13,8 @@ import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/models/Heath.dart';
 import 'package:dog_datting_client/models/Location.dart' as m;
-import 'package:dog_datting_client/repo/AccountRepo.dart';
-import 'package:dog_datting_client/repo/fileRepo.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
@@ -437,6 +437,17 @@ class UserService {
       if (res.statusCode == 200) {
         return true;
       }
+    } catch (e) {
+      print(e);
+    }
+    return false;
+  }
+
+  Future<bool> removeFriend(String owner, String user) async {
+    try {
+      return (await _httpService.post("/removeFriend/$owner/$user", ""))
+              .statusCode ==
+          200;
     } catch (e) {
       print(e);
     }

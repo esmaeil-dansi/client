@@ -1,6 +1,6 @@
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Weight.dart';
-import 'package:dog_datting_client/repo/animelRepo.dart';
+import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:flutter/material.dart';
 
 import 'dart:io';

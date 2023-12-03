@@ -1,6 +1,6 @@
 import 'package:dog_datting_client/db/NotificationType.dart';
 import 'package:dog_datting_client/db/Notifications.dart';
-import 'package:dog_datting_client/repo/UserRepo.dart';
+import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/screen/CreateNotificationPage.dart';
 import 'package:dog_datting_client/screen/NotificationInfoPage.dart';
 import 'package:flutter/cupertino.dart';

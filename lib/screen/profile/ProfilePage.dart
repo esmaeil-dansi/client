@@ -20,7 +20,7 @@ import 'package:dog_datting_client/screen/new_post_page.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/galleryComment.dart';
 import 'package:dog_datting_client/screen/profile/animalProfile/animalprofile.dart';
-import 'package:dog_datting_client/screen/shared/ImageUI.dart';
+import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -740,19 +740,41 @@ class _ProfilePageState extends State<ProfilePage>
   Widget _buildPostUi(Post post) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
-          border: Border.all(
-            //<-- SEE HERE
-            width: 1,
+      child: Stack(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              border: Border.all(
+                //<-- SEE HERE
+                width: 1,
+              ),
+            ),
+            child: ImageSlideshow(
+              autoPlayInterval: 0,
+              isLoop: false,
+              children: post.fileUuids.map((e) => ImageUi(fileUid: e)).toList(),
+            ),
           ),
-        ),
-        child: ImageSlideshow(
-          autoPlayInterval: 4000,
-          isLoop: true,
-          children: post.fileUuids.map((e) => ImageUi(fileUid: e)).toList(),
-        ),
+          Align(
+            alignment: Alignment.bottomRight,
+            child: Padding(
+              padding: const EdgeInsets.all(5.0),
+              child: Container(
+                decoration: BoxDecoration(
+                    color: Colors.white38,
+                    borderRadius: BorderRadius.circular(60)),
+                child: IconButton(
+                  icon: const Icon(
+                    CupertinoIcons.delete,
+                    color: Colors.red,
+                  ),
+                  onPressed: () => _postRepo.deletePost(post),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -792,7 +814,7 @@ class _ProfilePageState extends State<ProfilePage>
                       user.name ?? "",
                       style: const TextStyle(fontSize: 16),
                     ),
-                    SizedBox(
+                    const SizedBox(
                       width: 10,
                     )
                   ],

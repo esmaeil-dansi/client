@@ -15,26 +15,30 @@ void showSelectImageBottomSheet(Function(List<String>) onSelected,
         children: [
           TextButton(
               onPressed: () {
+                Get.back();
                 _handelAttachImage(1, onSelected, multi);
+
               },
               child:  Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(CupertinoIcons.camera, size: 25),
+                  const Icon(CupertinoIcons.camera, size: 25),
                   Text(
                     "open_camera".tr,
-                    style: TextStyle(color: Colors.black),
+                    style: const TextStyle(color: Colors.black),
                   )
                 ],
               )),
           TextButton(
               onPressed: () {
+                Get.back();
                 _handelAttachImage(0, onSelected, multi);
+
               },
               child:  Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.image,
                     size: 25,
                   ),
@@ -56,13 +60,11 @@ void _handelAttachImage(
     FilePickerResult? result =
         await FilePicker.platform.pickFiles(allowMultiple: multi);
     if (result != null && result.files.isNotEmpty) {
-      Get.back();
       onSelected(result.files.map((e) => e.path!).toList());
     }
   } else if (key == 1) {
     var res = await ImagePicker().pickImage(source: ImageSource.camera);
     if (res != null) {
-      Get.back();
       onSelected([res.path]);
     }
   }

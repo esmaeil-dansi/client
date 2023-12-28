@@ -48,7 +48,7 @@ class DoctorService {
           ownerId: element["ownerId"] as String,
           name: element["name"] as String,
           rate: element["rate"] as int,
-          locationDetails: element["locationDetails"]??"",
+          locationDetails: element["locationDetails"] ?? "",
           location: Location.fromJson(element["location"]),
           avatarInfo: element["avatarInfo"] as String,
           description: element["description"] as String);
@@ -65,16 +65,8 @@ class DoctorService {
           ? await _fileRepo.uploadFile(doctor.avatarInfo)
           : "";
       if (fileUuid != null) {
-        models.Doctor model = models.Doctor(
-            description: doctor.description,
-            avatarInfo: fileUuid,
-            locationDetails: doctor.locationDetails,
-            ownerId: doctor.ownerId,
-            name: doctor.name,
-            locationInfo: doctor.locationInfo,
-            location: doctor.location);
-
-        await _httpService.post("/saveDoctor", model.toJson());
+        doctor.avatarInfo = fileUuid;
+        await _httpService.post("/saveDoctor", doctor.toJson(fileUuid));
         return doctor..avatarInfo = fileUuid;
       }
     } catch (e) {

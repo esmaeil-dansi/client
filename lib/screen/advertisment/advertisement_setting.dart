@@ -17,7 +17,7 @@ class _AdvertisementSettingState extends State<AdvertisementSetting> {
   final _settingDao = GetIt.I.get<SettingDao>();
   final _settingService = GetIt.I.get<SettingService>();
 
-  final TextEditingController _timer = TextEditingController();
+  final TextEditingController _timer = TextEditingController(text: "10");
   var _delay = 10;
   var _showAd = true;
 
@@ -27,9 +27,10 @@ class _AdvertisementSettingState extends State<AdvertisementSetting> {
       if (value != null) {
         _delay = value.adLoadingTimer;
         _showAd = value.showAd;
+        _timer.text = _delay.toString();
       }
     });
-    _timer.text = _delay.toString();
+
     super.initState();
   }
 

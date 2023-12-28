@@ -2,16 +2,19 @@ import 'dart:math';
 
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
-import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/services/post_service.dart';
-import 'package:flex_color_scheme/flex_color_scheme.dart';
+import 'package:dog_datting_client/services/location_service.dart';
 import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 class PostRepo {
   final _postDao = GetIt.I.get<PostDao>();
   final _postService = GetIt.I.get<PostService>();
+  final _locationService = GetIt.I.get<LocationService>();
+  final _logger = Logger();
 
-  void fetchPosts() {
+  Future<void> updating() async {
+    await _locationService.shareLocation();
     _postService.fetchPosts(0);
   }
 
@@ -37,9 +40,19 @@ class PostRepo {
   }
 
   Future<void> deletePost(Post post) async {
-    var res = await _postService.deletePost(post.postId!);
-    if (res) {
+    if (await _postService.deletePost(post.postId!)) {
       _postDao.delete(post);
     }
+  }
+
+  Future<Post?> getPostById(int id) async {
+    try {
+      var post = await _postDao.getById(id.toString());
+      post ??= await _postService.getPostById(id);
+      return post;
+    } catch (e) {
+      _logger.e(e);
+    }
+    return null;
   }
 }

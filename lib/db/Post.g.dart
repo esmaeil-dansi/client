@@ -26,6 +26,7 @@ class PostAdapter extends TypeAdapter<Post> {
       postId: fields[3] as int?,
       topics: (fields[13] as List).cast<String>(),
       likesCount: fields[12] as int,
+      commentCount: fields[14] as int,
       locationInfo: fields[11] as Location?,
       location: fields[7] as Location,
       isFavorite: fields[6] as bool,
@@ -35,7 +36,7 @@ class PostAdapter extends TypeAdapter<Post> {
   @override
   void write(BinaryWriter writer, Post obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(13)
       ..writeByte(0)
       ..write(obj.ownerId)
       ..writeByte(1)
@@ -59,7 +60,9 @@ class PostAdapter extends TypeAdapter<Post> {
       ..writeByte(13)
       ..write(obj.topics)
       ..writeByte(12)
-      ..write(obj.likesCount);
+      ..write(obj.likesCount)
+      ..writeByte(14)
+      ..write(obj.commentCount);
   }
 
   @override

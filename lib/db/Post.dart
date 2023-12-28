@@ -42,7 +42,7 @@ class Post {
   @HiveField(12)
   int likesCount = 0;
 
-  @HiveField(13)
+  @HiveField(14)
   int commentCount = 0;
 
   Post(
@@ -51,7 +51,7 @@ class Post {
       required this.fileUuids,
       required this.type,
       required this.time,
-      required this.title,
+      this.title = "",
       this.postId = 0,
       required this.topics,
       this.likesCount = 0,

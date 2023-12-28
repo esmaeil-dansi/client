@@ -12,7 +12,7 @@ import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/profile/AnimalPage.dart';
 import 'package:dog_datting_client/screen/profile/GalleryPage.dart';
-import 'package:dog_datting_client/screen/shared/ImageUI.dart';
+import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';

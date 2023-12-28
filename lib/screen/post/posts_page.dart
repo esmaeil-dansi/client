@@ -31,15 +31,12 @@ class _PostsPageState extends State<PostsPage> {
 
   @override
   void initState() {
-    _postRepo.fetchPosts();
     _postDao.watch().listen((event) {
       _posts.clear();
       _posts.addAll(event);
       _filteredPosts.clear();
       _filteredPosts.addAll(_posts);
     });
-
-    _userRepo.fetchAdvertising();
 
     _textController.addListener(() {
       var q = _textController.text;

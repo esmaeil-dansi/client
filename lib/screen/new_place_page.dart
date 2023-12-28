@@ -2,16 +2,13 @@ import 'dart:io';
 
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Place.dart';
-import 'package:dog_datting_client/models/GermanCity.dart';
 import 'package:dog_datting_client/models/PlaceType.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/place_repo.dart';
-import 'package:dog_datting_client/screen/stateSelectionPage.dart';
-import 'package:dog_datting_client/utils/AttachLoation.dart';
+import 'package:dog_datting_client/screen/shared/attach_location_widget.dart';
 import 'package:get/get.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:get/get.dart' as getx;
-import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter/cupertino.dart';
@@ -32,7 +29,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
   final BehaviorSubject<bool> _startUploadPost = BehaviorSubject.seeded(false);
 
   final getx.Rx<LatLng> _locationInfo = const LatLng(0.0, 0.0).obs;
-  Coords? coords;
+  LatLng? _latLng;
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _placeRepo = GetIt.I.get<PlaceRepo>();
   final TextEditingController _locationController = TextEditingController();
@@ -46,20 +43,6 @@ class _NewPlacePageState extends State<NewPlacePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        // flexibleSpace: Container(
-        //   decoration: BoxDecoration(
-        //     gradient: LinearGradient(
-        //       begin: FractionalOffset(0.0, 0.0),
-        //       end: FractionalOffset(1.0, 1.0),
-        //       colors: <Color>[
-        //         Colors.deepPurple.shade400,
-        //         Colors.blue,
-        //       ],
-        //       stops: <double>[0.0, 1.0],
-        //       tileMode: TileMode.decal,
-        //     ),
-        //   ),
-        // ),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => Navigator.pop(context),
@@ -88,7 +71,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                       ),
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   TextField(
@@ -106,7 +89,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                       ),
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 10,
                   ),
                   Padding(
@@ -116,6 +99,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                         if (c == null) {
                           return "select_one".tr;
                         }
+                        return null;
                       },
                       decoration: InputDecoration(
                         labelText: "Accepted".tr,
@@ -142,111 +126,11 @@ class _NewPlacePageState extends State<NewPlacePage> {
                   const SizedBox(
                     height: 10,
                   ),
-                  TextFormField(
-                    controller: _locationController,
-                    readOnly: true,
-                    focusNode: FocusNode(canRequestFocus: false),
-                    decoration: InputDecoration(
-                      labelText: "location".tr,
-                      suffixIcon: const Icon(Icons.arrow_drop_down),
-                      border: OutlineInputBorder(
-                        borderSide:
-                            const BorderSide(width: 3, color: Colors.red),
-                        //<-- SEE HERE
-                        borderRadius: BorderRadius.circular(5.0),
-                      ),
-                    ),
-                    onTap: () {
-                      Get.to(() => StateSelectionPage(
-                            onSelected: (_) {
-                              coords = _.coords;
-                              _locationController.text = "${_.state}-${_.name}";
-                            },
-                          ));
-                    },
-                  ),
-                  SizedBox(
-                    height: 30,
-                  ),
-                  InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: 'map'.tr,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10.0),
-                      ),
-                    ),
-                    child: Obx(() => _locationInfo.value.longitude > 0
-                        ? Stack(
-                            fit: StackFit.passthrough,
-                            children: [
-                              SizedBox(
-                                height: 120,
-                                child: FlutterMap(
-                                  options: MapOptions(
-                                    center: LatLng(_locationInfo.value.latitude,
-                                        _locationInfo.value.longitude),
-                                    enableScrollWheel: false,
-                                  ),
-                                  children: [
-                                    TileLayer(
-                                      tileProvider: NetworkTileProvider(),
-                                      urlTemplate:
-                                          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                                      subdomains: const ['a', 'b', 'c'],
-                                    ),
-                                    MarkerLayer(
-                                      markers: [
-                                        Marker(
-                                          point: LatLng(
-                                              _locationInfo.value.latitude,
-                                              _locationInfo.value.longitude),
-                                          builder: (_) {
-                                            return GestureDetector(
-                                              child: Icon(
-                                                Icons.location_pin,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .error,
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Positioned(
-                                right: 2,
-                                bottom: 2,
-                                child: IconButton(
-                                  onPressed: () {
-                                    AttachLocation((_) {
-                                      _locationInfo.update((val) {
-                                        _locationInfo.value = _;
-                                      });
-                                    }).showLocation();
-                                  },
-                                  icon: const Icon(
-                                    Icons.change_circle_outlined,
-                                    color: Colors.blueAccent,
-                                    size: 28,
-                                  ),
-                                ),
-                              )
-                            ],
-                          )
-                        : IconButton(
-                            onPressed: () {
-                              FocusScope.of(context).unfocus();
-
-                              AttachLocation((_) {
-                                _locationInfo.update((val) {
-                                  _locationInfo.value = _;
-                                });
-                              }).showLocation();
-                            },
-                            icon: const Icon(Icons.location_on))),
+                  SelectLocation(
+                    locationInfoController: _locationController,
+                    showDetails: true,
+                    latLng: _locationInfo,
+                    onSelected: (_) => _latLng = _,
                   ),
                   const Divider(),
                   SizedBox(
@@ -368,7 +252,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                       ],
                     ),
                   ),
-                  Divider(),
+                  const Divider(),
                 ],
               ),
             ),
@@ -394,7 +278,8 @@ class _NewPlacePageState extends State<NewPlacePage> {
                         description: _descriptionTextController.text,
                         fileUuids: _selectedFilePaths.value,
                         location: Location(
-                            lat: coords?.lat ?? 0, lon: coords?.lon ?? 0),
+                            lat: _latLng?.latitude ?? 0,
+                            lon: _latLng?.longitude ?? 0),
                         locationInfo: _locationInfo.value.longitude > 0
                             ? Location(
                                 lat: _locationInfo.value.latitude,

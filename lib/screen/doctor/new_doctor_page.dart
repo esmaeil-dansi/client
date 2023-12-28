@@ -4,10 +4,8 @@ import 'package:dog_datting_client/dao/DoctorDao.dart';
 import 'package:dog_datting_client/db/Doctor.dart';
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/PostType.dart';
-import 'package:dog_datting_client/models/GermanCity.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
-import 'package:dog_datting_client/screen/shared/AttachLocationWidget.dart';
-import 'package:dog_datting_client/screen/stateSelectionPage.dart';
+import 'package:dog_datting_client/screen/shared/attach_location_widget.dart';
 import 'package:dog_datting_client/services/doctorService.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/material.dart';
@@ -25,15 +23,14 @@ class NewDoctorPage extends StatefulWidget {
 
 class _NewDoctorPageState extends State<NewDoctorPage> {
   final _selectedFilePaths = "".obs;
-  final r.Rx<LatLng> _location = const LatLng(0, 0).obs;
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _doctorService = GetIt.I.get<DoctorService>();
   final _doctorDao = GetIt.I.get<DoctorDao>();
-  final TextEditingController _locationController = TextEditingController();
   final _textController = TextEditingController();
   final _nameTextController = TextEditingController();
   final _locationInfoController = TextEditingController();
-  Coords? coords;
+  final r.Rx<LatLng> _location = const LatLng(0, 0).obs;
+  LatLng? _latLng;
 
   PostType postType = PostType.SALE;
 
@@ -125,60 +122,12 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                   const SizedBox(
                     height: 10,
                   ),
-                  InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: 'location'.tr,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10.0),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8, right: 8),
-                          child: TextFormField(
-                            controller: _locationController,
-                            readOnly: true,
-                            focusNode: FocusNode(canRequestFocus: false),
-                            decoration: InputDecoration(
-                              hintText: "location".tr,
-                              suffixIcon: const Icon(Icons.arrow_drop_down),
-                            ),
-                            onTap: () {
-                              Get.to(
-                                  () => StateSelectionPage(
-                                        onSelected: (_) {
-                                          coords = _.coords;
-                                          _locationController.text =
-                                              "${_.state}-${_.name}";
-                                        },
-                                      ),
-                                  transition: Transition.size);
-                            },
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 7,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: TextField(
-                            controller: _locationInfoController,
-                            decoration: InputDecoration(
-                              hintText: "location_details".tr,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(
-                          height: 10,
-                        ),
-                        AttachLocationWidget(location: _location),
-                        const SizedBox(
-                          height: 7,
-                        ),
-                      ],
-                    ),
-                  )
+                  SelectLocation(
+                    locationInfoController: _locationInfoController,
+                    showDetails: true,
+                    latLng: _location,
+                    onSelected: (_) => _latLng = _,
+                  ),
                 ],
               ),
             ),
@@ -198,8 +147,8 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                     onPressed: () async {
                       Doctor doctor = Doctor(
                           rate: 0,
-                          location:
-                              Location(lat: coords!.lat, lon: coords!.lon),
+                          location: Location(
+                              lat: _latLng!.latitude, lon: _latLng!.longitude),
                           description: _textController.text,
                           ownerId: _accountRepo.currentUserId,
                           avatarInfo: _selectedFilePaths.value,

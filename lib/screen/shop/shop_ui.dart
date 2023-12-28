@@ -1,13 +1,14 @@
 import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/shop_repo.dart';
-import 'package:dog_datting_client/screen/shared/ImageUI.dart';
+import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:dog_datting_client/screen/shop/shop_datils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ShopUi extends StatelessWidget {
   final Shop shop;
@@ -20,20 +21,21 @@ class ShopUi extends StatelessWidget {
 
   final _showDescription = false.obs;
 
+  final _logger = Logger();
+
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      // mainAxisSize: MainAxisSize.min,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        if (!showIcon)
-          ImageUi(fileUid: shop.avatar)
-        else
-          ImageSlideshow(
-            autoPlayInterval: 7000,
-            isLoop: true,
-            children: [ImageUi(fileUid: shop.avatar)],
-          ),
+        Center(child: Avatar(shop.avatar, r: 70)),
+        const SizedBox(
+          height: 20,
+        ),
+        ShopDetailsPage(
+          shop,
+        ),
         Padding(
           padding: const EdgeInsets.all(10.0),
           child: Row(
@@ -54,9 +56,9 @@ class ShopUi extends StatelessWidget {
                 ],
               ),
               if (showIcon)
-                if (shop.ownerId == _accountRepo.currentUserId)
-                  Row(
-                    children: [
+                Row(
+                  children: [
+                    if (shop.ownerId == _accountRepo.currentUserId)
                       IconButton(
                         onPressed: () {
                           _shopRepo.deleteShop(shop);
@@ -66,27 +68,21 @@ class ShopUi extends StatelessWidget {
                           color: Colors.red,
                         ),
                       ),
-                      const SizedBox(
-                        width: 20,
-                      ),
-                      ElevatedButton(
-                        onPressed: () {
-                          Get.to(() => ShopDetailsPage(shop: shop));
-                        },
-                        child: Text("open".tr),
-                      )
-                    ],
-                  )
-                else
-                  IconButton(
-                    onPressed: () {
-                      Get.to(() => ShopDetailsPage(shop: shop));
-                    },
-                    icon: const Icon(
-                      CupertinoIcons.shopping_cart,
-                      color: Colors.red,
+                    const SizedBox(
+                      width: 20,
                     ),
-                  )
+                    ElevatedButton(
+                      onPressed: () async {
+                        try {
+                          await launchUrl(Uri.parse(shop.link));
+                        } catch (e) {
+                          _logger.e(e);
+                        }
+                      },
+                      child: Text("open".tr),
+                    )
+                  ],
+                )
             ],
           ),
         ),

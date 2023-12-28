@@ -1,16 +1,14 @@
-
 import 'package:dog_datting_client/db/Place.dart';
 import 'package:dog_datting_client/screen/UserPage.dart';
-import 'package:dog_datting_client/screen/shared/ImageUI.dart';
+import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
-import 'package:dog_datting_client/utils/locationUtils.dart';
+import 'package:dog_datting_client/screen/shared/location_info.dart';
+import 'package:dog_datting_client/services/location_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
-import 'package:latlong2/latlong.dart';
 
 import 'CircleAvatar.dart';
 import 'package:get/get.dart';
@@ -32,7 +30,7 @@ class PlaceUi extends StatelessWidget {
       this.showAvatar = true,
       this.showComment = true});
 
-  final _locationUtils = GetIt.I.get<LocationUtils>();
+  final _locationUtils = GetIt.I.get<LocationService>();
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +45,8 @@ class PlaceUi extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 20),
                 child: place.fileUuids.isNotEmpty
                     ? ImageSlideshow(
-                        autoPlayInterval: 4000,
-                        isLoop: true,
+                        autoPlayInterval: 0,
+                        isLoop: false,
                         children: place.fileUuids
                             .map((e) => ImageUi(fileUid: e))
                             .toList(),
@@ -193,74 +191,10 @@ class PlaceUi extends StatelessWidget {
                                                 ],
                                               ),
                                               if (place.locationInfo != null)
-                                                SizedBox(
-                                                  height: 400,
-                                                  width: MediaQuery.of(context)
-                                                      .size
-                                                      .width,
-                                                  child: InputDecorator(
-                                                    decoration: InputDecoration(
-                                                        labelText:
-                                                            "location_on_map"
-                                                                .tr),
-                                                    child: Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                              4.0),
-                                                      child: FlutterMap(
-                                                        options: MapOptions(
-                                                          center: LatLng(
-                                                              place
-                                                                  .locationInfo!
-                                                                  .lat,
-                                                              place
-                                                                  .locationInfo!
-                                                                  .lon),
-                                                          enableScrollWheel:
-                                                              false,
-                                                        ),
-                                                        children: [
-                                                          TileLayer(
-                                                            tileProvider:
-                                                                NetworkTileProvider(),
-                                                            urlTemplate:
-                                                                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                                                            subdomains: const [
-                                                              'a',
-                                                              'b',
-                                                              'c'
-                                                            ],
-                                                          ),
-                                                          MarkerLayer(
-                                                            markers: [
-                                                              Marker(
-                                                                point: LatLng(
-                                                                    place
-                                                                        .locationInfo!
-                                                                        .lat,
-                                                                    place
-                                                                        .locationInfo!
-                                                                        .lon),
-                                                                builder: (_) {
-                                                                  return GestureDetector(
-                                                                    child: Icon(
-                                                                      Icons
-                                                                          .location_pin,
-                                                                      color: Theme.of(
-                                                                              context)
-                                                                          .colorScheme
-                                                                          .error,
-                                                                    ),
-                                                                  );
-                                                                },
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
+                                                locationInfo(
+                                                    context: context,
+                                                    location:
+                                                        place.locationInfo!)
                                             ],
                                           ),
                                         ),

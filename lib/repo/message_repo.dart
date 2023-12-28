@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dog_datting_client/dao/ChatDao.dart';
 import 'package:dog_datting_client/dao/CommentDao.dart';
 import 'package:dog_datting_client/dao/MessageDao.dart';
@@ -109,15 +107,14 @@ class MessageRepo {
     _messageService.sendMessage(message);
   }
 
-  Future<void> sendComments(
-      {required String text, required String postId}) async {
+  Future<void> sendComments({required String text, required int postId}) async {
     Comment comment = Comment(
-        commentId: _getPacketId(postId),
+        commentId: _getPacketId(postId.toString()),
         body: text,
         time: DateTime.now().millisecondsSinceEpoch,
-        postId: postId,
+        postId: postId.toString(),
         from: _accountRepo.currentUserId);
-    _commentDao.save(comment);
+    await _commentDao.save(comment);
     _messageService.sendComment(comment);
   }
 
@@ -127,7 +124,7 @@ class MessageRepo {
         .map((event) => event.map((e) => _convertMessage(e)).toList());
   }
 
-  Stream<List<cv.Message>?> watchComments(String postId) {
+  Stream<List<cv.Message>?> watchComments(int postId) {
     return _commentDao
         .watchComments(postId)
         .map((event) => event.map((e) => _convertComments(e)).toList());

@@ -1,3 +1,5 @@
+import 'package:dog_datting_client/dao/PostDao.dart';
+import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/services/messageService.dart';
 import 'package:flutter/material.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
@@ -9,9 +11,9 @@ import 'package:chatview/chatview.dart' as cv;
 import 'package:rxdart/rxdart.dart';
 
 class CommentsPage extends StatefulWidget {
-  final String postId;
+  final Post post;
 
-  const CommentsPage({super.key, required this.postId});
+  const CommentsPage({super.key, required this.post});
 
   @override
   State<CommentsPage> createState() => _CommentsPageState();
@@ -21,6 +23,7 @@ class _CommentsPageState extends State<CommentsPage> {
   final _messageRepo = GetIt.I.get<MessageRepo>();
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _messageService = GetIt.I.get<MessageService>();
+  final _postDao = GetIt.I.get<PostDao>();
 
   final BehaviorSubject<cv.ChatController?> _chatController =
       BehaviorSubject.seeded(null);
@@ -35,14 +38,14 @@ class _CommentsPageState extends State<CommentsPage> {
 
   @override
   void initState() {
-    _messageService.fetchComments(widget.postId);
-    _messageService.startListenerOnComment(widget.postId);
+    _messageService.fetchComments(widget.post.postId!);
+    _messageService.startListenerOnComment(widget.post.postId!);
     _chatController.add(cv.ChatController(
       initialMessageList: messageList,
       scrollController: ScrollController(),
       chatUsers: [],
     ));
-    _messageRepo.watchComments(widget.postId).listen((event) {
+    _messageRepo.watchComments(widget.post.postId!).listen((event) {
       if (event != null) {
         messageList.clear();
         messageList.addAll(event);
@@ -62,7 +65,7 @@ class _CommentsPageState extends State<CommentsPage> {
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.indigo,
-        title:  Row(
+        title: Row(
           children: [
             // CircleAvatar(
             //   maxRadius: 20,
@@ -82,8 +85,15 @@ class _CommentsPageState extends State<CommentsPage> {
           builder: (context, snapshot) {
             if (snapshot.hasData && snapshot.data != null) {
               return cv.ChatView(
+                featureActiveConfig: const cv.FeatureActiveConfig(lastSeenAgoBuilderVisibility: false),
+                chatBubbleConfig: const cv.ChatBubbleConfiguration(
+                    outgoingChatBubbleConfig: cv.ChatBubble(),
 
-                chatBubbleConfig: cv.ChatBubbleConfiguration(outgoingChatBubbleConfig: cv.ChatBubble()),
+                    inComingChatBubbleConfig: cv.ChatBubble(
+                        color: Colors.indigo,
+                        margin: EdgeInsets.fromLTRB(0, 0, 0, 0),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 8, vertical: 5))),
                 currentUser:
                     cv.ChatUser(id: _accountRepo.currentUserId, name: ''),
                 sendMessageConfig: const cv.SendMessageConfiguration(
@@ -107,8 +117,11 @@ class _CommentsPageState extends State<CommentsPage> {
                 profileCircleConfig:
                     const cv.ProfileCircleConfiguration(circleRadius: 0),
                 chatController: snapshot.data!,
-                onSendTap: (text, _, type) {
-                  _messageRepo.sendComments(postId: widget.postId, text: text);
+                onSendTap: (text, _, type) async {
+                  await _messageRepo.sendComments(
+                      postId: widget.post.postId!, text: text);
+                  widget.post.commentCount++;
+                  await _postDao.save(widget.post);
                 },
                 chatViewState: cv.ChatViewState
                     .hasMessages, // Add this state once data is available.

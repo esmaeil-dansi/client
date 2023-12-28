@@ -4,15 +4,14 @@ import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
 import 'package:dog_datting_client/screen/doctor/new_doctor_page.dart';
+import 'package:dog_datting_client/screen/shared/location_info.dart';
 import 'package:dog_datting_client/services/doctorService.dart';
-import 'package:dog_datting_client/utils/locationUtils.dart';
+import 'package:dog_datting_client/services/location_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:latlong2/latlong.dart';
 
 class DoctorPage extends StatefulWidget {
   const DoctorPage({super.key});
@@ -33,7 +32,7 @@ class _DoctorPageState extends State<DoctorPage> {
     super.initState();
   }
 
-  final _locationUtils = GetIt.I.get<LocationUtils>();
+  final _locationUtils = GetIt.I.get<LocationService>();
 
   @override
   Widget build(BuildContext context) {
@@ -388,47 +387,8 @@ class _DoctorPageState extends State<DoctorPage> {
                         ),
                         Text(doctor.locationDetails),
                         if (doctor.locationInfo != null)
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height / 3,
-                            width: MediaQuery.of(context).size.width,
-                            child: InputDecorator(
-                              decoration: InputDecoration(
-                                  labelText: "location_on_map".tr),
-                              child: FlutterMap(
-                                options: MapOptions(
-                                  center: LatLng(doctor.locationInfo!.lat,
-                                      doctor.locationInfo!.lon),
-                                  enableScrollWheel: false,
-                                ),
-                                children: [
-                                  TileLayer(
-                                    tileProvider: NetworkTileProvider(),
-                                    urlTemplate:
-                                        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                                    subdomains: const ['a', 'b', 'c'],
-                                  ),
-                                  MarkerLayer(
-                                    markers: [
-                                      Marker(
-                                        point: LatLng(doctor.locationInfo!.lat,
-                                            doctor.locationInfo!.lon),
-                                        builder: (_) {
-                                          return GestureDetector(
-                                            child: Icon(
-                                              Icons.location_pin,
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .error,
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                          locationInfo(
+                              context: context, location: doctor.locationInfo!)
                       ],
                     ),
                   ),

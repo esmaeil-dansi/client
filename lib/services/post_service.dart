@@ -9,6 +9,7 @@ import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:dog_datting_client/services/fileService.dart';
 import 'package:get_it/get_it.dart';
 import 'package:dog_datting_client/models/Post.dart' as models;
+import 'package:logger/logger.dart';
 
 class PostService {
   // Logger logger;
@@ -17,6 +18,7 @@ class PostService {
   final _fileService = GetIt.I.get<FileService>();
   final _httpService = GetIt.I.get<HttpService>();
   final _accountRepo = GetIt.I.get<AccountRepo>();
+  final _logger = Logger();
 
   Future<void> fetchPosts(int lastPostId) async {
     try {
@@ -25,25 +27,12 @@ class PostService {
       );
       _savePosts(response.data);
     } catch (e) {
-      print(e.toString());
+      _logger.e(e);
     }
   }
 
-  PostType getPostType(String type) {
-    switch (type) {
-      case "SALE":
-        return PostType.SALE;
-      case "BAY":
-        return PostType.BAY;
-      case "DANGER":
-        return PostType.DANGER;
-      case "LOST":
-        return PostType.LOST;
-      case "DATING":
-        return PostType.DATING;
-    }
-    return PostType.SALE;
-  }
+  PostType _getPostType(String type) =>
+      PostType.values.where((element) => element.name == type).first;
 
   List<String> _extractFilePath(List<dynamic> p) {
     List<String> uuids = [];
@@ -55,7 +44,7 @@ class PostService {
     return uuids;
   }
 
-  void _savePosts(dynamic data) {
+  Future<void> _savePosts(dynamic data) async {
     List<dynamic> posts = data as List<dynamic>;
 
     for (var element in posts) {
@@ -66,32 +55,36 @@ class PostService {
           s.add(t.toString());
         }
       }
-      Post post = Post(
-          ownerId: element["ownerId"] as String,
-          commentCount: element["commentsCount"],
-          time: element["time"] as int,
-          description: element["description"] as String,
-          fileUuids: _extractFilePath(element["fileUuids"]),
-          type: getPostType(element["type"] as String),
-          postId: element["id"] as int,
-          topics: element["topics"] != null ? s : [],
-          likesCount: element["likes"],
-          isFavorite: element["myFavorite"],
-          title: element["title"] ?? "",
-          location: Location.fromJson(element["location"]),
-          locationInfo: Location.fromJson(element["location"]));
-      _postDao.save(post);
+      await _postDao.save(_decodePost(element, s));
     }
+  }
+
+  Post _decodePost(element, List<String> s) {
+    return Post(
+        ownerId: element["ownerId"] as String,
+        commentCount: element["commentsCount"],
+        time: element["time"] as int,
+        description: element["description"] as String,
+        fileUuids: _extractFilePath(element["fileUuids"]),
+        type: _getPostType(element["type"] as String),
+        postId: element["id"] as int,
+        topics: element["topics"] != null ? s : [],
+        likesCount: element["likes"],
+        isFavorite: element["myFavorite"],
+        title: element["title"] ?? "",
+        location: Location.fromJson(element["location"]),
+        locationInfo: Location.fromJson(element["locationInfo"]));
   }
 
   Future<bool> deletePost(int postId) async {
     try {
-      var res = await _httpService.post("/deletePost/$postId", "");
-      if (res.statusCode == 200) {
-        return true;
-      }
+      return (await _httpService.get(
+            "/deletePost/$postId",
+          ))
+              .statusCode ==
+          200;
     } catch (e) {
-      print(e.toString());
+      _logger.e(e);
     }
     return false;
   }
@@ -119,19 +112,31 @@ class PostService {
         return (res.data["id"] as int, res.data["time"] as int);
       }
     } catch (e) {
-      print(e.toString());
+      _logger.e(e);
     }
     return null;
   }
 
   Future<bool> likePost(int postId) async {
     try {
-      var res = await _httpService.post(
-          "/likePost/$postId/${_accountRepo.currentUserId}", "");
-      return true;
+      return (await _httpService.post(
+                  "/likePost/$postId/${_accountRepo.currentUserId}", ""))
+              .statusCode ==
+          200;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
+  }
+
+  Future<Post?> getPostById(int id) async {
+    try {
+      var res = await _httpService.get("/getPostById/$id");
+      await _savePosts(res.data);
+      return _postDao.getById(id.toString());
+    } catch (e) {
+      _logger.e(e);
+    }
+    return null;
   }
 }

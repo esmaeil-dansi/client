@@ -2,9 +2,10 @@ import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/post_repo.dart';
 import 'package:dog_datting_client/screen/UserPage.dart';
-import 'package:dog_datting_client/screen/shared/ImageUI.dart';
+import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
-import 'package:dog_datting_client/utils/locationUtils.dart';
+import 'package:dog_datting_client/screen/shared/location_info.dart';
+import 'package:dog_datting_client/services/location_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:dog_datting_client/screen/ChatPage.dart';
 import 'package:dog_datting_client/screen/CommentsPage.dart';
@@ -33,7 +34,7 @@ class PostUi extends StatelessWidget {
 
   final _postRepo = GetIt.I.get<PostRepo>();
   final _accountRepo = GetIt.I.get<AccountRepo>();
-  final _locationUtils = GetIt.I.get<LocationUtils>();
+  final _locationUtils = GetIt.I.get<LocationService>();
 
   @override
   Widget build(BuildContext context) {
@@ -48,8 +49,8 @@ class PostUi extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 20),
                 child: post.fileUuids.isNotEmpty
                     ? ImageSlideshow(
-                        autoPlayInterval: 4000,
-                        isLoop: true,
+                        autoPlayInterval: 0,
+                        isLoop: false,
                         children: post.fileUuids
                             .map((e) => ImageUi(fileUid: e))
                             .toList(),
@@ -94,22 +95,42 @@ class PostUi extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.location_on,
-                    color: Colors.green,
-                  ),
-                  FutureBuilder<String?>(
-                      future: _locationUtils.getNameOfLocation(
-                          longitude: post.location.lon,
-                          latitude: post.location.lat),
-                      builder: (context, snapshot) {
-                        return Text(snapshot.hasData && snapshot.data != null
-                            ? snapshot.data!
-                            : "");
-                      }),
-                ],
+              GestureDetector(
+                onTap: () {
+                  if (post.locationInfo != null) {
+                    showDialog(
+                        context: context,
+                        builder: (c) => AlertDialog(
+                              actions: [
+                                TextButton(
+                                    onPressed: () {
+                                      Navigator.pop(c);
+                                    },
+                                    child: Text("close".tr))
+                              ],
+                              content: locationInfo(
+                                  context: context,
+                                  location: post.locationInfo!),
+                            ));
+                  }
+                },
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on,
+                      color: Colors.green,
+                    ),
+                    FutureBuilder<String?>(
+                        future: _locationUtils.getNameOfLocation(
+                            longitude: post.location.lon,
+                            latitude: post.location.lat),
+                        builder: (context, snapshot) {
+                          return Text(snapshot.hasData && snapshot.data != null
+                              ? snapshot.data!
+                              : "");
+                        }),
+                  ],
+                ),
               ),
               if (showComment)
                 Row(
@@ -129,26 +150,42 @@ class PostUi extends StatelessWidget {
                     ),
                     Stack(
                       children: [
-                        IconButton(
-                          tooltip: "comment".tr,
-                          icon: const Icon(CupertinoIcons.chat_bubble_2),
-                          onPressed: () {
-                            Navigator.of(context).push(MaterialPageRoute(
-                                builder: (c) => CommentsPage(
-
-                                    postId: post.postId!.toString())));
-                          },
+                        Padding(
+                          padding: const EdgeInsets.all(3.0),
+                          child: IconButton(
+                            tooltip: "comment".tr,
+                            icon: const Icon(CupertinoIcons.chat_bubble_2),
+                            onPressed: () {
+                              Navigator.of(context).push(MaterialPageRoute(
+                                  builder: (c) => CommentsPage(post: post)));
+                            },
+                          ),
                         ),
-                        Positioned(
-                            right: 1,
-                            top: 2,
-                            child: Container(
-                              width: 16,
-                                height: 16,
-                                decoration: BoxDecoration(
-                                  color: Colors.white38,
-                                    borderRadius: BorderRadius.circular(50)),
-                                child: Center(child: Text(post.commentCount.toString()))))
+                        if (post.commentCount > 0)
+                          Positioned(
+                              right: 0,
+                              top: 0,
+                              // bottom: 10,
+
+                              child: Container(
+                                  // width: 16,
+                                  //   height: 16,
+                                  decoration: BoxDecoration(
+                                      color: Get.theme.highlightColor,
+                                      borderRadius: BorderRadius.circular(50)),
+                                  child: Center(
+                                      child: Padding(
+                                    padding: const EdgeInsets.only(
+                                      left: 5,
+                                      right: 5,
+                                    ),
+                                    child: Text(
+                                      post.commentCount > 100
+                                          ? "+100"
+                                          : post.commentCount.toString(),
+                                      style: const TextStyle(fontSize: 11),
+                                    ),
+                                  ))))
                       ],
                     ),
                     if (showSendMessage)

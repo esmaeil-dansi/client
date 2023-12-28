@@ -1,9 +1,7 @@
 import 'package:dog_datting_client/dao/AdminRequestDao.dart';
-import 'package:dog_datting_client/dao/AdvertisingDao.dart';
 import 'package:dog_datting_client/dao/AnimalDao.dart';
 import 'package:dog_datting_client/dao/UserDao.dart';
 import 'package:dog_datting_client/db/AdminRequest.dart';
-import 'package:dog_datting_client/db/Advertising.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/db/Interests.dart';
@@ -13,6 +11,7 @@ import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:dog_datting_client/services/userService.dart';
 import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 class UserRepo {
   final Map<String, String> _names = {};
@@ -21,8 +20,9 @@ class UserRepo {
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _fileRepo = GetIt.I.get<FileRepo>();
   final _animalDao = GetIt.I.get<AnimalDao>();
-  final _advertisementDao = GetIt.I.get<AdvertisingDao>();
   final _adminReqDao = GetIt.I.get<AdminRequestDao>();
+
+  final _logger = Logger();
 
   Future<void> fetchCurrentUsrInfo() async {
     try {
@@ -31,7 +31,7 @@ class UserRepo {
         _userDao.save(s);
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
   }
 
@@ -42,7 +42,7 @@ class UserRepo {
         _adminReqDao.delete(adminRequest.id);
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
   }
 
@@ -55,7 +55,7 @@ class UserRepo {
         _adminReqDao.delete(adminRequest.id);
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
   }
 
@@ -63,13 +63,6 @@ class UserRepo {
     var res = await _userService.fetchAdminRequest(_accountRepo.currentUserId);
     for (var element in res) {
       _adminReqDao.save(element);
-    }
-  }
-
-  Future<void> fetchAdvertising() async {
-    var res = await _userService.fetchAdvertising();
-    for (var element in res) {
-      _advertisementDao.save(element);
     }
   }
 
@@ -114,7 +107,7 @@ class UserRepo {
         return true;
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -126,7 +119,7 @@ class UserRepo {
         return true;
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -138,7 +131,7 @@ class UserRepo {
         return true;
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -194,9 +187,9 @@ class UserRepo {
   Future<void> fetchTopics() async {
     var res = await _userService.fetchTopics();
     if (res != null) {
-      res.forEach((element) {
+      for (var element in res) {
         _userDao.saveInterests(Interests(name: element));
-      });
+      }
     }
   }
 
@@ -216,10 +209,14 @@ class UserRepo {
 
   void fetchNotifications() async {
     var res = await _userService.getNotifications(_accountRepo.currentUserId);
-    if (res != null) {
-      for (var element in res) {
-        _userDao.saveNotification(element);
-      }
+    for (var element in res) {
+      await _userDao.saveNotification(element);
+    }
+  }
+
+  Future<void> seenNotification(Notifications notification) async {
+    if (await _userService.seenNotification(notification.id)) {
+      _userDao.saveNotification(notification..isSeen = true);
     }
   }
 
@@ -236,7 +233,7 @@ class UserRepo {
             _userDao.save(User(userId: element, myFriend: true));
           }
         } catch (e) {
-          print(e);
+          _logger.e(e);
         }
       });
 
@@ -247,40 +244,14 @@ class UserRepo {
             _userDao.save(User(userId: element, myFriend: false));
           }
         } catch (e) {
-          print(e);
+          _logger.e(e);
         }
       });
     } catch (e) {
-      print(e.toString());
+      _logger.e(e.toString());
     }
   }
 
-  Future<bool> createAdvertisement(Advertising advertising) async {
-    try {
-      if (advertising.fileUuid.isNotEmpty) {
-        _fileRepo.saveLocalFile(advertising.fileUuid);
-      }
-      await _userService.createAdvertisement(
-          advertising, _accountRepo.currentUserId);
-      return true;
-    } catch (e) {
-      print(e.toString());
-    }
-    return false;
-  }
-
-  Future<void> createNotification(Notifications notifications) async {
-    try {
-      if (notifications.fileId.isNotEmpty) {
-        _fileRepo.saveLocalFile(notifications.fileId);
-      }
-      _userDao.saveNotification(notifications);
-      _userService.createNotification(
-          notifications, _accountRepo.currentUserId);
-    } catch (e) {
-      print(e.toString());
-    }
-  }
 
   Future<void> createTopic(String topic) async {
     if (await _userService.createTopic(topic)) {

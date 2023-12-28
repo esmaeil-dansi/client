@@ -21,6 +21,8 @@ class ShopAdapter extends TypeAdapter<Shop> {
       title: fields[1] as String,
       shopId: fields[2] as String,
       description: fields[4] as String,
+      link: fields[6] as String,
+      itemPath: (fields[7] as List).cast<String>(),
       avatar: fields[3] as String,
       id: fields[5] as int?,
     );
@@ -29,7 +31,7 @@ class ShopAdapter extends TypeAdapter<Shop> {
   @override
   void write(BinaryWriter writer, Shop obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.ownerId)
       ..writeByte(1)
@@ -41,7 +43,11 @@ class ShopAdapter extends TypeAdapter<Shop> {
       ..writeByte(4)
       ..write(obj.description)
       ..writeByte(5)
-      ..write(obj.id);
+      ..write(obj.id)
+      ..writeByte(6)
+      ..write(obj.link)
+      ..writeByte(7)
+      ..write(obj.itemPath);
   }
 
   @override

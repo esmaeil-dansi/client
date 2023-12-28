@@ -30,55 +30,18 @@ class Post {
       this.locationInfo});
 
   Map<String, dynamic> toJson() {
-    Map<String, dynamic> res = {
+    Map<String, dynamic> p = {
       'ownerId': ownerId,
       'title': title,
       'description': description,
-      'type': type.toString(),
+      'type': type.name,
       'fileUuid': fileUuid,
       'topics': topics,
       'location': location.toJson(),
     };
     if (locationInfo != null) {
-      res["locationInfo"] = locationInfo!.toJson();
+      p["locationInfo"] = locationInfo!.toJson();
     }
-    return res;
-  }
-}
-
-class Doctor {
-  String ownerId;
-
-  String name;
-
-  String description;
-
-  String avatarInfo;
-  Location location;
-  Location? locationInfo;
-  String locationDetails;
-
-  Doctor(
-      {required this.ownerId,
-      required this.name,
-      required this.description,
-      required this.avatarInfo,
-      required this.locationDetails,
-      required this.location,
-      this.locationInfo});
-
-  Map<String, dynamic> toJson() {
-    Map<String, dynamic> res = {
-      'ownerId': ownerId,
-      'name': name,
-      'description': description,
-      'avatarInfo': avatarInfo,
-      'locationDetails': locationDetails,
-      'location': location.toJson(),
-    };
-    if (locationInfo != null) {
-      res["locationInfo"] = locationInfo!.toJson();
-    }
-    return res;
+    return p;
   }
 }

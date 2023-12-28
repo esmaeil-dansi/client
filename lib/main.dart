@@ -77,7 +77,7 @@ import 'package:dog_datting_client/services/placeService.dart';
 import 'package:dog_datting_client/services/post_service.dart';
 import 'package:dog_datting_client/services/userService.dart';
 import 'package:dog_datting_client/utils/firebase_option.dart';
-import 'package:dog_datting_client/utils/locationUtils.dart';
+import 'package:dog_datting_client/services/location_service.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -175,11 +175,12 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<CommentDao>(CommentDao());
   GetIt.I.registerSingleton<HeathDao>(HeathDao());
 
+  GetIt.I.registerSingleton<HttpService>(HttpService());
   GetIt.I.registerSingleton<AccountService>(AccountService());
   GetIt.I.registerSingleton<AccountRepo>(AccountRepo());
 
   //
-  GetIt.I.registerSingleton<HttpService>(HttpService());
+
   GetIt.I.registerSingleton<SettingService>(SettingService());
   GetIt.I.registerSingleton<NotificationService>(NotificationService());
   GetIt.I.registerSingleton<FileService>(FileService());
@@ -189,7 +190,7 @@ Future<void> setupDI() async {
   GetIt.I.registerSingleton<AdvertisingService>(AdvertisingService());
 
   GetIt.I.registerSingleton<DoctorService>(DoctorService());
-  GetIt.I.registerSingleton<LocationUtils>(LocationUtils());
+  GetIt.I.registerSingleton<LocationService>(LocationService());
   GetIt.I.registerSingleton<PostService>(PostService());
   GetIt.I.registerSingleton<PlaceService>(PlaceService());
 

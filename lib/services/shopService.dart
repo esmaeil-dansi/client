@@ -11,11 +11,16 @@ class ShopService {
   Future<bool> createShop(Shop shop) async {
     try {
       String fileUuid = "";
+      String itemUuid = "";
       if (shop.avatar.isNotEmpty) {
         fileUuid = await _fileService.uploadFile(shop.avatar) ?? "";
       }
+      if (shop.itemPath.isNotEmpty) {
+        itemUuid = (await _fileService.uploadFilesPacket(shop.itemPath)) ?? "";
+      }
       shop.avatar = fileUuid;
-      var response = await _httpService.post("/createNewShop", shop.toJson());
+      var response =
+          await _httpService.post("/createNewShop", shop.toJson(itemUuid));
       return response.statusCode == 200;
     } catch (e) {
       print(e);

@@ -1,34 +1,38 @@
 import 'package:dog_datting_client/db/NotificationType.dart';
 import 'package:dog_datting_client/db/Notifications.dart';
+import 'package:dog_datting_client/repo/place_repo.dart';
+import 'package:dog_datting_client/repo/post_repo.dart';
 import 'package:dog_datting_client/repo/user_repo.dart';
-import 'package:dog_datting_client/screen/CreateNotificationPage.dart';
-import 'package:dog_datting_client/screen/NotificationInfoPage.dart';
+import 'package:dog_datting_client/screen/post/post_ui.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
-class NotificationPage extends StatelessWidget {
-  NotificationPage({super.key});
+class NotificationPage extends StatefulWidget {
+  const NotificationPage({super.key});
 
-  var _uarRepo = GetIt.I.get<UserRepo>();
+  @override
+  State<NotificationPage> createState() => _NotificationPageState();
+}
+
+class _NotificationPageState extends State<NotificationPage> {
+  final _uarRepo = GetIt.I.get<UserRepo>();
+  final _postRepo = GetIt.I.get<PostRepo>();
+  final _placeRepo = GetIt.I.get<PlaceRepo>();
+
+  @override
+  void initState() {
+    _uarRepo.fetchNotifications();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Get.to(() => CreateNotificationPage());
-        },
-        child: const Icon(
-          Icons.notification_add_rounded,
-          color: Colors.yellowAccent,
-        ),
-      ),
       appBar: AppBar(
-        title:  Text("Notifications".tr),
+        title: Text("Notifications".tr),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -45,11 +49,33 @@ class NotificationPage extends StatelessWidget {
                       child: ListView.builder(
                           itemCount: no.length,
                           itemBuilder: (c, index) {
-                            Notifications notif = no[index];
+                            Notifications notify = no[index];
                             return GestureDetector(
                               onTap: () {
-                                Get.to(() =>
-                                    NotificationInfoPage(notifications: notif));
+                                _uarRepo.seenNotification(notify);
+                                Get.bottomSheet(Container(
+                                  color: Colors.white,
+                                  child: Column(
+                                    children: [
+                                      if (notify.postId > 0)
+                                        FutureBuilder(
+                                            future: _postRepo
+                                                .getPostById(notify.postId),
+                                            builder: (c, p) {
+                                              if (p.hasData && p.data != null) {
+                                                return PostUi(
+                                                  post: p.data!,
+                                                );
+                                              } else {
+                                                return const SizedBox(
+                                                  child:
+                                                      CircularProgressIndicator(),
+                                                );
+                                              }
+                                            })
+                                    ],
+                                  ),
+                                ));
                               },
                               child: Padding(
                                 padding: const EdgeInsets.all(8.0),
@@ -57,7 +83,8 @@ class NotificationPage extends StatelessWidget {
                                   height: 60,
                                   decoration: BoxDecoration(
                                     color: Get.theme.focusColor,
-                                    border: Border.all(color: Get.theme.cardColor),
+                                    border:
+                                        Border.all(color: Get.theme.cardColor),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Row(
@@ -65,43 +92,38 @@ class NotificationPage extends StatelessWidget {
                                         MainAxisAlignment.spaceBetween,
                                     children: [
                                       Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceEvenly,
                                         children: [
                                           Padding(
                                             padding: const EdgeInsets.all(4.0),
                                             child: Icon(
                                               Icons.notifications_on_outlined,
-                                              color: notif.type ==
+                                              color: notify.type ==
                                                       NotificationType.WARNING
                                                   ? Colors.redAccent
-                                                  : notif.type ==
+                                                  : notify.type ==
                                                           NotificationType.LOSE
                                                       ? Colors.green
                                                       : Colors.blue,
                                             ),
                                           ),
-                                          SizedBox(
-                                              width: 100,
-                                              child: Text(
-                                                no[index].body,
-                                                style: TextStyle(
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                              )),
+                                          const SizedBox(
+                                            width: 30,
+                                          ),
+                                          if (!notify.isSeen)
+                                            const Icon(CupertinoIcons.eye),
                                         ],
                                       ),
-                                      Align(
-                                        alignment: Alignment.topRight,
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(
-                                              right: 3, top: 3),
-                                          child: Text(DateFormat(
-                                                  'MM/dd/yyyy, hh:mm a')
-                                              .format(DateTime
-                                                  .fromMillisecondsSinceEpoch(
-                                                      no[index].time))
-                                              .toString()),
-                                        ),
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                            right: 3, top: 3),
+                                        child: Text(
+                                            DateFormat('MM/dd/yyyy, hh:mm a')
+                                                .format(DateTime
+                                                    .fromMillisecondsSinceEpoch(
+                                                        no[index].time))
+                                                .toString()),
                                       )
                                     ],
                                   ),
@@ -112,8 +134,8 @@ class NotificationPage extends StatelessWidget {
                     ),
                   );
                 } else {
-                  return const Center(
-                    child: Text("Not_have_notifications"),
+                  return Center(
+                    child: Text("Not_have_notifications".tr),
                   );
                 }
               })

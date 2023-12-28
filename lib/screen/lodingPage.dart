@@ -36,7 +36,7 @@ class _LoadingPageState extends State<LoadingPage> {
   void initState() {
     fetchTheme();
     super.initState();
-    Timer(const Duration(milliseconds: 100), () async {
+    Timer(const Duration(milliseconds: 6000), () async {
       _animationEnded.add(true);
       var isLogin = await _accountRepo.isLogin();
       if (mounted) {

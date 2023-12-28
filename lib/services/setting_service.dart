@@ -46,8 +46,8 @@ class SettingService {
 
   Future<bool> updateAdSetting(Settings settings) async {
     try {
-      await _httpService.post(
-          "/updateSettings", settings.toJson());
+      await _httpService.post("/updateSettings", settings.toJson());
+      return true;
     } catch (e) {
       _logger.e(e);
     }

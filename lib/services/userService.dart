@@ -9,6 +9,7 @@ import 'package:dog_datting_client/db/AnimalSex.dart';
 import 'package:dog_datting_client/db/AnimalType.dart';
 import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/db/Notifications.dart';
+import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/models/Heath.dart';
@@ -18,50 +19,13 @@ import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 class UserService {
   final _httpService = GetIt.I.get<HttpService>();
-
   final _storyDao = GetIt.I.get<StoryDao>();
-
   final _fileRepo = GetIt.I.get<FileRepo>();
-
-  Map<String, m.Location> userLocations = {};
-
-  Future<m.Location?> getLocation(String userId) async {
-    try {
-      if (userLocations[userId] != null) {
-        return userLocations[userId];
-      } else {
-        var res = await _httpService.get("/getLocation/$userId");
-        if (res.statusCode == 200) {
-          m.Location location = m.Location(
-              latitude: res.data["latitude"] as double,
-              longitude: res.data["longitude"] as double);
-          userLocations[userId] = location;
-          return location;
-        }
-      }
-    } catch (e) {
-      return null;
-    }
-    return null;
-  }
-
-  Future<List<Advertising>> fetchAdvertising() async {
-    var result = <Advertising>[];
-    try {
-      var res = await _httpService.get("/fetchAdvertising");
-      if (res.statusCode == 200) {
-        for (var a in (res.data as List<dynamic>)) {
-          result.add(Advertising.fromJson(a));
-        }
-      }
-    } catch (e) {
-      print(e);
-    }
-    return result;
-  }
+  final _logger = Logger();
 
   Future<List<AdminRequest>> fetchAdminRequest(String requester) async {
     var result = <AdminRequest>[];
@@ -73,7 +37,7 @@ class UserService {
         }
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return result;
   }
@@ -85,15 +49,19 @@ class UserService {
         return res.data;
       }
     } catch (e) {
-      return null;
+      _logger.e(e);
     }
+    return null;
   }
 
   Future<User?> fetchUserInfo(String userId) async {
     try {
       var res = await _httpService.get("/fetchUserInfo/$userId");
       //todo
-    } catch (e) {}
+    } catch (e) {
+      _logger.e(e);
+    }
+    return null;
   }
 
   Future<List<Animal>?> fetchAnimals(String owner) async {
@@ -107,7 +75,7 @@ class UserService {
         return result;
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
   }
 
@@ -116,7 +84,7 @@ class UserService {
       await _httpService.post("/editAnimal", animal.toJson());
       return true;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -138,7 +106,7 @@ class UserService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print(e);
+        _logger.e(e);
       }
     }
     return null;
@@ -150,7 +118,7 @@ class UserService {
               .statusCode ==
           200;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -161,7 +129,7 @@ class UserService {
               .statusCode ==
           200;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -172,7 +140,7 @@ class UserService {
           {'body': jsonEncode(heath.toJson()), 'fileUuid': fileUuid});
       return res.statusCode == 200;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -182,7 +150,7 @@ class UserService {
       await _httpService.get("/deleteGallery/${gallery.ownerId}/${gallery.id}");
       return true;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -192,7 +160,7 @@ class UserService {
       await _httpService.get("/deleteAnimal/${animal.owner}/${animal.id}");
       return true;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -209,7 +177,7 @@ class UserService {
         }
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return null;
   }
@@ -219,7 +187,7 @@ class UserService {
       var res = await _httpService.post("/addNewFriend", userId);
       return res.statusCode == 200;
     } catch (e) {
-      print(e.toString());
+      _logger.e(e);
     }
     return false;
   }
@@ -260,7 +228,7 @@ class UserService {
         return result;
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
 
     return null;
@@ -271,58 +239,12 @@ class UserService {
       await _httpService.post("/editInfo/${user.userId}", user.info ?? "");
       return true;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
 
-  Future<void> createAdvertisement(
-      Advertising advertising, String sender) async {
-    try {
-      if (advertising.fileUuid.isNotEmpty) {
-        var res = await _fileRepo.uploadFile(advertising.fileUuid);
-        advertising.fileUuid = res!;
-      }
-      await _httpService.post(
-          "/createAdvertising/$sender", advertising.toJson());
-    } catch (e) {
-      if (kDebugMode) {
-        print(e);
-      }
-    }
-  }
 
-  Future<void> createNotification(
-      Notifications notifications, String sender) async {
-    try {
-      if (notifications.fileId.isNotEmpty) {
-        var res = await _fileRepo.uploadFile(notifications.fileId);
-        notifications.fileId = res!;
-      }
-      await _httpService.post(
-          "/createNotification/$sender", notifications.toJson());
-    } catch (e) {
-      if (kDebugMode) {
-        print(e);
-      }
-    }
-  }
-
-  Future<List<Notifications>?> getNotifications(String user) async {
-    try {
-      var res = await _httpService.get("/getAllNotifications/$user");
-      if (res.statusCode == 200) {
-        List<Notifications> result = [];
-        for (var n in (res.data as List<dynamic>)) {
-          result.add(Notifications.fromJsom(n)!);
-        }
-        return result;
-      }
-    } catch (e) {
-      print(e);
-    }
-    return null;
-  }
 
   Future<List<User>?> getFriend(String user) async {
     try {
@@ -338,7 +260,7 @@ class UserService {
             .toList();
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return null;
   }
@@ -356,7 +278,7 @@ class UserService {
         }
       }
     } catch (e) {
-      print(e.toString());
+      _logger.e(e);
     }
     return null;
   }
@@ -376,7 +298,7 @@ class UserService {
             info: res.data["info"]);
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return null;
   }
@@ -397,7 +319,7 @@ class UserService {
         return result;
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return null;
   }
@@ -412,7 +334,7 @@ class UserService {
       }
       return result;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return null;
   }
@@ -426,7 +348,7 @@ class UserService {
               : ",");
       return true;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -438,7 +360,7 @@ class UserService {
         return true;
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -449,7 +371,7 @@ class UserService {
               .statusCode ==
           200;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }
@@ -474,9 +396,37 @@ class UserService {
     try {
       var res = await _httpService.post("/createTopic/$topic", "");
       return res.statusCode == 200;
+    } catch (e) {
+      _logger.e(e);
+    }
+    return false;
+  }
+
+  Future<List<Notifications>> getNotifications(String user) async {
+    try {
+      var res = await _httpService.get("/getAllNotifications/$user");
+      if (res.statusCode == 200) {
+        List<Notifications> result = [];
+        for (var n in (res.data as List<dynamic>)) {
+          var notification = Notifications.fromJsom(n);
+          if (notification != null) {
+            result.add(notification);
+          }
+        }
+        return result;
+      }
+    } catch (e) {
+      _logger.e(e);
+    }
+    return [];
+  }
+
+  Future<bool> seenNotification(int notificationId) async {
+    try {
+      await _httpService.post("/seenNotification/$notificationId}", "");
       return true;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return false;
   }

@@ -13,12 +13,15 @@ class CommentDao {
     }
   }
 
-  Stream<List<Comment>> watchComments(String postId) async* {
+  Stream<List<Comment>> watchComments(int postId) async* {
     try {
       var box = await _open();
-      yield box.values.where((element) => element.postId == postId).toList();
-      yield* box.watch().map((event) =>
-          box.values.where((element) => element.postId == postId).toList());
+      yield box.values
+          .where((element) => int.parse(element.postId) == postId)
+          .toList();
+      yield* box.watch().map((event) => box.values
+          .where((element) => int.parse(element.postId) == postId)
+          .toList());
     } catch (_) {}
   }
 

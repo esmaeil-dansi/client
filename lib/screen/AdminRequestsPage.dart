@@ -79,50 +79,61 @@ class _AdminRequestsPageState extends State<AdminRequestsPage> {
                             color: Get.theme.primaryColor,
                           ),
                           onTap: () {
-                            showDialog(
-                                context: context,
-                                builder: (c) => Column(
-                                      mainAxisSize: MainAxisSize.min,
+                            Get.bottomSheet(Container(
+                              color: Colors.white,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12.0),
+                                child: Stack(
+                                  children: [
+                                    ListView(
+                                      // mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        AlertDialog(
-                                          content: SizedBox(
-                                            height: s.data![i].shop != null
-                                                ? null
-                                                : MediaQuery.of(context)
-                                                        .size
-                                                        .height /
-                                                    2,
-                                            width: s.data![i].shop != null
-                                                ? null
-                                                : 400,
-                                            child: s.data![i].shop != null
-                                                ? ShopUi(s.data![i].shop!)
-                                                : PlaceUi(
-                                                    place: s.data![i].place!,
-                                                    showComment: false,
-                                                  ),
-                                          ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () {
-                                                _userRepo
-                                                    .rejectRequest(s.data![i]);
-                                                Navigator.pop(c);
-                                              },
-                                              child: Text("Reject".tr),
-                                            ),
-                                            TextButton(
-                                              onPressed: () {
-                                                _userRepo
-                                                    .submitRequest(s.data![i]);
-                                                Navigator.pop(c);
-                                              },
-                                              child: Text("Submit".tr),
-                                            )
-                                          ],
+                                        SizedBox(
+                                          height: s.data![i].shop != null
+                                              ? null
+                                              : MediaQuery.of(context).size.height /
+                                                  2,
+                                          width:
+                                              s.data![i].shop != null ? null : 400,
+                                          child: s.data![i].shop != null
+                                              ? ShopUi(s.data![i].shop!)
+                                              : PlaceUi(
+                                                  place: s.data![i].place!,
+                                                  showComment: false,
+                                                ),
                                         ),
+
                                       ],
-                                    ));
+                                    ),
+                                    Align(
+                                      alignment: Alignment.bottomRight,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          ElevatedButton(
+                                            onPressed: () {
+                                              _userRepo.rejectRequest(s.data![i]);
+                                              Navigator.pop(c);
+                                            },
+                                            child: Text("Reject".tr),
+                                          ),
+                                          const SizedBox(
+                                            width: 16,
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: () {
+                                              _userRepo.submitRequest(s.data![i]);
+                                              Navigator.pop(c);
+                                            },
+                                            child: Text("Submit".tr),
+                                          )
+                                        ],
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ),
+                            ));
                           },
                         ),
                         const SizedBox(

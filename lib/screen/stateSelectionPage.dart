@@ -1,6 +1,6 @@
-import 'package:dog_datting_client/models/GermanCity.dart';
+import 'package:dog_datting_client/models/german_city.dart';
 import 'package:dog_datting_client/screen/citiesSelectionPage.dart';
-import 'package:dog_datting_client/utils/locationUtils.dart';
+import 'package:dog_datting_client/services/location_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -17,7 +17,7 @@ class StateSelectionPage extends StatefulWidget {
 }
 
 class _StateSelectionPageState extends State<StateSelectionPage> {
-  final _locationUtils = GetIt.I.get<LocationUtils>();
+  final _locationUtils = GetIt.I.get<LocationService>();
 
   final TextEditingController _textEditingController = TextEditingController();
   List<String> allState = [];

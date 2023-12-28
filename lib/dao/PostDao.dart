@@ -40,7 +40,8 @@ class PostDao {
 
     yield box.values.where((element) => element.ownerId == userId).toList();
 
-    yield* box.watch(key: userId).map((event) => box.values.toList());
+    yield* box.watch().map((event) =>
+        box.values.where((element) => element.ownerId == userId).toList());
   }
 
   Stream<List<Post>> watch() async* {
@@ -57,4 +58,13 @@ class PostDao {
   }
 
   String _key() => "posts";
+
+  Future<Post?> getById(String postId) async {
+    try {
+      var box = await _open();
+      return box.get(int.parse(postId));
+    } catch (e) {
+      return null;
+    }
+  }
 }

@@ -1,15 +1,14 @@
 import 'dart:convert';
-import 'dart:ui';
 
 import 'package:dog_datting_client/dao/ChatDao.dart';
 import 'package:dog_datting_client/dao/CommentDao.dart';
 import 'package:dog_datting_client/dao/MessageDao.dart';
+import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/dao/UserDao.dart';
 import 'package:dog_datting_client/db/Chat.dart';
 import 'package:dog_datting_client/db/Comment.dart';
 import 'package:dog_datting_client/db/Message.dart';
 import 'package:dog_datting_client/db/MessageType.dart';
-import 'package:dog_datting_client/db/Notifications.dart';
 import 'package:dog_datting_client/models/Message.dart' as M;
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/services/HttpService.dart';
@@ -26,6 +25,7 @@ class MessageService {
   final _messageDao = GetIt.I.get<MessageDao>();
   final _commentDao = GetIt.I.get<CommentDao>();
   final _chatDao = GetIt.I.get<ChatDao>();
+  final _postDao = GetIt.I.get<PostDao>();
   final _httpService = GetIt.I.get<HttpService>();
   final _notificationService = GetIt.I.get<NotificationService>();
 
@@ -66,7 +66,7 @@ class MessageService {
     });
   }
 
-  void startListenerOnComment(String postId) {
+  void startListenerOnComment(int postId) {
     _commentClient = StompClient(
       config: StompConfig(
           url: 'ws://85.214.33.87:8090/ws',
@@ -126,18 +126,18 @@ class MessageService {
     );
   }
 
-  Future<void> fetchComments(String postId) async {
+  Future<void> fetchComments(int postId) async {
     var res = await _httpService.get('/fetchComments/$postId');
     _saveComments(res.data);
   }
 
   Future<int> fetchMessages(String chatId, int lastMessageId) async {
     try {
-      var res = await _httpService.get(
-          '/fetchMessages/${_accountRepo.currentUserId}/$chatId/0');
+      var res = await _httpService
+          .get('/fetchMessages/${_accountRepo.currentUserId}/$chatId/0');
       List<dynamic> messages = res.data;
       for (var element in messages) {
-        print(element["from"]) ;
+        print(element["from"]);
         try {
           _messageDao.save(Message(
               packetId: element["packetId"],
@@ -154,7 +154,6 @@ class MessageService {
         } catch (e) {
           print(e.toString());
         }
-
       }
       if (messages.isNotEmpty) {
         return messages[0]["id"] as int;
@@ -232,9 +231,9 @@ class MessageService {
                   text: packet.message!.body);
             } else if (packet.notifications != null) {
               GetIt.I.get<UserDao>().saveNotification(packet.notifications!);
-              _notificationService.showNotificationWithActions(
-                  title: packet.notifications!.type.name.toLowerCase(),
-                  text: packet.notifications!.body);
+              // _notificationService.showNotificationWithActions(
+              //     title: packet.notifications!.post.type.name.toLowerCase(),
+              //     text: packet.notifications!.post.description);
             }
           } catch (e) {
             print(e);
@@ -244,7 +243,7 @@ class MessageService {
 
   void disposeCommentListener() => _commentClient?.deactivate();
 
-  void _startPostCommentListener(String postId) {
+  void _startPostCommentListener(int postId) {
     _commentClient?.subscribe(
         destination: '/user/$postId/comment',
         callback: (_) async {
@@ -253,5 +252,13 @@ class MessageService {
             _commentDao.save(packet.comment!.toDBComment());
           }
         });
+  }
+
+  Future<void> _updatePostCommentCount(String postId) async {
+    var post = await _postDao.getById(postId);
+    if (post != null) {
+      post.commentCount++;
+      _postDao.save(post);
+    }
   }
 }

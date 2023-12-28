@@ -44,4 +44,19 @@ class Doctor {
     this.locationInfo,
     required this.location,
   });
+
+  Map<String, dynamic> toJson(String fileUuid) {
+    Map<String, dynamic> res = {
+      'ownerId': ownerId,
+      'name': name,
+      'description': description,
+      'avatarInfo': fileUuid,
+      'locationDetails': locationDetails,
+      'location': location.toJson(),
+    };
+    if (locationInfo != null) {
+      res["locationInfo"] = locationInfo!.toJson();
+    }
+    return res;
+  }
 }

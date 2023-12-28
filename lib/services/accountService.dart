@@ -1,16 +1,21 @@
 import 'package:dio/dio.dart';
+import 'package:dog_datting_client/models/user_model.dart';
+import 'package:dog_datting_client/services/HttpService.dart';
+import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 class AccountService {
-  final _dio = Dio(BaseOptions(baseUrl: "http://85.214.33.87:8090"));
+  final _httpService = GetIt.I.get<HttpService>();
+  final _logger = Logger();
 
   Future<Response<dynamic>?> sendRecoverEmail({required String email}) async {
     try {
-      var res = await _dio.get(
+      var res = await _httpService.get(
         "/recoveryEmail/$email",
       );
       return res;
     } catch (e) {
-      print(e.toString());
+      _logger.e(e);
     }
     return null;
   }
@@ -20,12 +25,11 @@ class AccountService {
       required String password,
       required int code}) async {
     try {
-      var res = await _dio.post("/recovery",
-          data:
-              Recovery(email: email, password: password, code: code).toJson());
+      var res = await _httpService.post("/recovery",
+          Recovery(email: email, password: password, code: code).toJson());
       return res;
     } catch (e) {
-      print(e.toString());
+      _logger.e(e);
     }
     return null;
   }
@@ -35,8 +39,9 @@ class AccountService {
           required String password,
           required String username,
           required String name}) =>
-      _dio.post("/singingByEmail",
-          data: SignupByEmail(
+      _httpService.post(
+          "/singingByEmail",
+          SignupByEmail(
                   email: email,
                   password: password,
                   username: username,
@@ -45,28 +50,16 @@ class AccountService {
 
   Future<Response> loginByEmail(
       {required String email, required String password}) async {
-    return await _dio.post("/login",
-        data: LoginByEmail(email: email, password: password).toJson());
-  }
-
-  void shareLocation(
-      {required double latitude,
-      required double longitude,
-      required String uid}) {
-    try {
-      _dio.post("/shareLocation/$uid",
-          data: ShareLocation(lon: longitude, lat: latitude).toJson());
-    } catch (e) {
-      print(e);
-    }
+    return await _httpService.post(
+        "/login", LoginByEmail(email: email, password: password).toJson());
   }
 
   Future<bool> usernameExit(String username) async {
     try {
-      var res = await _dio.get("/checkUsername/$username");
+      var res = await _httpService.get("/checkUsername/$username");
       return res.statusCode == 200 && res.data as bool;
     } catch (e) {
-      print(e.toString());
+      _logger.e(e);
     }
     return false;
   }
@@ -74,12 +67,13 @@ class AccountService {
   Future<String?> sendVerificationCode(
       {required int code, required String user}) async {
     try {
-      final responce = await _dio.post("/sendVerificationCode",
-          data: SendVerificationCode(user: user, code: code).toJson());
-      if (responce.statusCode == 200) {
-        return responce.data!;
+      final res = await _httpService.post("/sendVerificationCode",
+          SendVerificationCode(user: user, code: code).toJson());
+      if (res.statusCode == 200) {
+        return res.data!;
       }
     } catch (e) {
+      _logger.e(e);
       return null;
     }
     return null;
@@ -88,69 +82,4 @@ class AccountService {
   void singUpByEmail(String email, String password) {}
 }
 
-class LoginByEmail {
-  String email;
-  String password;
 
-  LoginByEmail({required this.email, required this.password});
-
-  Map<String, dynamic> toJson() => {
-        'password': password,
-        'email': email,
-      };
-}
-
-class SignupByEmail {
-  String email;
-  String password;
-  String username;
-  String name;
-
-  SignupByEmail(
-      {required this.email,
-      required this.password,
-      required this.username,
-      this.name = ""});
-
-  Map<String, dynamic> toJson() => {
-        'password': password,
-        'email': email,
-        'username': username,
-        'name': name
-      };
-}
-
-class Recovery {
-  String email;
-  String password;
-  int code;
-
-  Recovery({required this.email, required this.password, required this.code});
-
-  Map<String, dynamic> toJson() =>
-      {'password': password, 'email': email, 'code': code};
-}
-
-class SendVerificationCode {
-  String user;
-  int code;
-
-  SendVerificationCode({required this.user, required this.code});
-
-  Map<String, dynamic> toJson() => {
-        'code': code,
-        'user': user,
-      };
-}
-
-class ShareLocation {
-  double lat;
-  double lon;
-
-  ShareLocation({required this.lat, required this.lon});
-
-  Map<String, dynamic> toJson() => {
-        'lat': lat,
-        'lon': lon,
-      };
-}

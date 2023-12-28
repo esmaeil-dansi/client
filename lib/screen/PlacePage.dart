@@ -2,7 +2,7 @@ import 'package:dog_datting_client/db/Place.dart';
 import 'package:dog_datting_client/repo/place_repo.dart';
 
 import 'package:dog_datting_client/screen/PlaceUi.dart';
-import 'package:dog_datting_client/screen/newPlacePage.dart';
+import 'package:dog_datting_client/screen/new_place_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';

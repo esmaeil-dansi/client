@@ -24,11 +24,19 @@ class Shop {
   @HiveField(5)
   int? id;
 
+  @HiveField(6)
+  String link;
+
+  @HiveField(7)
+  List<String> itemPath;
+
   Shop(
       {required this.ownerId,
       required this.title,
       required this.shopId,
       required this.description,
+      required this.link,
+      required this.itemPath,
       this.avatar = "",
       this.id = 0});
 
@@ -39,18 +47,24 @@ class Shop {
           title: json["name"],
           shopId: json["shopId"],
           id: json["id"],
+          itemPath: (json["itemPath"] as List<dynamic>)
+              .map((e) => e.toString())
+              .toList(),
           description: json["description"],
-          avatar: json["avatar"]);
+          avatar: json["avatar"],
+          link: json["link"]);
     } catch (e) {
       return null;
     }
   }
 
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toJson(String itemsUuid) => {
         "ownerId": ownerId,
         "title": title,
         "shopId": shopId,
         "description": description,
-        "avatar": avatar
+        "avatar": avatar,
+        "link": link,
+        "itemsUuid": itemsUuid,
       };
 }

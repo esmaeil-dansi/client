@@ -1,4 +1,4 @@
-import 'package:dog_datting_client/repo/Constance.dart';
+import 'package:dog_datting_client/utils/constance.dart';
 import 'package:hive/hive.dart';
 import 'package:json_annotation/json_annotation.dart';
 

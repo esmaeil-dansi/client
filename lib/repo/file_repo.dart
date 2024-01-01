@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dog_datting_client/dao/FileInfoDao.dart';
 import 'package:dog_datting_client/db/FileInfo.dart';
-import 'package:dog_datting_client/services/fileService.dart';
+import 'package:dog_datting_client/services/file_service.dart';
 import 'package:get_it/get_it.dart';
 
 class FileRepo {

@@ -4,6 +4,7 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Food.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddFoodPage.dart';
+import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -32,7 +33,7 @@ class FoodPage extends StatelessWidget {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         height: 40,
                       ),
                       Center(
@@ -58,7 +59,7 @@ class FoodPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                     Text("not_have_a_food".tr),
+                    Text("not_have_a_food".tr),
                   ],
                 );
               }),
@@ -70,12 +71,12 @@ class FoodPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child:Text(
+                  child: Text(
                     "Add_food".tr,
-                    style: TextStyle(fontSize: 20),
+                    style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
-                    Get.to(AddFoodPage(animal));
+                    Get.to(() => AddFoodPage(animal));
                   },
                 )),
           ),
@@ -88,69 +89,15 @@ class FoodPage extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-        Get.bottomSheet(Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.black),
-            borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                food.foodName,
-                style: const TextStyle(fontSize: 20),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                   Text("amount".tr+" : "),
-                  Text(food.amount.toString())
-                ],
-              ),
-              Text(food.note),
-              Expanded(
-                child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    shrinkWrap: true,
-                    itemCount: food.fileUuids?.length ?? 0,
-                    itemBuilder: (c, i) {
-                      return SizedBox(
-                        height: 10,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4.0),
-                              child: ImageUi(
-                                fileUid: food.fileUuids![i],
-                              )),
-                        ),
-                      );
-                    }),
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.date_range),
-                  Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                      DateTime.fromMillisecondsSinceEpoch(food.initTime))),
-                ],
-              ),
-            ],
-          ),
-        ));
+        Get.bottomSheet(HeathImageView(food.fileUuids ?? [], food.note));
       },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Get.theme.highlightColor,
             border: Border.all(color: Colors.black),
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Center(
             child: Padding(
@@ -159,16 +106,34 @@ class FoodPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(
-                    Icons.fastfood_rounded,
-                    color: Colors.blue,
+                    Icons.remove_red_eye,
                     size: 30,
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        food.type.name.replaceAll("_", " "),
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      Row(
+                        children: [
+                          Text(
+                            food.type.name.replaceAll("_", " "),
+                          ),
+                          const SizedBox(
+                            width: 15,
+                          ),
+                          Text(
+                            food.foodName,
+                          ),
+                          const SizedBox(
+                            width: 15,
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text("${"amount".tr} : "),
+                              Text(food.amount.toString())
+                            ],
+                          ),
+                        ],
                       ),
                       Row(
                         children: [
@@ -180,7 +145,6 @@ class FoodPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Icon(Icons.arrow_forward_ios)
                 ],
               ),
             ),

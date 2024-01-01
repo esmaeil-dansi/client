@@ -9,7 +9,7 @@ import 'package:dog_datting_client/db/Notifications.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/file_repo.dart';
-import 'package:dog_datting_client/services/userService.dart';
+import 'package:dog_datting_client/services/user_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 

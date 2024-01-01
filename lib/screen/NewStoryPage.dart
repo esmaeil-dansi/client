@@ -14,7 +14,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
-import '../services/userService.dart';
+import '../services/user_service.dart';
 
 class NewStoryPage extends StatefulWidget {
   const NewStoryPage({super.key});

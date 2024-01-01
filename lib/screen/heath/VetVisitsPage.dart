@@ -4,6 +4,7 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/VetVisits.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddVetVisitsPage.dart';
+import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -36,7 +37,7 @@ class VetVisitsPage extends StatelessWidget {
                         height: 40,
                       ),
                       Center(
-                        child: Lottie.asset('assets/vetvisite.json',
+                        child: Lottie.asset('assets/vetvisit.json',
                             width: 100, height: 100, repeat: true),
                       ),
                       ListView.builder(
@@ -52,13 +53,13 @@ class VetVisitsPage extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Center(
-                      child: Lottie.asset('assets/vetvisite.json',
+                      child: Lottie.asset('assets/vetvisit.json',
                           width: 170, height: 170, repeat: true),
                     ),
                     const SizedBox(
                       height: 15,
                     ),
-                     Text("not_have_a_vetvisit".tr),
+                    Text("not_have_a_vetvisit".tr),
                   ],
                 );
               }),
@@ -70,7 +71,7 @@ class VetVisitsPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child:  Text(
+                  child: Text(
                     "Add_vet_visit".tr,
                     style: TextStyle(fontSize: 20),
                   ),
@@ -88,62 +89,15 @@ class VetVisitsPage extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-        Get.bottomSheet(Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.black),
-            borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                v.reason,
-                style: const TextStyle(fontSize: 20),
-              ),
-              Text(v.note),
-              Expanded(
-                child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    shrinkWrap: true,
-                    itemCount: v.fileUuids?.length ?? 0,
-                    itemBuilder: (c, i) {
-                      return SizedBox(
-                        height: 10,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4.0),
-                              child: ImageUi(
-                                fileUid: v.fileUuids![i],
-                              )),
-                        ),
-                      );
-                    }),
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.date_range),
-                  Text(DateFormat('MM/dd/yyyy, hh:mm a')
-                      .format(DateTime.fromMillisecondsSinceEpoch(v.time))),
-                ],
-              ),
-            ],
-          ),
-        ));
+        Get.bottomSheet(HeathImageView(v.fileUuids ?? [], v.note));
       },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Get.theme.highlightColor,
             border: Border.all(color: Colors.black),
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Center(
             child: Padding(
@@ -152,8 +106,7 @@ class VetVisitsPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(
-                    Icons.note,
-                    color: Colors.blue,
+                    Icons.remove_red_eye,
                     size: 30,
                   ),
                   Column(
@@ -161,18 +114,22 @@ class VetVisitsPage extends StatelessWidget {
                     children: [
                       Text(
                         v.reason,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        // style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      Row(
-                        children: [
-                          const Icon(Icons.date_range),
-                          Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                              DateTime.fromMillisecondsSinceEpoch(v.time))),
-                        ],
+                      Text(
+                        v.costs.toString() +"",
+                        // style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
+
                     ],
                   ),
-                  const Icon(Icons.arrow_forward_ios)
+                  Row(
+                    children: [
+                      const Icon(Icons.date_range),
+                      Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                          DateTime.fromMillisecondsSinceEpoch(v.time))),
+                    ],
+                  ),
                 ],
               ),
             ),

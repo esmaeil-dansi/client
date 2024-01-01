@@ -1,10 +1,8 @@
-import 'dart:io';
-
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Medication.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddMedicationPage.dart';
-import 'package:dog_datting_client/screen/shared/image_uI.dart';
+import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
@@ -58,7 +56,7 @@ class MedicationPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                     Text("not_have_a_medication".tr),
+                    Text("not_have_a_medication".tr),
                   ],
                 );
               }),
@@ -70,9 +68,9 @@ class MedicationPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
-                  child:  Text(
+                  child: Text(
                     "Add_medication".tr,
-                    style: TextStyle(fontSize: 20),
+                    style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
                     Get.to(AddMedicationPage(animal));
@@ -88,66 +86,15 @@ class MedicationPage extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-        Get.bottomSheet(Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.black),
-            borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                m.medicine,
-                style: const TextStyle(fontSize: 20),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [ Text("amount".tr+ ":"), Text(m.dosage)],
-              ),
-              Text(m.note),
-              Expanded(
-                child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    shrinkWrap: true,
-                    itemCount: m.fileUuids?.length ?? 0,
-                    itemBuilder: (c, i) {
-                      return SizedBox(
-                        height: 10,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4.0),
-                              child: ImageUi(
-                                fileUid: m.fileUuids![i],
-                              )),
-                        ),
-                      );
-                    }),
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.date_range),
-                  Text(DateFormat('MM/dd/yyyy, hh:mm a')
-                      .format(DateTime.fromMillisecondsSinceEpoch(m.initTime))),
-                ],
-              ),
-            ],
-          ),
-        ));
+        Get.bottomSheet(HeathImageView(m.fileUuids ?? [], m.note));
       },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Get.theme.highlightColor,
             border: Border.all(color: Colors.black),
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Center(
             child: Padding(
@@ -156,16 +103,26 @@ class MedicationPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(
-                    Icons.note,
-                    color: Colors.blue,
+                    Icons.remove_red_eye,
                     size: 30,
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        m.medicine,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      Row(
+                        children: [
+                          Text(
+                            m.medicine,
+                            // style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          const SizedBox(
+                            width: 10,
+                          ),
+                          Text(
+                            "${m.dosage}\tgram",
+                            // style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ],
                       ),
                       Row(
                         children: [
@@ -176,7 +133,6 @@ class MedicationPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Icon(Icons.arrow_forward_ios)
                 ],
               ),
             ),

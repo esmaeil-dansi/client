@@ -2,10 +2,7 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Weight.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:flutter/material.dart';
-
 import 'dart:io';
-
-import 'package:dog_datting_client/db/heath/FoodType.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -16,17 +13,13 @@ import 'package:intl/intl.dart';
 class AddWeightPage extends StatelessWidget {
   final Animal animal;
 
-  AddWeightPage(this.animal);
+  AddWeightPage(this.animal, {super.key});
 
   final _animalRepo = GetIt.I.get<AnimalRepo>();
 
-  final _nameController = TextEditingController();
   final _weightController = TextEditingController(text: "1");
   final _noteController = TextEditingController();
   final _birthController = TextEditingController();
-  final _type = FoodType.Dry_Food.obs;
-  final _oneTime = true.obs;
-  final _reminder = true.obs;
 
   var _dateTime = DateTime.now();
 
@@ -39,7 +32,7 @@ class AddWeightPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Add weight".tr),
+        title: Text("Add_weight".tr),
       ),
       body: Stack(
         children: [
@@ -56,7 +49,9 @@ class AddWeightPage extends StatelessWidget {
                       ),
                     ),
                     child: TextField(
-                      controller: _nameController,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      keyboardType: TextInputType.number,
+                      controller: _weightController,
                       decoration: const InputDecoration(hintText: ""),
                     ),
                   ),
@@ -78,7 +73,7 @@ class AddWeightPage extends StatelessWidget {
                               child: TextField(
                             controller: _birthController,
                             decoration: InputDecoration(
-                                suffix: Icon(CupertinoIcons.time),
+                                suffix: const Icon(CupertinoIcons.time),
                                 //icon of text field
                                 labelText: "Date".tr //label text of field
                                 ),
@@ -298,13 +293,13 @@ class AddWeightPage extends StatelessWidget {
                       backgroundColor: Colors.green),
                   child: Text(
                     "Add_weight".tr,
-                    style: TextStyle(fontSize: 20),
+                    style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {
                     Weight w = Weight(
                       animalUid: animal.uid,
                       time: _dateTime.millisecondsSinceEpoch,
-                      fileUuids: _filePaths.value,
+                      fileUuids: _filePaths,
                       note: _noteController.text,
                       uid: animal.uid +
                           DateTime.now().millisecondsSinceEpoch.toString(),

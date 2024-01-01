@@ -12,7 +12,7 @@ import 'package:dog_datting_client/screen/post/posts_page.dart';
 import 'package:dog_datting_client/screen/NotificationPage.dart';
 import 'package:dog_datting_client/screen/shop/shop_page.dart';
 import 'package:dog_datting_client/services/advertising_service.dart';
-import 'package:dog_datting_client/services/firebaseService.dart';
+import 'package:dog_datting_client/services/firebase_service.dart';
 import 'package:get/get.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

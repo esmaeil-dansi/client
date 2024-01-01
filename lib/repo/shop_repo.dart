@@ -1,7 +1,7 @@
 import 'package:dog_datting_client/dao/ShopDao.dart';
 import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/db/ShopItem.dart';
-import 'package:dog_datting_client/services/shopService.dart';
+import 'package:dog_datting_client/services/shop_service.dart';
 import 'package:get_it/get_it.dart';
 
 class ShopRepo {

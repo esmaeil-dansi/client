@@ -1,7 +1,7 @@
 import 'package:dog_datting_client/dao/SettingDao.dart';
 import 'package:dog_datting_client/db/Settings.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
-import 'package:dog_datting_client/services/HttpService.dart';
+import 'package:dog_datting_client/services/http_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 

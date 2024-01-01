@@ -1,10 +1,9 @@
 import 'package:dog_datting_client/db/Animal.dart';
-
 import 'package:dog_datting_client/db/heath/Weight.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddWeightPage.dart';
+import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -30,6 +29,7 @@ class WeightPage extends StatelessWidget {
               builder: (c, s) {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       const SizedBox(
                         height: 40,
@@ -71,7 +71,7 @@ class WeightPage extends StatelessWidget {
                       backgroundColor: Colors.green),
                   child: Text(
                     "Add_weight".tr,
-                    style: TextStyle(fontSize: 20),
+                    style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
                     Get.to(AddWeightPage(animal));
@@ -88,9 +88,9 @@ class WeightPage extends StatelessWidget {
       padding: const EdgeInsets.all(8.0),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Get.theme.highlightColor,
           border: Border.all(color: Colors.black),
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Center(
           child: Padding(
@@ -98,10 +98,14 @@ class WeightPage extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Icon(
-                  Icons.note_alt_outlined,
-                  color: Colors.blue,
-                  size: 30,
+                IconButton(
+                  onPressed: () {
+                    Get.bottomSheet(HeathImageView(w.fileUuids ?? [], w.note));
+                  },
+                  icon: const Icon(
+                    Icons.remove_red_eye,
+                    size: 25,
+                  ),
                 ),
                 Text(
                   "${w.weight.toString()} kg",

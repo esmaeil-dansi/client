@@ -1,4 +1,4 @@
-import 'package:dog_datting_client/repo/Constance.dart';
+import 'package:dog_datting_client/utils/constance.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/AdminRequestsPage.dart';
 import 'package:dog_datting_client/screen/CircleAvatar.dart';
@@ -89,7 +89,7 @@ class _MainDrawerState extends State<MainDrawer> {
                   children: [
                     Lottie.asset('assets/wellcom.json',
                         width: 70, height: 70, repeat: true),
-                    Text("${"Version".tr}1.9.1")
+                    Text("${"Version".tr}$VERSION")
                   ],
                 ),
               ),

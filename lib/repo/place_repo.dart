@@ -1,6 +1,6 @@
 import 'package:dog_datting_client/dao/PlaceDao.dart';
 import 'package:dog_datting_client/db/Place.dart';
-import 'package:dog_datting_client/services/placeService.dart';
+import 'package:dog_datting_client/services/place_service.dart';
 import 'package:get_it/get_it.dart';
 
 class PlaceRepo {

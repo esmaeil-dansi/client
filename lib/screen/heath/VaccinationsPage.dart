@@ -1,10 +1,10 @@
-import 'dart:io';
 
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Vaccinations.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddVaccinationsPage.dart';
-import 'package:dog_datting_client/screen/shared/image_uI.dart';
+import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
+import 'package:dog_datting_client/utils/normal_submit_button.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
@@ -59,27 +59,12 @@ class VaccinationsPage extends StatelessWidget {
                     const SizedBox(
                       height: 15,
                     ),
-                     Text("not_have_a_vaccinations".tr),
+                    Text("not_have_a_vaccinations".tr),
                   ],
                 );
               }),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Align(
-                alignment: Alignment.bottomCenter,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      minimumSize: Size(MediaQuery.of(context).size.width, 55),
-                      backgroundColor: Colors.green),
-                  child:  Text(
-                    "Add_vaccinations".tr,
-                    style: TextStyle(fontSize: 20),
-                  ),
-                  onPressed: () {
-                    Get.to(AddVaccinationsPage(animal));
-                  },
-                )),
-          ),
+          normalSubmitButton(
+              "Add_vaccinations", () => Get.to(AddVaccinationsPage(animal))),
         ],
       ),
     );
@@ -89,63 +74,20 @@ class VaccinationsPage extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-        Get.bottomSheet(Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.black),
-            borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
+        Get.bottomSheet(
+          HeathImageView(
+            vaccinations.fileUuids ?? [],
+            vaccinations.note,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                vaccinations.vaccine,
-                style: const TextStyle(fontSize: 20),
-              ),
-              Text(vaccinations.note),
-              Expanded(
-                child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    shrinkWrap: true,
-                    itemCount: vaccinations.fileUuids?.length??0,
-                    itemBuilder: (c, i) {
-                      return SizedBox(
-                        height: 10,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4.0),
-                              child:ClipRRect(
-                                  borderRadius: BorderRadius.circular(4.0),
-                                  child: ImageUi(fileUid: vaccinations.fileUuids![i],)),),
-                        ),
-                      );
-                    }),
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.date_range),
-                  Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                      DateTime.fromMillisecondsSinceEpoch(
-                          vaccinations.initTime))),
-                ],
-              ),
-            ],
-          ),
-        ));
+        );
       },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Get.theme.highlightColor,
             border: Border.all(color: Colors.black),
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Center(
             child: Padding(
@@ -154,28 +96,30 @@ class VaccinationsPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(
-                    Icons.note,
-                    color: Colors.blue,
-                    size: 30,
+                    Icons.remove_red_eye,
+                    size: 25,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: SizedBox(
+                      width: MediaQuery.of(Get.context!).size.width * (1 / 3),
+                      child: Text(
+                        vaccinations.vaccine,
+                        overflow: TextOverflow.clip,
+                      ),
+                    ),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        vaccinations.vaccine,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      Row(
-                        children: [
-                          const Icon(Icons.date_range),
-                          Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                              DateTime.fromMillisecondsSinceEpoch(
-                                  vaccinations.initTime))),
-                        ],
-                      ),
+                      Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                          DateTime.fromMillisecondsSinceEpoch(
+                              vaccinations.initTime))),
+                      Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                          DateTime.fromMillisecondsSinceEpoch(
+                              vaccinations.endTime))),
                     ],
                   ),
-                  const Icon(Icons.arrow_forward_ios)
                 ],
               ),
             ),

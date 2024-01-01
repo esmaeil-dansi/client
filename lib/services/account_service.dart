@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:dog_datting_client/models/user_model.dart';
-import 'package:dog_datting_client/services/HttpService.dart';
+import 'package:dog_datting_client/services/http_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 

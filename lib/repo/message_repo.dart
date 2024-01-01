@@ -7,7 +7,7 @@ import 'package:dog_datting_client/db/Message.dart';
 import 'package:dog_datting_client/db/MessageType.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/file_repo.dart';
-import 'package:dog_datting_client/services/messageService.dart';
+import 'package:dog_datting_client/services/message_service.dart';
 import 'package:chatview/chatview.dart' as cv;
 import 'package:get_it/get_it.dart';
 

@@ -4,6 +4,7 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/DiseasePattern.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/AddDiseasePatternPage.dart';
+import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -71,8 +72,8 @@ class DiseasePatternPage extends StatelessWidget {
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
                   child: Text(
-                    "Add_disease_patterns".tr,
-                    style: TextStyle(fontSize: 20),
+                    'Add_disease_pattern'.tr,
+                    style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
                     Get.to(AddDiseasePatternPage(animal));
@@ -88,62 +89,15 @@ class DiseasePatternPage extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-        Get.bottomSheet(Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: Colors.black),
-            borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(15), topRight: Radius.circular(15)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                d.symptoms.first,
-                style: const TextStyle(fontSize: 20),
-              ),
-              Text(d.note),
-              Expanded(
-                child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    shrinkWrap: true,
-                    itemCount: d.fileUuids?.length ?? 0,
-                    itemBuilder: (c, i) {
-                      return SizedBox(
-                        height: 10,
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4.0),
-                              child: ImageUi(
-                                fileUid: d.fileUuids![i],
-                              )),
-                        ),
-                      );
-                    }),
-              ),
-              const SizedBox(
-                height: 20,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.date_range),
-                  Text(DateFormat('MM/dd/yyyy, hh:mm a')
-                      .format(DateTime.fromMillisecondsSinceEpoch(d.initTime))),
-                ],
-              ),
-            ],
-          ),
-        ));
+        Get.bottomSheet(HeathImageView(d.fileUuids ?? [], d.note));
       },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Get.theme.highlightColor,
             border: Border.all(color: Colors.black),
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Center(
             child: Padding(
@@ -152,23 +106,30 @@ class DiseasePatternPage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Icon(
-                    Icons.note,
-                    color: Colors.blue,
+                    Icons.remove_red_eye,
                     size: 30,
                   ),
+                  Text(d.symptoms.first),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Icon(Icons.date_range),
-                          Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                              DateTime.fromMillisecondsSinceEpoch(d.initTime))),
+                          const SizedBox(width: 20,),
+                          Column(
+                            children: [
+                              Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                                  DateTime.fromMillisecondsSinceEpoch(d.initTime))),
+                              Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                                  DateTime.fromMillisecondsSinceEpoch(d.endTime))),
+                            ],
+                          ),
                         ],
                       ),
                     ],
                   ),
-                  const Icon(Icons.arrow_forward_ios)
                 ],
               ),
             ),

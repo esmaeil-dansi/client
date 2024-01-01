@@ -1,6 +1,6 @@
 import 'package:dog_datting_client/db/NotificationType.dart';
 
-import 'package:dog_datting_client/repo/Constance.dart';
+import 'package:dog_datting_client/utils/constance.dart';
 import 'package:hive/hive.dart';
 
 part 'Notifications.g.dart';

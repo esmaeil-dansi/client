@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:dog_datting_client/models/german_city.dart';
 import 'package:dog_datting_client/models/user_model.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
-import 'package:dog_datting_client/services/HttpService.dart';
+import 'package:dog_datting_client/services/http_service.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';

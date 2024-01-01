@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:dog_datting_client/repo/account_repo.dart';
-import 'package:dog_datting_client/services/HttpService.dart';
-import 'package:dog_datting_client/services/notificationService.dart';
+import 'package:dog_datting_client/services/http_service.dart';
+import 'package:dog_datting_client/services/notification_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';

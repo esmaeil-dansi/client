@@ -1,6 +1,6 @@
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
-import 'package:dog_datting_client/services/messageService.dart';
+import 'package:dog_datting_client/services/message_service.dart';
 import 'package:flutter/material.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/message_repo.dart';

@@ -1,5 +1,5 @@
 // ignore: depend_on_referenced_packages
-import 'package:dog_datting_client/repo/Constance.dart';
+import 'package:dog_datting_client/utils/constance.dart';
 import 'package:hive/hive.dart';
 
 part 'Shop.g.dart';

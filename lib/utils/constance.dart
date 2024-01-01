@@ -38,3 +38,6 @@ const Admin_Request_DB_ID = 39;
 const Settings_DB_ID = 40;
 
 const LOCALE = "locale";
+
+//version
+const VERSION = '1.9.5';

@@ -3,7 +3,7 @@ import 'package:dog_datting_client/dao/AccountDao.dart';
 import 'package:dog_datting_client/db/Account.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/user_repo.dart';
-import 'package:dog_datting_client/services/accountService.dart';
+import 'package:dog_datting_client/services/account_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
@@ -14,7 +14,7 @@ class AccountRepo {
   String currentUserId = '';
   bool isAdmin = false;
 
-  get adUnitId => "ca-app-pub-3940256099942544/6300978111";
+  get adUnitId => "ca-app-pub-5119069787404650/1234567890";
 
   Future<String> getUsername() async => (await _accountDao.getAccount())!.name;
 

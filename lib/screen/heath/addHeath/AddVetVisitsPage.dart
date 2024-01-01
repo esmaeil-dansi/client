@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'dart:io';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -28,9 +27,7 @@ class AddVetVisitsPage extends StatelessWidget {
   var _dateTime = DateTime.now();
 
   final RxList<String> _filePaths = (<String>[]).obs;
-  final RxList<TimeOfDay> _timeOfDays = (<TimeOfDay>[
-    TimeOfDay(hour: DateTime.now().hour, minute: DateTime.now().minute)
-  ]).obs;
+
 
   @override
   Widget build(BuildContext context) {
@@ -359,12 +356,13 @@ class AddVetVisitsPage extends StatelessWidget {
                       backgroundColor: Colors.green),
                   child: Text(
                     "Add_vet_visit".tr,
-                    style: TextStyle(fontSize: 20),
+                    style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {
                     VetVisits v = VetVisits(
                       reason: _nameController.text,
                       animalUid: animal.uid,
+                      costs: double.parse(_amountController.text),
                       time: _dateTime.millisecondsSinceEpoch,
                       fileUuids: _filePaths.value,
                       reminder: _reminder.value,

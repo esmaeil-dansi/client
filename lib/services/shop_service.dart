@@ -1,7 +1,7 @@
 import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/db/ShopItem.dart';
-import 'package:dog_datting_client/services/HttpService.dart';
-import 'package:dog_datting_client/services/fileService.dart';
+import 'package:dog_datting_client/services/http_service.dart';
+import 'package:dog_datting_client/services/file_service.dart';
 import 'package:get_it/get_it.dart';
 
 class ShopService {

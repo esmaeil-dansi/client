@@ -69,13 +69,7 @@ class PostUi extends StatelessWidget {
                               border: Border.all(
                                   color: Colors.lightGreenAccent, width: 3),
                               borderRadius: BorderRadius.circular(50)),
-                          child: GestureDetector(
-                            child: Avatar(post.ownerId),
-                            onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                    builder: (c) =>
-                                        UserPage(userId: post.ownerId))),
-                          )),
+                          child: Avatar(post.ownerId)),
                     )),
               if (false)
                 Padding(

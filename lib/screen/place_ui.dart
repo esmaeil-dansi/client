@@ -1,16 +1,16 @@
 import 'package:dog_datting_client/db/Place.dart';
-import 'package:dog_datting_client/screen/UserPage.dart';
+import 'package:dog_datting_client/screen/user_page.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
 import 'package:dog_datting_client/screen/shared/location_info.dart';
 import 'package:dog_datting_client/services/location_service.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:dog_datting_client/screen/ChatPage.dart';
+import 'package:dog_datting_client/screen/chat_page.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 
-import 'CircleAvatar.dart';
+import 'circle_avatar.dart';
 import 'package:get/get.dart';
 
 class PlaceUi extends StatelessWidget {
@@ -19,7 +19,7 @@ class PlaceUi extends StatelessWidget {
   final bool showFavorite;
   final bool showDelete;
   final bool showAvatar;
-  final bool showComment;
+
 
   PlaceUi(
       {super.key,
@@ -27,8 +27,7 @@ class PlaceUi extends StatelessWidget {
       this.showSendMessage = false,
       this.showDelete = false,
       this.showFavorite = true,
-      this.showAvatar = true,
-      this.showComment = true});
+      this.showAvatar = true,});
 
   final _locationUtils = GetIt.I.get<LocationService>();
 
@@ -124,7 +123,6 @@ class PlaceUi extends StatelessWidget {
                   ],
                 ),
               ),
-              if (showComment)
                 Padding(
                   padding: const EdgeInsets.only(top: 20, left: 10),
                   child: SizedBox(
@@ -134,96 +132,92 @@ class PlaceUi extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       )),
                 ),
-              if (showComment)
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      IconButton(
-                        tooltip: "info".tr,
-                        icon: const Icon(
-                          CupertinoIcons.info,
-                          size: 20,
-                        ),
-                        onPressed: () {
-                          showDialog(
-                              context: context,
-                              builder: (c) => AlertDialog(
-                                    content: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        TextField(
-                                          readOnly: true,
-                                          controller: TextEditingController(
-                                              text: place.type.name),
-                                          decoration: InputDecoration(
-                                              labelText: "Accepted".tr),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      tooltip: "info".tr,
+                      icon: const Icon(
+                        CupertinoIcons.info,
+                        size: 20,
+                      ),
+                      onPressed: () {
+                        showDialog(
+                            context: context,
+                            builder: (c) => AlertDialog(
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      TextField(
+                                        readOnly: true,
+                                        controller: TextEditingController(
+                                            text: place.type.name),
+                                        decoration: InputDecoration(
+                                            labelText: "Accepted".tr),
+                                      ),
+                                      const SizedBox(
+                                        height: 5,
+                                      ),
+                                      InputDecorator(
+                                        decoration: InputDecoration(
+                                            labelText: "location".tr),
+                                        child: Column(
+                                          children: [
+                                            Row(
+                                              children: [
+                                                const Icon(Icons.location_on),
+                                                FutureBuilder<String?>(
+                                                    future: _locationUtils
+                                                        .getNameOfLocation(
+                                                            longitude: place
+                                                                .location.lon,
+                                                            latitude: place
+                                                                .location.lat),
+                                                    builder:
+                                                        (context, snapshot) {
+                                                      return Text(snapshot
+                                                                  .hasData &&
+                                                              snapshot.data !=
+                                                                  null
+                                                          ? snapshot.data!
+                                                          : "");
+                                                    }),
+                                              ],
+                                            ),
+                                            locationInfo(
+                                                context: context,
+                                                location: place.location)
+                                          ],
                                         ),
-                                        const SizedBox(
-                                          height: 5,
-                                        ),
-                                        InputDecorator(
-                                          decoration: InputDecoration(
-                                              labelText: "location".tr),
-                                          child: Column(
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  const Icon(Icons.location_on),
-                                                  FutureBuilder<String?>(
-                                                      future: _locationUtils
-                                                          .getNameOfLocation(
-                                                              longitude: place
-                                                                  .location.lon,
-                                                              latitude: place
-                                                                  .location
-                                                                  .lat),
-                                                      builder:
-                                                          (context, snapshot) {
-                                                        return Text(snapshot
-                                                                    .hasData &&
-                                                                snapshot.data !=
-                                                                    null
-                                                            ? snapshot.data!
-                                                            : "");
-                                                      }),
-                                                ],
-                                              ),
-                                              if (place.locationInfo != null)
-                                                locationInfo(
-                                                    context: context,
-                                                    location:
-                                                        place.locationInfo!)
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                          onPressed: () {
-                                            Navigator.pop(c);
-                                          },
-                                          child: Text("close".tr))
+                                      ),
                                     ],
-                                  ));
-                        },
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(c);
+                                        },
+                                        child: Text("close".tr))
+                                  ],
+                                ));
+                      },
+                    ),
+                    IconButton(
+                      tooltip: "message".tr,
+                      icon: const Icon(
+                        CupertinoIcons.conversation_bubble,
+                        size: 20,
                       ),
-                      IconButton(
-                        tooltip: "message".tr,
-                        icon: const Icon(
-                          CupertinoIcons.conversation_bubble,
-                          size: 20,
-                        ),
-                        onPressed: () {
-                          Navigator.of(context).push(MaterialPageRoute(
-                              builder: (c) => ChatPage(chatId: place.owner)));
-                        },
-                      ),
-                    ],
-                  ),
-                )
+                      onPressed: () {
+                        Navigator.of(context).push(MaterialPageRoute(
+                            builder: (c) => ChatPage(chatId: place.owner)));
+                      },
+                    ),
+                  ],
+                ),
+              )
             ],
           )
         ],

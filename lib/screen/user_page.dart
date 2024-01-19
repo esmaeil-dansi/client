@@ -1,7 +1,7 @@
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/repo/post_repo.dart';
-import 'package:dog_datting_client/screen/ChatPage.dart';
-import 'package:dog_datting_client/screen/CircleAvatar.dart';
+import 'package:dog_datting_client/screen/chat_page.dart';
+import 'package:dog_datting_client/screen/circle_avatar.dart';
 import 'package:dog_datting_client/screen/post/post_ui.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

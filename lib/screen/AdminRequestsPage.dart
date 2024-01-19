@@ -1,7 +1,9 @@
 import 'package:dog_datting_client/dao/AdminRequestDao.dart';
+import 'package:dog_datting_client/db/AdminRequestType.dart';
 import 'package:dog_datting_client/repo/user_repo.dart';
-import 'package:dog_datting_client/screen/CircleAvatar.dart';
-import 'package:dog_datting_client/screen/PlaceUi.dart';
+import 'package:dog_datting_client/screen/circle_avatar.dart';
+import 'package:dog_datting_client/screen/place_ui.dart';
+import 'package:dog_datting_client/screen/doctor/doctor_ui.dart';
 import 'package:dog_datting_client/screen/shop/shop_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -16,7 +18,7 @@ class AdminRequestsPage extends StatefulWidget {
 }
 
 class _AdminRequestsPageState extends State<AdminRequestsPage> {
-  final _addminReqDao = GetIt.I.get<AdminRequestDao>();
+  final _adminReqDao = GetIt.I.get<AdminRequestDao>();
 
   final _userRepo = GetIt.I.get<UserRepo>();
 
@@ -33,11 +35,12 @@ class _AdminRequestsPageState extends State<AdminRequestsPage> {
         title: Text("Requests".tr),
       ),
       body: StreamBuilder(
-        stream: _addminReqDao.watch(),
+        stream: _adminReqDao.watch(),
         builder: (c, s) {
           if (s.hasData && s.data != null && s.data!.isNotEmpty) {
             return ListView.separated(
                 itemBuilder: (c, i) {
+                  AdminRequestType adminRequestType = s.data![i].type;
                   return Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: Row(
@@ -80,7 +83,7 @@ class _AdminRequestsPageState extends State<AdminRequestsPage> {
                           ),
                           onTap: () {
                             Get.bottomSheet(Container(
-                              color: Colors.white,
+                              color: Get.theme.canvasColor,
                               child: Padding(
                                 padding: const EdgeInsets.all(12.0),
                                 child: Stack(
@@ -88,31 +91,54 @@ class _AdminRequestsPageState extends State<AdminRequestsPage> {
                                     ListView(
                                       // mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        SizedBox(
-                                          height: s.data![i].shop != null
-                                              ? null
-                                              : MediaQuery.of(context).size.height /
-                                                  2,
-                                          width:
-                                              s.data![i].shop != null ? null : 400,
-                                          child: s.data![i].shop != null
-                                              ? ShopUi(s.data![i].shop!)
-                                              : PlaceUi(
-                                                  place: s.data![i].place!,
-                                                  showComment: false,
-                                                ),
+                                        Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: Text((adminRequestType ==
+                                                      AdminRequestType.DOCTOR
+                                                  ? "new_doctor"
+                                                  : adminRequestType ==
+                                                          AdminRequestType.SHOP
+                                                      ? "new_shop"
+                                                      : "new_place")
+                                              .tr),
                                         ),
-
+                                        SizedBox(
+                                          height: adminRequestType ==
+                                                  AdminRequestType.SHOP
+                                              ? null
+                                              : MediaQuery.of(context)
+                                                      .size
+                                                      .height /
+                                                  2,
+                                          width: adminRequestType ==
+                                                  AdminRequestType.SHOP
+                                              ? null
+                                              : 400,
+                                          child: adminRequestType ==
+                                                  AdminRequestType.SHOP
+                                              ? ShopUi(s.data![i].shop!)
+                                              : adminRequestType ==
+                                                      AdminRequestType.PLACE
+                                                  ? PlaceUi(
+                                                      place: s.data![i].place!,
+                                                    )
+                                                  : DoctorUi(
+                                                      s.data![i].doctor!,
+                                                      shoeRate: false,
+                                                    ),
+                                        ),
                                       ],
                                     ),
                                     Align(
                                       alignment: Alignment.bottomRight,
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
                                         children: [
                                           ElevatedButton(
                                             onPressed: () {
-                                              _userRepo.rejectRequest(s.data![i]);
+                                              _userRepo
+                                                  .rejectRequest(s.data![i]);
                                               Navigator.pop(c);
                                             },
                                             child: Text("Reject".tr),
@@ -122,7 +148,8 @@ class _AdminRequestsPageState extends State<AdminRequestsPage> {
                                           ),
                                           ElevatedButton(
                                             onPressed: () {
-                                              _userRepo.submitRequest(s.data![i]);
+                                              _userRepo
+                                                  .submitRequest(s.data![i]);
                                               Navigator.pop(c);
                                             },
                                             child: Text("Submit".tr),

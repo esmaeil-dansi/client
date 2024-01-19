@@ -20,7 +20,6 @@ class PostsPage extends StatefulWidget {
 }
 
 class _PostsPageState extends State<PostsPage> {
-  final _postRepo = GetIt.I.get<PostRepo>();
   final _postDao = GetIt.I.get<PostDao>();
   final _userRepo = GetIt.I.get<UserRepo>();
   final _advertisingService = GetIt.I.get<AdvertisingService>();
@@ -79,7 +78,7 @@ class _PostsPageState extends State<PostsPage> {
     return Scaffold(
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         floatingActionButton: Padding(
-          padding: const EdgeInsets.all(3.0),
+          padding: const EdgeInsets.only(bottom: 50),
           child: FloatingActionButton(
               backgroundColor: Colors.green,
               child: const Icon(Icons.add),

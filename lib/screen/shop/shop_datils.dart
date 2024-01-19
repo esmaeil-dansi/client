@@ -2,6 +2,7 @@ import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 
 class ShopDetailsPage extends StatelessWidget {
   final Shop shop;
@@ -10,10 +11,20 @@ class ShopDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CarouselSlider(
+    return ImageSlideshow(
+      autoPlayInterval: 0,
+      isLoop: false,
+      children: shop.itemPath
+          .map((e) => Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: ImageUi(fileUid: e),
+              ))
+          .toList(),
+    );
+    CarouselSlider(
       options: CarouselOptions(
         autoPlay: true,
-        autoPlayInterval: const Duration(milliseconds: 1700),
+        autoPlayInterval: const Duration(milliseconds: 0),
         aspectRatio: 2.0,
         enlargeCenterPage: true,
       ),

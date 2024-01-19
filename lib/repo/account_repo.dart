@@ -6,6 +6,7 @@ import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/services/account_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive/hive.dart';
 
 class AccountRepo {
   final _accountDao = GetIt.I.get<AccountDao>();
@@ -14,7 +15,7 @@ class AccountRepo {
   String currentUserId = '';
   bool isAdmin = false;
 
-  get adUnitId => "ca-app-pub-5119069787404650/1234567890";
+  String adUnitId() => 'ca-app-pub-5119069787404650/1068776723';
 
   Future<String> getUsername() async => (await _accountDao.getAccount())!.name;
 
@@ -132,7 +133,9 @@ class AccountRepo {
     return false;
   }
 
-  delete() {
-    _accountDao.delete();
+  Future<void> logout() async {
+    try {
+      await Hive.deleteFromDisk();
+    } catch (_) {}
   }
 }

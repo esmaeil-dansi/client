@@ -1,9 +1,11 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/services/post_service.dart';
 import 'package:dog_datting_client/services/location_service.dart';
+
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
@@ -14,8 +16,10 @@ class PostRepo {
   final _logger = Logger();
 
   Future<void> updating() async {
-    await _locationService.shareLocation();
-    _postService.fetchPosts(0);
+    var hasLocationPermission = await _locationService.shareLocation();
+    if (hasLocationPermission) {
+      _postService.fetchPosts(0);
+    }
   }
 
   void likePost(Post post) async {
@@ -47,9 +51,8 @@ class PostRepo {
 
   Future<Post?> getPostById(int id) async {
     try {
-      var post = await _postDao.getById(id.toString());
-      post ??= await _postService.getPostById(id);
-      return post;
+      return (await _postDao.getById(id.toString()) ??
+          await _postService.getPostById(id));
     } catch (e) {
       _logger.e(e);
     }

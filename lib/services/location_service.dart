@@ -5,7 +5,9 @@ import 'package:dog_datting_client/models/user_model.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/services/http_service.dart';
 import 'package:flutter/services.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
 
@@ -38,21 +40,23 @@ class LocationService {
     }
   }
 
+  Future<Position> getPosition() async {
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      await Geolocator.requestPermission();
+    }
+    return await Geolocator.getCurrentPosition();
+  }
+
+  Future<bool> checkPermission() async {
+    var permission = await Geolocator.checkPermission();
+    return (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever);
+  }
+
   Future<bool> shareLocation() async {
     try {
-
-      LocationPermission permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-        if (permission == LocationPermission.denied) {
-          return false;
-        }
-      }
-
-      if (permission == LocationPermission.deniedForever) {
-        return false;
-      }
-      await _shareLocation(await Geolocator.getCurrentPosition());
+      await _shareLocation(await getPosition());
       return true;
     } catch (e) {
       _logger.e(e);
@@ -76,11 +80,14 @@ class LocationService {
   Future<String?> getNameOfLocation(
       {required double latitude, required double longitude}) async {
     try {
-      return germanCities
-          .firstWhere((element) =>
-              element.latLng.longitude == longitude &&
-              element.latLng.latitude == latitude)
-          .name;
+      var res = await placemarkFromCoordinates(latitude, longitude);
+      return "${res.first.country} - ${res.first.subAdministrativeArea}";
+      return (await placemarkFromCoordinates(latitude, longitude)).first.name;
+      // return germanCities
+      //     .firstWhere((element) =>
+      //         element.latLng.longitude == longitude &&
+      //         element.latLng.latitude == latitude)
+      //     .name;
     } catch (e) {
       _logger.e(e);
     }

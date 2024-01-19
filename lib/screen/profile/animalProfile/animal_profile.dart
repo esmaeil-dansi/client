@@ -5,21 +5,21 @@ import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
-import 'package:dog_datting_client/screen/AboutMePage.dart';
-import 'package:dog_datting_client/screen/CircleAvatar.dart';
-import 'package:dog_datting_client/screen/heath/DairyPage.dart';
-import 'package:dog_datting_client/screen/heath/DewormingPage.dart';
-import 'package:dog_datting_client/screen/heath/DiseasePatternPage.dart';
-import 'package:dog_datting_client/screen/heath/FoodPage.dart';
-import 'package:dog_datting_client/screen/heath/MedicationPage.dart';
-import 'package:dog_datting_client/screen/heath/TickProtectionPage.dart';
-import 'package:dog_datting_client/screen/heath/VaccinationsPage.dart';
-import 'package:dog_datting_client/screen/heath/VetVisitsPage.dart';
-import 'package:dog_datting_client/screen/heath/WeightPage.dart';
-import 'package:dog_datting_client/screen/profile/GalleryPage.dart';
+import 'package:dog_datting_client/screen/about_me_page.dart';
+import 'package:dog_datting_client/screen/circle_avatar.dart';
+import 'package:dog_datting_client/screen/heath/dairy_page.dart';
+import 'package:dog_datting_client/screen/heath/deworming_page.dart';
+import 'package:dog_datting_client/screen/heath/disease_pattern_page.dart';
+import 'package:dog_datting_client/screen/heath/food_page.dart';
+import 'package:dog_datting_client/screen/heath/medication_page.dart';
+import 'package:dog_datting_client/screen/heath/tick_protection_page.dart';
+import 'package:dog_datting_client/screen/heath/vaccinations_page.dart';
+import 'package:dog_datting_client/screen/heath/vet_visits_page.dart';
+import 'package:dog_datting_client/screen/heath/weight_page.dart';
+import 'package:dog_datting_client/screen/profile/gallery_page.dart';
 import 'package:animate_gradient/animate_gradient.dart';
-import 'package:dog_datting_client/screen/galleryComment.dart';
-import 'package:dog_datting_client/screen/profile/NewAnimalFirstPage.dart';
+import 'package:dog_datting_client/screen/gallery_comment.dart';
+import 'package:dog_datting_client/screen/profile/new_animal_first_page.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
@@ -520,7 +520,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
         // width: 10,
         height: 30,
         decoration: BoxDecoration(
-          color: Colors.white,
+          // color: Colors.white,
           border: Border.all(color: Colors.black),
           borderRadius: BorderRadius.circular(10),
         ),
@@ -544,7 +544,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    backgroundColor: Colors.white,
+                    // backgroundColor: Colors.white,
                     side: const BorderSide(color: Colors.black)),
                 onPressed: () {
                   Get.to(() => page);

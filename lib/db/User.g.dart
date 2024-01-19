@@ -20,6 +20,11 @@ class UserAdapter extends TypeAdapter<User> {
       userId: fields[0] as String,
       name: fields[1] as String?,
       username: fields[7] as String,
+      male: fields[8] as bool,
+      casually: (fields[12] as List?)?.cast<AnimalType>(),
+      certified: (fields[11] as List?)?.cast<AnimalType>(),
+      walk: fields[9] as bool,
+      playingPartner: fields[10] as bool,
       myFriend: fields[2] as bool?,
       info: fields[3] as String?,
       lastUpdateTime: fields[6] as int?,
@@ -30,7 +35,7 @@ class UserAdapter extends TypeAdapter<User> {
   @override
   void write(BinaryWriter writer, User obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(12)
       ..writeByte(0)
       ..write(obj.userId)
       ..writeByte(1)
@@ -44,7 +49,17 @@ class UserAdapter extends TypeAdapter<User> {
       ..writeByte(6)
       ..write(obj.lastUpdateTime)
       ..writeByte(7)
-      ..write(obj.username);
+      ..write(obj.username)
+      ..writeByte(8)
+      ..write(obj.male)
+      ..writeByte(9)
+      ..write(obj.walk)
+      ..writeByte(10)
+      ..write(obj.playingPartner)
+      ..writeByte(11)
+      ..write(obj.certified)
+      ..writeByte(12)
+      ..write(obj.casually);
   }
 
   @override

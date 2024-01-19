@@ -1,5 +1,6 @@
 import 'package:dog_datting_client/repo/account_repo.dart';
-import 'package:dog_datting_client/screen/ScreenPage.dart';
+import 'package:dog_datting_client/screen/screen_page.dart';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';

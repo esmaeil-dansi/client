@@ -60,8 +60,8 @@ class UserRepo {
   }
 
   Future<void> fetchAdminRequest() async {
-    var res = await _userService.fetchAdminRequest(_accountRepo.currentUserId);
-    for (var element in res) {
+    for (var element
+        in await _userService.fetchAdminRequest(_accountRepo.currentUserId)) {
       _adminReqDao.save(element);
     }
   }
@@ -251,7 +251,6 @@ class UserRepo {
       _logger.e(e.toString());
     }
   }
-
 
   Future<void> createTopic(String topic) async {
     if (await _userService.createTopic(topic)) {

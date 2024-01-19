@@ -18,7 +18,7 @@ class DoctorDao {
 
   Future<void> save(Doctor doctor) async {
     var box = await _open();
-    box.put(doctor.ownerId, doctor);
+    box.put(doctor.id, doctor);
   }
 
   Stream<List<Doctor>> watch() async* {

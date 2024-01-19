@@ -1,7 +1,7 @@
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Medication.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
-import 'package:dog_datting_client/screen/heath/addHeath/AddMedicationPage.dart';
+import 'package:dog_datting_client/screen/heath/addHeath/add_medication_page.dart';
 import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';

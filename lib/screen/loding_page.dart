@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/screen/screen_page.dart';
 import 'package:get/get.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -8,8 +9,8 @@ import 'package:lottie/lottie.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'ScreenPage.dart';
-import 'loginPage.dart';
+
+import 'login_page.dart';
 
 class LoadingPage extends StatefulWidget {
   const LoadingPage({super.key});
@@ -36,7 +37,7 @@ class _LoadingPageState extends State<LoadingPage> {
   void initState() {
     fetchTheme();
     super.initState();
-    Timer(const Duration(milliseconds: 6000), () async {
+    Timer(const Duration(milliseconds: 400), () async {
       _animationEnded.add(true);
       var isLogin = await _accountRepo.isLogin();
       if (mounted) {

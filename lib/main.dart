@@ -16,6 +16,7 @@ import 'package:dog_datting_client/dao/StoryDao.dart';
 import 'package:dog_datting_client/dao/UserDao.dart';
 import 'package:dog_datting_client/db/Account.dart';
 import 'package:dog_datting_client/db/AdminRequest.dart';
+import 'package:dog_datting_client/db/AdminRequestType.dart';
 import 'package:dog_datting_client/db/Advertising.dart';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/AnimalSex.dart';
@@ -62,7 +63,7 @@ import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:dog_datting_client/repo/message_repo.dart';
 import 'package:dog_datting_client/repo/post_repo.dart';
 import 'package:dog_datting_client/repo/shop_repo.dart';
-import 'package:dog_datting_client/screen/lodingPage.dart';
+import 'package:dog_datting_client/screen/loding_page.dart';
 import 'package:dog_datting_client/services/http_service.dart';
 import 'package:dog_datting_client/services/account_service.dart';
 import 'package:dog_datting_client/services/advertising_service.dart';
@@ -95,6 +96,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     unawaited(MobileAds.instance.initialize());
+
   } catch (e) {
     logger.e(e);
   }
@@ -140,6 +142,7 @@ Future<void> setupDI() async {
   Hive.registerAdapter(InterestsAdapter());
   Hive.registerAdapter(NotificationsAdapter());
   Hive.registerAdapter(NotificationTypeAdapter());
+  Hive.registerAdapter(AdminRequestTypeAdapter());
   Hive.registerAdapter(PlaceAdapter());
   Hive.registerAdapter(FoodAdapter());
   Hive.registerAdapter(FoodTypeAdapter());

@@ -1,10 +1,9 @@
 import 'package:dog_datting_client/models/german_city.dart';
-import 'package:dog_datting_client/screen/citiesSelectionPage.dart';
+import 'package:dog_datting_client/screen/cities_selection_page.dart';
 import 'package:dog_datting_client/services/location_service.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:rxdart/rxdart.dart';
+
 import 'package:get/get.dart';
 
 class StateSelectionPage extends StatefulWidget {
@@ -21,7 +20,7 @@ class _StateSelectionPageState extends State<StateSelectionPage> {
 
   final TextEditingController _textEditingController = TextEditingController();
   List<String> allState = [];
-  BehaviorSubject<List<String>> states = BehaviorSubject.seeded([]);
+  var states = [].obs;
 
   @override
   void initState() {
@@ -57,7 +56,7 @@ class _StateSelectionPageState extends State<StateSelectionPage> {
           controller: _textEditingController,
           style: const TextStyle(color: Colors.white),
           cursorColor: Colors.white,
-          decoration:  InputDecoration(
+          decoration: InputDecoration(
             hintText: 'search'.tr,
             hintStyle: TextStyle(color: Colors.white54),
             border: InputBorder.none,
@@ -69,37 +68,31 @@ class _StateSelectionPageState extends State<StateSelectionPage> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: StreamBuilder<List<String>>(
-            stream: states.stream,
-            initialData: [],
-            builder: (context, snapshot) {
-              return ListView.separated(
-                  shrinkWrap: true,
-                  itemBuilder: (c, i) {
-                    return GestureDetector(
-                        behavior: HitTestBehavior.translucent,
-                        onTap: () {
-                          Get.to(
-                              () => CitiesSelectionPage(snapshot.data![i], (_) {
-                                    widget.onSelected(_);
-                                    Get.back();
-                                  }));
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            mainAxisSize: MainAxisSize.max,
-                            children: [
-                              Text(snapshot.data![i]),
-                              const Icon(Icons.arrow_drop_down)
-                            ],
-                          ),
-                        ));
+        child: Obx(() => ListView.separated(
+            shrinkWrap: true,
+            itemBuilder: (c, i) {
+              return GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () {
+                    Get.to(() => CitiesSelectionPage(states[i], (_) {
+                          widget.onSelected(_);
+                          Get.back();
+                        }));
                   },
-                  separatorBuilder: (_, __) => const Divider(),
-                  itemCount: snapshot.data!.length);
-            }),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Text(states[i]),
+                        const Icon(Icons.arrow_drop_down)
+                      ],
+                    ),
+                  ));
+            },
+            separatorBuilder: (_, __) => const Divider(),
+            itemCount: states.length)),
       ),
     );
   }

@@ -1,21 +1,25 @@
+import 'package:dog_datting_client/screen/screen_page.dart';
+import 'package:dog_datting_client/screen/select_language_page.dart';
 import 'package:dog_datting_client/utils/constance.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/AdminRequestsPage.dart';
-import 'package:dog_datting_client/screen/CircleAvatar.dart';
+import 'package:dog_datting_client/screen/circle_avatar.dart';
 import 'package:dog_datting_client/screen/advertisment/advertisement_setting.dart';
-import 'package:dog_datting_client/screen/loginPage.dart';
-import 'package:dog_datting_client/screen/profile/ProfilePage.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:dog_datting_client/screen/login_page.dart';
+import 'package:dog_datting_client/screen/profile/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:lottie/lottie.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:settings_ui/settings_ui.dart';
 
 class MainDrawer extends StatefulWidget {
   GlobalKey<ScaffoldState> scaffoldKey;
 
-  MainDrawer(this.scaffoldKey, {super.key});
+  Function onChanged;
+
+  MainDrawer(this.scaffoldKey, this.onChanged, {super.key});
 
   @override
   State<MainDrawer> createState() => _MainDrawerState();
@@ -42,335 +46,166 @@ class _MainDrawerState extends State<MainDrawer> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: MediaQuery.of(context).size.width * 8 / 10,
+      width: MediaQuery.of(context).size.width * 0.8,
       child: Drawer(
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(2.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               DrawerHeader(
                 padding: EdgeInsets.zero,
-                // decoration: BoxDecoration(
-                //   color: Colors.deepPurple,
-                // ),
                 child: SizedBox(
                   width: MediaQuery.of(context).size.width,
                   child: Column(
                     children: [
                       const SizedBox(
-                        height: 10,
+                        height: 3,
                       ),
                       Avatar(
                         _accountRepo.currentUserId,
                         r: 40,
                       ),
                       const SizedBox(
-                        height: 10,
+                        height: 20,
                       ),
-                      FutureBuilder<String?>(
-                          future: _accountRepo.getUsername(),
-                          builder: (c, f) => Text(f.data ?? ""))
+                      Center(
+                        child: ElevatedButton(
+                            onPressed: () {
+                              Get.to(() => ProfilePage(
+                                  userId: _accountRepo.currentUserId,
+                                  name: ""));
+                            },
+                            child: Text("Open_Profile".tr)),
+                      ),
                     ],
                   ),
                 ),
               ),
               Center(
-                child: ElevatedButton(
-                    onPressed: () {
-                      Get.to(() => ProfilePage(
-                          userId: _accountRepo.currentUserId, name: ""));
-                    },
-                    child: Text("Open_Profile".tr)),
-              ),
-              Center(
                 child: Column(
                   children: [
                     Lottie.asset('assets/wellcom.json',
-                        width: 70, height: 70, repeat: true),
+                        width: 60, height: 60, repeat: true),
                     Text("${"Version".tr}$VERSION")
                   ],
                 ),
               ),
-              if (_accountRepo.isAdmin)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 0),
-                  child: Column(
-                    // crossAxisAlignment: CrossAxisAlignment.end,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Card(
-                        color: Get.theme.primaryColor,
-                        margin:
-                            const EdgeInsets.only(left: 1, right: 1, bottom: 1),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30)),
-                        child: GestureDetector(
-                          onTap: () {
-                            Get.to(() => const AdvertisementSetting());
-                            widget.scaffoldKey.currentState?.openEndDrawer();
-                          },
-                          child: ListTile(
-                              leading: const Icon(
-                                Icons.settings,
-                                // color: Colors.white,
-                              ),
-                              title: Text(
-                                'Advertisement'.tr,
-                                style: const TextStyle(fontSize: 15),
-                              ),
-                              trailing: const Icon(Icons.arrow_forward_ios)),
-                        ),
-                      ),
-                      if (_accountRepo.isAdmin)
-                        const SizedBox(
-                          height: 20,
-                        ),
-                      if (_accountRepo.isAdmin)
-                        Card(
-                          color: Get.theme.primaryColor,
-                          margin: const EdgeInsets.only(
-                              left: 1, right: 1, bottom: 10),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30)),
-                          child: GestureDetector(
-                            onTap: () {
+              Expanded(
+                  child: Obx(
+                () => SettingsList(
+                  // platform: DevicePlatform.android,
+                  sections: [
+                    if (_accountRepo.isAdmin)
+                      SettingsSection(
+                        title: Text('Admin'.tr),
+                        tiles: <SettingsTile>[
+                          SettingsTile.navigation(
+                            onPressed: (_) {
+                              Get.to(() => const AdvertisementSetting());
+                              widget.scaffoldKey.currentState?.openEndDrawer();
+                            },
+                            leading: const Icon(
+                              Icons.settings,
+                            ),
+                            title: Text(
+                              'Advertisement'.tr,
+                              style: const TextStyle(fontSize: 15),
+                            ),
+                            // value: Text('English'),
+                          ),
+                          SettingsTile.navigation(
+                            onPressed: (_) {
                               Get.to(() => const AdminRequestsPage());
                               widget.scaffoldKey.currentState?.openEndDrawer();
                             },
-                            child: ListTile(
-                                leading: const Icon(
-                                  Icons.request_quote_outlined,
-                                  // color: Colors.white,
-                                ),
-                                title: Text(
-                                  'Admin_Requests'.tr,
-                                  style: const TextStyle(fontSize: 15),
-                                ),
-                                trailing: const Icon(Icons.arrow_forward_ios)),
+                            leading: const Icon(
+                              Icons.request_quote_outlined,
+                            ),
+                            title: Text(
+                              'Admin_Requests'.tr,
+                              style: const TextStyle(fontSize: 15),
+                            ),
+                            // value: Text('English'),
                           ),
-                        ),
-                      const SizedBox(
-                        height: 10,
+                        ],
                       ),
-                      Card(
-                        color: Get.theme.primaryColor,
-                        margin: const EdgeInsets.only(
-                            left: 1, right: 1, bottom: 10),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30)),
-                        child: ListTile(
-                          leading: const Icon(
-                            Icons.notifications_active,
-                            // color: Colors.white,
-                          ),
+                    SettingsSection(
+                      title: Text("setting".tr),
+                      tiles: [
+                        SettingsTile.switchTile(
+                          onToggle: (value) {
+                            _notification.value = value;
+                            _sharedPreferences.setBool("notification", value);
+                          },
+                          initialValue: _notification.value,
+                          leading: const Icon(Icons.notifications),
                           title: Text(
                             'Notification'.tr,
                             style: const TextStyle(
                               fontSize: 15,
                             ),
                           ),
-                          trailing: Obx(
-                            () => CupertinoSwitch(
-                              activeColor: Get.theme.indicatorColor,
-                              trackColor: Get.theme.highlightColor,
-                              value: _notification.value,
-                              onChanged: (value) {
-                                _notification.value = value;
-                                _sharedPreferences.setBool(
-                                    "notification", value);
-                              },
-                            ),
-                          ),
                         ),
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Card(
-                        color: Get.theme.primaryColor,
-                        margin: const EdgeInsets.only(
-                            left: 1, right: 1, bottom: 10),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30)),
-                        child: ListTile(
-                          leading: const Icon(
-                            Icons.dark_mode,
-                            // color: Colors.black,
-                          ),
-                          title: Text(
-                            'Dark_mode'.tr,
-                            style: const TextStyle(
-                              fontSize: 15,
-                            ),
-                          ),
-                          trailing: Obx(() => CupertinoSwitch(
-                                activeColor: Get.theme.indicatorColor,
-                                trackColor: Get.theme.highlightColor,
-                                value: _isDarkMode.value,
-                                onChanged: (value) async {
-                                  if (value) {
-                                    Get.changeThemeMode(ThemeMode.dark);
-                                    _sharedPreferences.setBool(
-                                        "darkTheme", true);
-                                  } else {
-                                    Get.changeThemeMode(ThemeMode.light);
-                                    _sharedPreferences.setBool(
-                                        "darkTheme", false);
-                                  }
-                                  _isDarkMode.update((val) {
-                                    _isDarkMode.value = !_isDarkMode.value;
-                                  });
-                                  setState(() {});
-                                },
-                              )),
-                        ),
-                      ),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      // Card(
-                      //   color: Colors.white70,
-                      //   margin:
-                      //       const EdgeInsets.only(left: 1, right: 1, bottom: 10),
-                      //   shape: RoundedRectangleBorder(
-                      //       borderRadius: BorderRadius.circular(30)),
-                      //   child: const ListTile(
-                      //     leading: Icon(
-                      //       Icons.add_reaction_sharp,
-                      //       color: Colors.black54,
-                      //     ),
-                      //     title: Text(
-                      //       'Invite a Friend',
-                      //       style:
-                      //           TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      //     ),
-                      //     trailing: Icon(
-                      //       Icons.arrow_forward_ios_outlined,
-                      //       color: Colors.black54,
-                      //     ),
-                      //   ),
-                      // ),
-                      // const SizedBox(
-                      //   height: 10,
-                      // ),
-                      Card(
-                          color: Get.theme.primaryColor,
-                          margin: const EdgeInsets.only(
-                              left: 1, right: 1, bottom: 10),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30)),
-                          child: ListTile(
-                            leading: const Icon(
-                              Icons.language,
-                              // color: Colors.white,
-                            ),
+                        SettingsTile.switchTile(
+                            onToggle: (value) async {
+                              if (value) {
+                                Get.changeThemeMode(ThemeMode.dark);
+                                _sharedPreferences.setBool("darkTheme", true);
+                              } else {
+                                Get.changeThemeMode(ThemeMode.light);
+                                _sharedPreferences.setBool("darkTheme", false);
+                              }
+                              _isDarkMode.update((val) {
+                                _isDarkMode.value = !_isDarkMode.value;
+                              });
+                              Get.to(()=>const ScreenPage());
+                              // widget.onChanged();
+                            },
+                            initialValue: _isDarkMode.value,
+                            leading: const Icon(Icons.dark_mode),
                             title: Text(
-                              'Language'.tr,
-                              style: const TextStyle(fontSize: 15),
-                            ),
-                            trailing: DropdownButton<String>(
-                              value: Get.locale!.languageCode == 'en'
-                                  ? "English"
-                                  : "Deutsch",
-                              // icon: const Icon(Icons.arrow_downward),
-                              elevation: 16,
-                              // style: const TextStyle(color: Colors.deepPurple),
-                              underline: Container(
-                                height: 2,
-                                // color: Colors.deepPurpleAccent,
+                              'Dark_mode'.tr,
+                              style: const TextStyle(
+                                fontSize: 15,
                               ),
-                              onChanged: (String? value) {
-                                if (value != null) {
-                                  if (value == "English") {
-                                    var locale = const Locale('en', 'US');
-                                    Get.updateLocale(locale);
-                                    _sharedPreferences.setString(LOCALE, 'en');
-                                  } else {
-                                    var locale = const Locale('de');
-                                    Get.updateLocale(locale);
-                                    _sharedPreferences.setString(LOCALE, 'de');
-                                  }
-                                }
-                              },
-                              items: [
-                                "English",
-                                "Deutsch"
-                              ].map<DropdownMenuItem<String>>((String value) {
-                                return DropdownMenuItem<String>(
-                                  value: value,
-                                  child: Text(value),
-                                );
-                              }).toList(),
-                            ),
-                          )),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Card(
-                        color: Get.theme.primaryColor,
-                        // color: Get.theme.colorScheme.onSecondaryContainer,
-                        margin: const EdgeInsets.only(
-                            left: 1, right: 1, bottom: 10),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30)),
-                        child: ListTile(
-                          leading: const Icon(
-                            Icons.logout,
-                            // color: Colors.black,
-                          ),
-                          onTap: () async {
-                            await _accountRepo.delete();
-                            Get.offAll(() => const LoginPage());
+                            )),
+                        SettingsTile.navigation(
+                          onPressed: (_) {
+                            widget.scaffoldKey.currentState?.openEndDrawer();
+                            Get.to(() => SelectLanguagePage());
                           },
-                          title: Text(
-                            'Logout'.tr,
-                            style: const TextStyle(
-                              fontSize: 15,
-                            ),
+                          leading: const Icon(
+                            Icons.language,
                           ),
-                          // trailing: Icon(Icons.arrow_forward_ios_outlined),
+                          title: Text(
+                            'Language'.tr,
+                            style: const TextStyle(fontSize: 15),
+                          ),
+                          // value: Text('English'),
                         ),
+                      ],
+                    ),
+                    SettingsSection(tiles: [
+                      SettingsTile.navigation(
+                        onPressed: (_) async {
+                          await _accountRepo.logout();
+                          Get.offAll(() => const LoginPage());
+                        },
+                        leading: const Icon(
+                          Icons.logout,
+                        ),
+                        title: Text(
+                          'Logout'.tr,
+                          style: const TextStyle(fontSize: 15),
+                        ),
+                        // value: Text('English'),
                       ),
-                      const SizedBox(
-                        height: 5,
-                      ),
-                      // Card(
-                      //   color: Get.theme.primaryColor,
-                      //   margin: const EdgeInsets.only(
-                      //       left: 1, right: 1, bottom: 10),
-                      //   shape: RoundedRectangleBorder(
-                      //       borderRadius: BorderRadius.circular(30)),
-                      //   child: ListTile(
-                      //     leading: Icon(Icons.info),
-                      //     onTap: () async {
-                      //       // await _accountDao.delete();
-                      //       // Navigator.of(context).push(MaterialPageRoute(
-                      //       //     builder: (c) => const LoginPage()));
-                      //     },
-                      //     title: const Row(
-                      //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //       children: [
-                      //         Text(
-                      //           'Version',
-                      //           style: TextStyle(
-                      //             fontSize: 16,
-                      //           ),
-                      //         ),
-                      //         Text("1.5")
-                      //       ],
-                      //     ),
-                      //     // trailing: Icon(Icons.arrow_forward_ios_outlined),
-                      //   ),
-                      // ),
-                      // SizedBox(
-                      //   height: 10,
-                      // ),
-                    ],
-                  ),
+                    ])
+                  ],
                 ),
+              )),
             ],
           ),
         ),

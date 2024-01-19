@@ -1,5 +1,6 @@
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/utils/constance.dart';
+import 'package:get/get.dart';
 import 'package:hive/hive.dart';
 
 part 'Doctor.g.dart';
@@ -54,9 +55,24 @@ class Doctor {
       'locationDetails': locationDetails,
       'location': location.toJson(),
     };
-    if (locationInfo != null) {
-      res["locationInfo"] = locationInfo!.toJson();
-    }
     return res;
+  }
+
+  static Doctor? fromJson(dynamic element) {
+    try {
+      Doctor doctor = Doctor(
+          ownerId: element["ownerId"] as String,
+          name: element["name"] as String,
+          rate: element["rate"] as int,
+          locationDetails: element["locationDetails"] ?? "",
+          location: Location.fromJson(element["location"]),
+          avatarInfo: element["avatarInfo"] as String,
+          description: element["description"] as String);
+      if (element["locationInfo"] != null) {
+        doctor.locationInfo = Location.fromJson(element["locationInfo"]);
+      }
+      return doctor;
+    } catch (_) {}
+    return null;
   }
 }

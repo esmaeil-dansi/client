@@ -45,18 +45,20 @@ class PostService {
   }
 
   Future<void> _savePosts(dynamic data) async {
-    List<dynamic> posts = data as List<dynamic>;
-
-    for (var element in posts) {
-      var s = <String>[];
-      var topics = element["topics"];
-      if (topics != null && topics.toString().isNotEmpty) {
-        for (var t in topics as List<dynamic>) {
-          s.add(t.toString());
-        }
-      }
-      await _postDao.save(_decodePost(element, s));
+    for (var element in data as List<dynamic>) {
+      await _savePost(element);
     }
+  }
+
+  Future<void> _savePost(element) async {
+    var s = <String>[];
+    var topics = element["topics"];
+    if (topics != null && topics.toString().isNotEmpty) {
+      for (var t in topics as List<dynamic>) {
+        s.add(t.toString());
+      }
+    }
+    await _postDao.save(_decodePost(element, s));
   }
 
   Post _decodePost(element, List<String> s) {
@@ -73,7 +75,9 @@ class PostService {
         isFavorite: element["myFavorite"],
         title: element["title"] ?? "",
         location: Location.fromJson(element["location"]),
-        locationInfo: Location.fromJson(element["locationInfo"]));
+        locationInfo: element["locationInfo"] != null
+            ? Location.fromJson(element["locationInfo"])
+            : null);
   }
 
   Future<bool> deletePost(int postId) async {
@@ -132,7 +136,7 @@ class PostService {
   Future<Post?> getPostById(int id) async {
     try {
       var res = await _httpService.get("/getPostById/$id");
-      await _savePosts(res.data);
+      await _savePost(res.data);
       return _postDao.getById(id.toString());
     } catch (e) {
       _logger.e(e);

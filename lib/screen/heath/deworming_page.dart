@@ -1,22 +1,21 @@
 import 'dart:io';
 
 import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/heath/TickProtection.dart';
+import 'package:dog_datting_client/db/heath/Deworming.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
-import 'package:dog_datting_client/screen/heath/addHeath/AddTickProtectionPage.dart';
+import 'package:dog_datting_client/screen/heath/addHeath/add_deworming_page.dart';
 import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/material.dart';
-
-import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
-import 'package:lottie/lottie.dart';
+import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';
+import 'package:lottie/lottie.dart';
 
-class TickProtectionPage extends StatelessWidget {
+class DewormingPage extends StatelessWidget {
   final Animal animal;
 
-  TickProtectionPage(this.animal, {super.key});
+  DewormingPage(this.animal, {super.key});
 
   final _animalRepo = GetIt.I.get<AnimalRepo>();
 
@@ -29,7 +28,7 @@ class TickProtectionPage extends StatelessWidget {
       body: Stack(
         children: [
           StreamBuilder(
-              stream: _animalRepo.watchTickProtection(animal.uid),
+              stream: _animalRepo.watchDeworming(animal.uid),
               builder: (c, s) {
                 if (s.hasData && s.data != null && s.data!.isNotEmpty) {
                   return Column(
@@ -38,14 +37,14 @@ class TickProtectionPage extends StatelessWidget {
                         height: 40,
                       ),
                       Center(
-                        child: Lottie.asset('assets/tickprotection.json',
+                        child: Lottie.asset('assets/deworming.json',
                             width: 100, height: 100, repeat: true),
                       ),
                       ListView.builder(
                           shrinkWrap: true,
                           itemCount: s.data!.length,
                           itemBuilder: (c, i) {
-                            return _buildFoodAtIndex(s.data![i]);
+                            return _buildItemAtIndex(s.data![i]);
                           }),
                     ],
                   );
@@ -54,13 +53,13 @@ class TickProtectionPage extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Center(
-                      child: Lottie.asset('assets/tickprotection.json',
+                      child: Lottie.asset('assets/deworming.json',
                           width: 170, height: 170, repeat: true),
                     ),
                     const SizedBox(
                       height: 15,
                     ),
-                    Text("not_have_a_tickprotection".tr),
+                    const Text("not have a deworming !"),
                   ],
                 );
               }),
@@ -73,11 +72,11 @@ class TickProtectionPage extends StatelessWidget {
                       minimumSize: Size(MediaQuery.of(context).size.width, 55),
                       backgroundColor: Colors.green),
                   child: Text(
-                    "Add_tick_protection".tr,
-                    style: TextStyle(fontSize: 20),
+                    "Add_deworming".tr,
+                    style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
-                    Get.to(AddTickProtectionPage(animal));
+                    Get.to(AddDewormingPage(animal));
                   },
                 )),
           ),
@@ -86,11 +85,11 @@ class TickProtectionPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFoodAtIndex(TickProtection t) {
+  Widget _buildItemAtIndex(Deworming d) {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
-        Get.bottomSheet(HeathImageView(t.fileUuids ?? [], t.note));
+        Get.bottomSheet(HeathImageView(d.fileUuids ?? [], d.note));
       },
       child: Padding(
         padding: const EdgeInsets.all(8.0),
@@ -110,7 +109,12 @@ class TickProtectionPage extends StatelessWidget {
                     Icons.remove_red_eye,
                     size: 30,
                   ),
-                  Text(t.preparation),
+                  Text(
+                    d.preparation,
+                  ),
+                  Text(
+                    "${d.duration}\t${d.type.name} ly",
+                  ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -118,7 +122,7 @@ class TickProtectionPage extends StatelessWidget {
                         children: [
                           const Icon(Icons.date_range),
                           Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
-                              DateTime.fromMillisecondsSinceEpoch(t.initTime))),
+                              DateTime.fromMillisecondsSinceEpoch(d.initTime))),
                         ],
                       ),
                     ],

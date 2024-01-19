@@ -54,8 +54,9 @@ class _NotificationPageState extends State<NotificationPage> {
                               onTap: () {
                                 _uarRepo.seenNotification(notify);
                                 Get.bottomSheet(Container(
-                                  color: Colors.white,
+                                  color: Get.theme.canvasColor,
                                   child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       if (notify.postId > 0)
                                         FutureBuilder(
@@ -67,10 +68,7 @@ class _NotificationPageState extends State<NotificationPage> {
                                                   post: p.data!,
                                                 );
                                               } else {
-                                                return const SizedBox(
-                                                  child:
-                                                      CircularProgressIndicator(),
-                                                );
+                                                return const CircularProgressIndicator();
                                               }
                                             })
                                     ],

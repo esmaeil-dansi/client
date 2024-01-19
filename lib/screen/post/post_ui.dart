@@ -1,19 +1,19 @@
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/post_repo.dart';
-import 'package:dog_datting_client/screen/UserPage.dart';
+import 'package:dog_datting_client/screen/user_page.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
 import 'package:dog_datting_client/screen/shared/location_info.dart';
 import 'package:dog_datting_client/services/location_service.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:dog_datting_client/screen/ChatPage.dart';
-import 'package:dog_datting_client/screen/CommentsPage.dart';
+import 'package:dog_datting_client/screen/chat_page.dart';
+import 'package:dog_datting_client/screen/comments_page.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 import 'package:get/get.dart';
-import '../CircleAvatar.dart';
+import '../circle_avatar.dart';
 
 class PostUi extends StatelessWidget {
   final Post post;
@@ -91,7 +91,6 @@ class PostUi extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: () {
-                  if (post.locationInfo != null) {
                     showDialog(
                         context: context,
                         builder: (c) => AlertDialog(
@@ -104,9 +103,9 @@ class PostUi extends StatelessWidget {
                               ],
                               content: locationInfo(
                                   context: context,
-                                  location: post.locationInfo!),
+                                  location: post.location),
                             ));
-                  }
+
                 },
                 child: Row(
                   children: [

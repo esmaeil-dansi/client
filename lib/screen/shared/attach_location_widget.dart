@@ -1,4 +1,3 @@
-import 'package:dog_datting_client/screen/stateSelectionPage.dart';
 import 'package:dog_datting_client/utils/attach_location.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -9,20 +8,15 @@ import 'package:latlong2/latlong.dart';
 class SelectLocation extends StatelessWidget {
   final locationInfoController;
 
+  Function(LatLng) onSelected;
+
   bool showDetails;
-
-  Rx<LatLng>? latLng;
-
-  Function(LatLng latLng) onSelected;
 
   SelectLocation(
       {super.key,
-      required this.locationInfoController,
+      this.locationInfoController,
       required this.onSelected,
-      this.latLng,
       this.showDetails = false});
-
-  final TextEditingController _locationController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -35,27 +29,11 @@ class SelectLocation extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 8, right: 8),
-            child: TextFormField(
-              controller: _locationController,
-              readOnly: true,
-              focusNode: FocusNode(canRequestFocus: false),
-              decoration: InputDecoration(
-                hintText: "location".tr,
-                suffixIcon: const Icon(Icons.arrow_drop_down),
-              ),
-              onTap: () {
-                Get.to(
-                    () => StateSelectionPage(
-                          onSelected: (_) {
-                            onSelected(_.latLng);
-                            _locationController.text = "${_.state}-${_.name}";
-                          },
-                        ),
-                    transition: Transition.size);
-              },
-            ),
+          const SizedBox(
+            height: 10,
+          ),
+          LocationWidget(
+            onSelected: onSelected,
           ),
           const SizedBox(
             height: 7,
@@ -70,37 +48,39 @@ class SelectLocation extends StatelessWidget {
                 ),
               ),
             ),
-          const SizedBox(
-            height: 10,
-          ),
-          if (latLng != null) AttachLocationWidget(location: latLng!),
-          const SizedBox(
-            height: 7,
-          ),
         ],
       ),
     );
   }
 }
 
-class AttachLocationWidget extends StatelessWidget {
-  Rx<LatLng> location;
+class LocationWidget extends StatefulWidget {
+  Function(LatLng) onSelected;
 
-  AttachLocationWidget({required this.location, super.key});
+  LocationWidget({required this.onSelected, super.key});
+
+  @override
+  State<LocationWidget> createState() => _LocationWidgetState();
+}
+
+class _LocationWidgetState extends State<LocationWidget> {
+  MapController mapController = MapController();
+
+  var latLng = const LatLng(0, 0).obs;
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => location.value.longitude != 0
+    return Obx(() => latLng.value.longitude != 0
         ? Stack(
             fit: StackFit.passthrough,
             children: [
               SizedBox(
                 height: 120,
                 child: FlutterMap(
+                  mapController: mapController,
                   options: MapOptions(
-                    center: LatLng(
-                        location.value.latitude, location.value.longitude),
-                    enableScrollWheel: false,
+                    center: latLng.value,
+                    enableScrollWheel: true,
                   ),
                   children: [
                     TileLayer(
@@ -112,13 +92,13 @@ class AttachLocationWidget extends StatelessWidget {
                     MarkerLayer(
                       markers: [
                         Marker(
-                          point: LatLng(location.value.latitude,
-                              location.value.longitude),
+                          point: latLng.value,
                           builder: (_) {
                             return GestureDetector(
                               child: Icon(
                                 Icons.location_pin,
                                 color: Theme.of(context).colorScheme.error,
+                                size: 33,
                               ),
                             );
                           },
@@ -131,18 +111,27 @@ class AttachLocationWidget extends StatelessWidget {
               Positioned(
                 right: 2,
                 bottom: 2,
-                child: IconButton(
-                  onPressed: () {
-                    AttachLocation((_) {
-                      location.update((val) {
-                        location.value = _;
-                      });
-                    }).showLocation();
-                  },
-                  icon: const Icon(
-                    Icons.change_circle_outlined,
-                    color: Colors.blueAccent,
-                    size: 28,
+                child: Container(
+                  decoration: BoxDecoration(
+                      color: Colors.black38,
+                      borderRadius: BorderRadius.circular(50)),
+                  child: IconButton(
+                    onPressed: () {
+                      AttachLocation(
+                              onSelected: (_) {
+                                latLng.value = _;
+                                widget.onSelected(_);
+
+                                mapController.move(latLng.value, 14);
+                              },
+                              selectedLocation: latLng.value)
+                          .showLocation();
+                    },
+                    icon: const Icon(
+                      Icons.change_circle_outlined,
+                      color: Colors.yellowAccent,
+                      size: 28,
+                    ),
                   ),
                 ),
               )
@@ -152,11 +141,9 @@ class AttachLocationWidget extends StatelessWidget {
             behavior: HitTestBehavior.translucent,
             onTap: () {
               FocusScope.of(context).unfocus();
-
-              AttachLocation((_) {
-                location.update((val) {
-                  location.value = _;
-                });
+              AttachLocation(onSelected: (_) {
+                latLng.value = _;
+                widget.onSelected(_);
               }).showLocation();
             },
             child: Column(

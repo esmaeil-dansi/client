@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/shop_repo.dart';
+import 'package:dog_datting_client/screen/shared/attach_image_widget.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,7 @@ class _NewShopPageState extends State<NewShopPage> {
   final _descriptionTextController = TextEditingController();
   final _nameTextController = TextEditingController();
   final _linkTextController = TextEditingController();
-  final _itemsFilePaths = <String>[].obs;
+  final _itemsFilePaths = <String>[];
 
   @override
   Widget build(BuildContext context) {
@@ -44,227 +45,131 @@ class _NewShopPageState extends State<NewShopPage> {
         children: [
           SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: _nameTextController,
-                    minLines: 1,
-                    decoration: InputDecoration(
-                      labelText: "name".tr,
-                      border: OutlineInputBorder(
-                        borderSide:
-                            const BorderSide(width: 3, color: Colors.red),
-                        //<-- SEE HERE
-                        borderRadius: BorderRadius.circular(5.0),
+              padding: const EdgeInsets.all(13.0),
+              child: Container(
+                decoration: BoxDecoration(
+                    border: Border.all(color: Get.theme.primaryColor),
+                    borderRadius: BorderRadius.circular(20)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(
+                        controller: _nameTextController,
+                        minLines: 1,
+                        decoration: InputDecoration(
+                          labelText: "name".tr,
+                          border: OutlineInputBorder(
+                            borderSide:
+                                const BorderSide(width: 3, color: Colors.red),
+                            //<-- SEE HERE
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  TextField(
-                    maxLines: 4,
-                    minLines: 2,
-                    controller: _descriptionTextController,
-                    maxLength: 500,
-                    decoration: InputDecoration(
-                      labelText: "description".tr,
-                      border: OutlineInputBorder(
-                        borderSide:
-                            const BorderSide(width: 3, color: Colors.red),
-                        //<-- SEE HERE
-                        borderRadius: BorderRadius.circular(5.0),
+                      const SizedBox(
+                        height: 10,
                       ),
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  TextField(
-                    maxLines: 2,
-                    minLines: 1,
-                    controller: _linkTextController,
-                    decoration: InputDecoration(
-                      labelText: "link".tr,
-                      border: OutlineInputBorder(
-                        borderSide:
-                            const BorderSide(width: 3, color: Colors.red),
-                        //<-- SEE HERE
-                        borderRadius: BorderRadius.circular(5.0),
+                      TextField(
+                        maxLines: 4,
+                        minLines: 2,
+                        controller: _descriptionTextController,
+                        maxLength: 500,
+                        decoration: InputDecoration(
+                          labelText: "description".tr,
+                          border: OutlineInputBorder(
+                            borderSide:
+                                const BorderSide(width: 3, color: Colors.red),
+                            //<-- SEE HERE
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  const Divider(),
-                  InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: 'Image'.tr,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10.0),
+                      const SizedBox(
+                        height: 10,
                       ),
-                    ),
-                    child: Obx(() => _path.value.isNotEmpty
-                        ? Stack(
-                            // alignment: Alignment.center,
-                            fit: StackFit.passthrough,
-                            children: [
-                              LimitedBox(
-                                maxHeight: 200,
-                                child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: Image(
-                                      image:
-                                          Image.file(File(_path.value)).image,
-                                      fit: BoxFit.fill,
-                                    )),
-                              ),
-                              Positioned(
-                                right: 10,
-                                bottom: 10,
-                                child: IconButton(
-                                  onPressed: () {
-                                    showSelectImageBottomSheet((path) => {
-                                          _path.update((val) {
-                                            _path.value = path.first;
-                                          })
-                                        });
-                                  },
-                                  icon: const Icon(
-                                    Icons.change_circle_outlined,
-                                    color: Colors.yellowAccent,
-                                    size: 28,
+                      TextField(
+                        maxLines: 2,
+                        minLines: 1,
+                        controller: _linkTextController,
+                        decoration: InputDecoration(
+                          labelText: "link".tr,
+                          border: OutlineInputBorder(
+                            borderSide:
+                                const BorderSide(width: 3, color: Colors.red),
+                            //<-- SEE HERE
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      const Divider(),
+                      InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: 'Image'.tr,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10.0),
+                          ),
+                        ),
+                        child: Obx(() => _path.value.isNotEmpty
+                            ? Stack(
+                                // alignment: Alignment.center,
+                                fit: StackFit.passthrough,
+                                children: [
+                                  LimitedBox(
+                                    maxHeight: 200,
+                                    child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: Image(
+                                          image:
+                                              Image.file(File(_path.value)).image,
+                                          fit: BoxFit.fill,
+                                        )),
                                   ),
-                                ),
+                                  Positioned(
+                                    right: 10,
+                                    bottom: 10,
+                                    child: IconButton(
+                                      onPressed: () {
+                                        showSelectImageBottomSheet((path) => {
+                                              _path.update((val) {
+                                                _path.value = path.first;
+                                              })
+                                            });
+                                      },
+                                      icon: const Icon(
+                                        Icons.change_circle_outlined,
+                                        color: Colors.yellowAccent,
+                                        size: 28,
+                                      ),
+                                    ),
+                                  )
+                                ],
                               )
-                            ],
-                          )
-                        : IconButton(
-                            onPressed: () {
-                              FocusScope.of(context).unfocus();
-                              showSelectImageBottomSheet((path) => {
-                                    _path.update((val) {
-                                      _path.value = path.first;
-                                    })
-                                  });
-                            },
-                            icon: const Icon(Icons.add_a_photo))),
+                            : IconButton(
+                                onPressed: () {
+                                  FocusScope.of(context).unfocus();
+                                  showSelectImageBottomSheet((path) => {
+                                        _path.update((val) {
+                                          _path.value = path.first;
+                                        })
+                                      });
+                                },
+                                icon: const Icon(Icons.add_a_photo))),
+                      ),
+                      const Divider(),
+                      AttachImageWidget(onAttach: (_){
+                        _itemsFilePaths.clear();
+                        _itemsFilePaths.addAll(_);
+                      },multi: true,),
+                      const SizedBox(height: 30,)
+                    ],
                   ),
-                  const Divider(),
-                  SizedBox(
-                    height: 140,
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(50),
-                              color: Colors.black12),
-                          child: IconButton(
-                              onPressed: () {
-                                showSelectImageBottomSheet(
-                                  (_) {
-                                    _itemsFilePaths.addAll(_);
-                                  },
-                                  multi: true,
-                                );
-                              },
-                              icon: const Center(
-                                child: Icon(
-                                  Icons.add_a_photo_outlined,
-                                  size: 25,
-                                ),
-                              )),
-                        ),
-                        const SizedBox(
-                          width: 20,
-                        ),
-                        Obx(
-                          () => _itemsFilePaths.isNotEmpty
-                              ? Expanded(
-                                  child: ListView.builder(
-                                      itemCount: _itemsFilePaths.length,
-                                      scrollDirection: Axis.horizontal,
-                                      itemBuilder: (c, index) {
-                                        return Stack(
-                                          children: [
-                                            Padding(
-                                              padding: const EdgeInsets.all(5),
-                                              child: GestureDetector(
-                                                child: ClipRRect(
-                                                  borderRadius:
-                                                      BorderRadius.circular(4.0),
-                                                  child: Image(
-                                                    image: Image.file(File(
-                                                            _itemsFilePaths[
-                                                                index]))
-                                                        .image,
-                                                    fit: BoxFit.cover,
-                                                  ),
-                                                ),
-                                                onTap: () {
-                                                  Get.to(() => Scaffold(
-                                                        appBar: AppBar(),
-                                                        body: Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .all(8.0),
-                                                          child: Image(
-                                                            image: Image.file(File(
-                                                                    _itemsFilePaths[
-                                                                        index]))
-                                                                .image,
-                                                            fit: BoxFit.fill,
-                                                          ),
-                                                        ),
-                                                      ));
-                                                },
-                                              ),
-                                            ),
-                                            Align(
-                                              alignment: Alignment.topLeft,
-                                              child: Container(
-                                                width: 30,
-                                                height: 30,
-                                                decoration: BoxDecoration(
-                                                    color: Colors.white60,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            50)),
-                                                child: IconButton(
-                                                  icon: const Icon(
-                                                    CupertinoIcons.clear,
-                                                    size: 16,
-                                                    color: Colors.redAccent,
-                                                  ),
-                                                  onPressed: () {
-                                                    _itemsFilePaths
-                                                        .removeAt(index);
-                                                  },
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                      }),
-                                )
-                              : SizedBox(
-                                  height: MediaQuery.of(context).size.height / 2,
-                                  child: Center(
-                                      child:
-                                          Text("Photos_of_products".tr)),
-                                ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 30,)
-                ],
+                ),
               ),
             ),
           ),

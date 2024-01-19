@@ -1,11 +1,8 @@
 import 'package:dog_datting_client/db/AnimalType.dart';
 import 'package:dog_datting_client/utils/breeds.dart';
 
-import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
-
-import 'package:rxdart/rxdart.dart';
 
 class AnimalBreedSelectionPage extends StatefulWidget {
   const AnimalBreedSelectionPage(
@@ -21,7 +18,7 @@ class AnimalBreedSelectionPage extends StatefulWidget {
 class _StateSelectionPageState extends State<AnimalBreedSelectionPage> {
   final TextEditingController _textEditingController = TextEditingController();
   List<String> allBreed = [];
-  BehaviorSubject<List<String>> breeds = BehaviorSubject.seeded([]);
+  var breeds = [].obs;
 
   @override
   void initState() {
@@ -82,28 +79,23 @@ class _StateSelectionPageState extends State<AnimalBreedSelectionPage> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: StreamBuilder<List<String>>(
-            stream: breeds.stream,
-            initialData: const [],
-            builder: (context, snapshot) {
-              return ListView.separated(
-                  shrinkWrap: true,
-                  itemBuilder: (c, i) {
-                    return GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onTap: () {
-                        widget.onSelected(snapshot.data![i]);
-                        Get.back();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(snapshot.data![i]),
-                      ),
-                    );
-                  },
-                  separatorBuilder: (_, __) => const Divider(),
-                  itemCount: snapshot.data!.length);
-            }),
+        child: Obx(() => ListView.separated(
+            shrinkWrap: true,
+            itemBuilder: (c, i) {
+              return GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () {
+                  widget.onSelected(breeds[i]);
+                  Get.back();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(breeds[i]),
+                ),
+              );
+            },
+            separatorBuilder: (_, __) => const Divider(),
+            itemCount: breeds.length)),
       ),
     );
   }

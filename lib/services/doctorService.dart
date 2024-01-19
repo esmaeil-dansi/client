@@ -1,18 +1,18 @@
 import 'package:dog_datting_client/dao/DoctorDao.dart';
 import 'package:dog_datting_client/db/Doctor.dart';
-import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/file_repo.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:dog_datting_client/services/http_service.dart';
-import 'package:dog_datting_client/models/Post.dart' as models;
+import 'package:logger/logger.dart';
 
 class DoctorService {
   final _httpService = GetIt.I.get<HttpService>();
   final _doctorDao = GetIt.I.get<DoctorDao>();
   final _fileRepo = GetIt.I.get<FileRepo>();
   final _accountRepo = GetIt.I.get<AccountRepo>();
+  final _logger = Logger();
 
   Future<void> fetchDoctors() async {
     try {
@@ -21,7 +21,7 @@ class DoctorService {
       );
       _saveDoctors(response.data);
     } catch (e) {
-      print(e.toString());
+      _logger.e(e.toString());
     }
   }
 
@@ -36,26 +36,16 @@ class DoctorService {
         _doctorDao.save(doctor..rate = res.data as int);
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
   }
 
   void _saveDoctors(dynamic data) {
-    List<dynamic> posts = data as List<dynamic>;
-
-    for (var element in posts) {
-      Doctor doctor = Doctor(
-          ownerId: element["ownerId"] as String,
-          name: element["name"] as String,
-          rate: element["rate"] as int,
-          locationDetails: element["locationDetails"] ?? "",
-          location: Location.fromJson(element["location"]),
-          avatarInfo: element["avatarInfo"] as String,
-          description: element["description"] as String);
-      if (element["locationInfo"] != null) {
-        doctor.locationInfo = Location.fromJson(element["locationInfo"]);
+    for (var element in (data as List<dynamic>)) {
+      Doctor? doctor = Doctor.fromJson(element);
+      if (doctor != null) {
+        _doctorDao.save(doctor);
       }
-      _doctorDao.save(doctor);
     }
   }
 
@@ -70,7 +60,7 @@ class DoctorService {
         return doctor..avatarInfo = fileUuid;
       }
     } catch (e) {
-      print(e.toString());
+      _logger.e(e);
     }
     return null;
   }

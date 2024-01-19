@@ -30,10 +30,10 @@ class _ShopPageState extends State<ShopPage> {
     return Scaffold(
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: Padding(
-        padding: const EdgeInsets.all(3.0),
+        padding: const EdgeInsets.only(bottom: 50),
         child: FloatingActionButton(
           backgroundColor: Colors.green,
-          child: const Icon(CupertinoIcons.plus),
+          child: const Icon(Icons.shopping_cart_checkout),
           onPressed: () => Get.to(() => const NewShopPage()),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:dog_datting_client/db/Animal.dart';
+import 'package:dog_datting_client/db/AnimalType.dart';
 import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/User.dart';
@@ -9,23 +10,24 @@ import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:dog_datting_client/repo/post_repo.dart';
-import 'package:dog_datting_client/screen/AboutMePage.dart';
-import 'package:dog_datting_client/screen/AddFriendPage.dart';
-import 'package:dog_datting_client/screen/CircleAvatar.dart';
-import 'package:dog_datting_client/screen/profile/FriendProfilePage.dart';
-import 'package:dog_datting_client/screen/InterestsPage.dart';
-import 'package:dog_datting_client/screen/profile/GalleryPage.dart';
-import 'package:dog_datting_client/screen/profile/NewAnimalFirstPage.dart';
+import 'package:dog_datting_client/screen/about_me_page.dart';
+import 'package:dog_datting_client/screen/add_friend_page.dart';
+import 'package:dog_datting_client/screen/circle_avatar.dart';
+import 'package:dog_datting_client/screen/profile/friend_profile_page.dart';
+import 'package:dog_datting_client/screen/Interests_page.dart';
+import 'package:dog_datting_client/screen/profile/gallery_page.dart';
+import 'package:dog_datting_client/screen/profile/new_animal_first_page.dart';
 import 'package:dog_datting_client/screen/new_post_page.dart';
 import 'package:animate_gradient/animate_gradient.dart';
-import 'package:dog_datting_client/screen/galleryComment.dart';
-import 'package:dog_datting_client/screen/profile/animalProfile/animalprofile.dart';
+import 'package:dog_datting_client/screen/gallery_comment.dart';
+import 'package:dog_datting_client/screen/profile/animalProfile/animal_profile.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
+import 'package:multi_select_flutter/multi_select_flutter.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -443,6 +445,126 @@ class _ProfilePageState extends State<ProfilePage>
                                               showSelectImage();
                                             });
                                       }),
+                                  SizedBox(
+                                    height: 10,
+                                  ),
+                                  Container(
+                                    decoration: BoxDecoration(
+                                        border: Border.all(
+                                            color: Get.theme.primaryColor),
+                                        borderRadius:
+                                            BorderRadius.circular(12)),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: Column(
+                                        children: [
+                                          const SizedBox(
+                                            height: 15,
+                                          ),
+                                          MultiSelectDialogField(
+                                            decoration: BoxDecoration(
+                                                border: Border.all(),
+                                                borderRadius:
+                                                    BorderRadius.circular(8)),
+                                            cancelText: Text("cancel".tr),
+                                            confirmText: Text("ok".tr),
+                                            buttonIcon: const Icon(
+                                                Icons.arrow_drop_down),
+                                            buttonText:
+                                                Text("i_am_certified".tr),
+                                            title: Text("i_am_certified".tr),
+                                            items: AnimalType.values
+                                                .map((e) => MultiSelectItem(
+                                                    e, e.name.toLowerCase()))
+                                                .toList(),
+                                            listType: MultiSelectListType.CHIP,
+                                            onConfirm: (values) {
+                                              // _selectedAnimals = values;
+                                            },
+                                          ),
+                                          const SizedBox(
+                                            height: 10,
+                                          ),
+                                          MultiSelectDialogField(
+                                            decoration: BoxDecoration(
+                                                border: Border.all(),
+                                                borderRadius:
+                                                    BorderRadius.circular(8)),
+                                            cancelText: Text("cancel".tr),
+                                            confirmText: Text("ok".tr),
+                                            buttonIcon: const Icon(
+                                                Icons.arrow_drop_down),
+                                            buttonText:
+                                                Text("i_am_casually".tr),
+                                            title: Text("i_am_casually".tr),
+                                            items: AnimalType.values
+                                                .map((e) => MultiSelectItem(
+                                                    e, e.name.toLowerCase()))
+                                                .toList(),
+                                            listType: MultiSelectListType.CHIP,
+                                            onConfirm: (values) {
+                                              // _selectedAnimals = values;
+                                            },
+                                          ),
+                                          const SizedBox(
+                                            height: 20,
+                                          ),
+                                          InputDecorator(
+                                            decoration: InputDecoration(
+                                                border: OutlineInputBorder(
+                                                  borderSide: const BorderSide(
+                                                      width: 3,
+                                                      color: Colors.red),
+                                                  //<-- SEE HERE
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          5.0),
+                                                ),
+                                                labelText:
+                                                    "for_my_pet_i_look_for".tr),
+                                            child: Column(
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    IconButton(
+                                                        onPressed: () {},
+                                                        icon: Icon(user.male
+                                                            ? Icons.check_box
+                                                            : Icons
+                                                                .check_box_outline_blank)),
+                                                    Text("Male".tr)
+                                                  ],
+                                                ),
+                                                Row(
+                                                  children: [
+                                                    IconButton(
+                                                        onPressed: () {},
+                                                        icon: Icon(user.walk
+                                                            ? Icons.check_box
+                                                            : Icons
+                                                                .check_box_outline_blank)),
+                                                    Text("Walk".tr)
+                                                  ],
+                                                ),
+                                                Row(
+                                                  children: [
+                                                    IconButton(
+                                                        onPressed: () {},
+                                                        icon: Icon(user
+                                                                .playingPartner
+                                                            ? Icons.check_box
+                                                            : Icons
+                                                                .check_box_outline_blank)),
+                                                    Text("playing_partner".tr)
+                                                  ],
+                                                )
+                                              ],
+                                            ),
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                                   _buildSection(
                                       title: "My_friends".tr,
                                       buttonText: "Add_a_friends".tr,

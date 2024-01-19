@@ -22,13 +22,15 @@ class AdminRequestAdapter extends TypeAdapter<AdminRequest> {
       time: fields[2] as int,
       place: fields[3] as Place?,
       shop: fields[4] as Shop?,
+      doctor: fields[5] as Doctor?,
+      type: fields[6] as AdminRequestType,
     );
   }
 
   @override
   void write(BinaryWriter writer, AdminRequest obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -38,7 +40,11 @@ class AdminRequestAdapter extends TypeAdapter<AdminRequest> {
       ..writeByte(3)
       ..write(obj.place)
       ..writeByte(4)
-      ..write(obj.shop);
+      ..write(obj.shop)
+      ..writeByte(5)
+      ..write(obj.doctor)
+      ..writeByte(6)
+      ..write(obj.type);
   }
 
   @override

@@ -5,12 +5,65 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:get/get.dart';
 
+class AttachLocation {
+  LatLng? selectedLocation;
+  final Function(LatLng) onSelected;
+
+  AttachLocation({required this.onSelected, this.selectedLocation});
+
+  void showLocation() => Get.bottomSheet(
+        selectedLocation != null
+            ? location(selectedLocation!)
+            : FutureBuilder<LocationPermission>(
+                future: Geolocator.checkPermission(),
+                builder: (context, havePermission) {
+                  if (havePermission.hasData && havePermission.data != null) {
+                    return FutureBuilder<Position>(
+                      future: Geolocator.getCurrentPosition(),
+                      builder: (c, position) {
+                        if (position.hasData && position.data != null) {
+                          return location(LatLng(position.data!.latitude,
+                              position.data!.longitude));
+                        } else {
+                          return Container(
+                            color: Colors.white70,
+                            child: const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
+                        }
+                      },
+                    );
+                  } else {
+                    return Container(
+                        color: Colors.white70,
+                        child:
+                            const Center(child: CircularProgressIndicator()));
+                  }
+                },
+              ),
+      );
+
+  Widget location(LatLng latLng) => Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Colors.black),
+          borderRadius: BorderRadius.circular(5),
+        ),
+        height: MediaQuery.of(Get.context!).size.height / 2,
+        child: PointToLatLngPage(
+          onSelected: onSelected,
+          latlng: latLng,
+        ),
+      );
+}
+
 class PointToLatLngPage extends StatefulWidget {
-  final Position position;
+  final LatLng latlng;
   final Function(LatLng) onSelected;
 
   const PointToLatLngPage(
-      {Key? key, required this.position, required this.onSelected})
+      {Key? key, required this.latlng, required this.onSelected})
       : super(key: key);
 
   @override
@@ -20,25 +73,23 @@ class PointToLatLngPage extends StatefulWidget {
 }
 
 class PointToLatlngPage extends State<PointToLatLngPage> {
-  late final MapController mapController = MapController();
-  final pointSize = 10.0;
-  final pointY = 100.0;
+  final MapController mapController = MapController();
+  final pointSize = 20.0;
+  final pointY = 150.0;
   late LatLng currentLocation;
   late LatLng pointerLocation;
 
   @override
   void initState() {
     super.initState();
-    currentLocation =
-        LatLng(widget.position.latitude, widget.position.longitude);
+    currentLocation = widget.latlng;
     pointerLocation = currentLocation;
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: theme.colorScheme.surfaceVariant,
+      backgroundColor: Get.theme.colorScheme.surfaceVariant,
       body: ListView(
         shrinkWrap: true,
         children: [
@@ -53,14 +104,9 @@ class PointToLatlngPage extends State<PointToLatLngPage> {
                       updatePoint(null, context);
                     },
                     center: pointerLocation,
-                    // zoom: DEFAULT_ZOOM_LEVEL,
-                    // minZoom: DEFAULT_ZOOM_LEVEL,
                   ),
                   children: [
                     TileLayer(
-                      // tilesContainerBuilder: settings.themeIsDark.value
-                      //     ? darkModeTilesContainerBuilder
-                      //     : null,
                       urlTemplate:
                           'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       subdomains: const ['a', 'b', 'c'],
@@ -77,8 +123,8 @@ class PointToLatlngPage extends State<PointToLatLngPage> {
                                 // borderRadius: BorderRadius.circular(48.0),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: (theme.colorScheme.primary
-                                        .withOpacity(0.7)),
+                                    color: (Get.theme.colorScheme.primary
+                                        .withOpacity(0.9)),
                                     blurRadius: 20.0,
                                   )
                                 ],
@@ -90,7 +136,7 @@ class PointToLatlngPage extends State<PointToLatLngPage> {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(color: Colors.white),
-                                  color: theme.colorScheme.primary,
+                                  color: Get.theme.colorScheme.primary,
                                 ),
                               ),
                             );
@@ -100,10 +146,10 @@ class PointToLatlngPage extends State<PointToLatLngPage> {
                           point: pointerLocation,
                           builder: (_) {
                             return GestureDetector(
-                              child: Icon(
+                              child: const Icon(
                                 Icons.location_pin,
-                                color: Theme.of(context).colorScheme.error,
-                                size: 28,
+                                color: Colors.purpleAccent,
+                                size: 45,
                               ),
                             );
                           },
@@ -121,9 +167,8 @@ class PointToLatlngPage extends State<PointToLatLngPage> {
                       children: [
                         IconButton(
                           onPressed: () {
-                            setState(() {
-                              pointerLocation = currentLocation;
-                            });
+                            pointerLocation = currentLocation;
+                            mapController.move(pointerLocation, 14);
                           },
                           icon: const Icon(
                             Icons.my_location,
@@ -142,8 +187,7 @@ class PointToLatlngPage extends State<PointToLatLngPage> {
                             size: 30,
                           ),
                           onPressed: () {
-                            widget.onSelected(LatLng(pointerLocation.latitude,
-                                pointerLocation.longitude));
+                            widget.onSelected(pointerLocation);
                             Get.back();
                           },
                         ),
@@ -170,69 +214,5 @@ class PointToLatlngPage extends State<PointToLatLngPage> {
 
   double _getPointX(BuildContext context) {
     return MediaQuery.of(context).size.width / 2;
-  }
-}
-
-class AttachLocation {
-  final Function(LatLng) onSelected;
-
-  AttachLocation(this.onSelected);
-
-  void showLocation() {
-    Get.bottomSheet(
-      FutureBuilder<LocationPermission>(
-        future: Geolocator.checkPermission(),
-        builder: (context, havePermission) {
-          if (havePermission.hasData &&
-              havePermission.data != null &&
-              havePermission.data! == LocationPermission.always) {
-            return FutureBuilder<Position>(
-              future: Geolocator.getCurrentPosition(),
-              builder: (c, position) {
-                if (position.hasData && position.data != null) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.black),
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    height: MediaQuery.of(context).size.height / 2,
-                    child: PointToLatLngPage(
-                      onSelected: onSelected,
-                      position: position.data!,
-                    ),
-                  );
-                } else {
-                  return const SizedBox.shrink();
-                }
-              },
-            );
-          } else {
-            const defaultPosition = Position(
-              longitude: 51.338113116657055,
-              latitude: 35.699693143116974,
-              timestamp: null,
-              accuracy: 0.0,
-              altitude: 0.0,
-              heading: 0.0,
-              speed: 0.0,
-              speedAccuracy: 0.0,
-            );
-            return Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black),
-                borderRadius: BorderRadius.circular(5),
-              ),
-              height: MediaQuery.of(context).size.height / 2,
-              child: PointToLatLngPage(
-                position: defaultPosition,
-                onSelected: onSelected,
-              ),
-            );
-          }
-        },
-      ),
-    );
   }
 }

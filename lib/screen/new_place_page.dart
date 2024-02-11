@@ -1,4 +1,3 @@
-
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Place.dart';
 import 'package:dog_datting_client/models/PlaceType.dart';
@@ -6,14 +5,17 @@ import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/place_repo.dart';
 import 'package:dog_datting_client/screen/shared/attach_image_widget.dart';
 import 'package:dog_datting_client/screen/shared/attach_location_widget.dart';
+import 'package:dog_datting_client/screen/shared/res.dart';
 import 'package:get/get.dart';
 import 'package:get/get.dart' as getx;
 import 'package:latlong2/latlong.dart';
 import 'package:get_it/get_it.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
+import 'package:multi_select_flutter/util/multi_select_item.dart';
+import 'package:multi_select_flutter/util/multi_select_list_type.dart';
 
 class NewPlacePage extends StatefulWidget {
   const NewPlacePage({super.key});
@@ -35,7 +37,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
   final _descriptionTextController = TextEditingController();
   final _nameTextController = TextEditingController();
 
-  final _type = PlaceType.ALL.obs;
+  final _type = <PlaceType>[];
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +59,8 @@ class _NewPlacePageState extends State<NewPlacePage> {
                   borderRadius: BorderRadius.circular(20)),
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
@@ -96,37 +99,25 @@ class _NewPlacePageState extends State<NewPlacePage> {
                       const SizedBox(
                         height: 10,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        child: DropdownButtonFormField<PlaceType>(
-                          validator: (c) {
-                            if (c == null) {
-                              return "select_one".tr;
-                            }
-                            return null;
-                          },
-                          decoration: InputDecoration(
-                            labelText: "Accepted".tr,
-                            border: OutlineInputBorder(
-                              borderSide:
-                                  const BorderSide(width: 3, color: Colors.red),
-                              //<-- SEE HERE
-                              borderRadius: BorderRadius.circular(10.0),
-                            ),
-                          ),
+                      MultiSelectDialogField<PlaceType>(
+                          initialValue: [],
+                          decoration: BoxDecoration(
+                              border: Border.all(),
+                              borderRadius: BorderRadius.circular(8)),
+                          cancelText: Text("cancel".tr),
+                          confirmText: Text("ok".tr),
+                          buttonIcon: const Icon(Icons.arrow_drop_down),
+                          buttonText: Text("Accepted".tr),
+                          title: Text("Accepted".tr),
                           items: PlaceType.values
-                              .map((e) => DropdownMenuItem<PlaceType>(
-                                    value: e,
-                                    child: Text(e.name),
-                                  ))
+                              .map((e) =>
+                                  MultiSelectItem(e, e.name.toLowerCase()))
                               .toList(),
-                          onChanged: (value) {
-                            _type.update((val) {
-                              _type.value = value!;
-                            });
-                          },
-                        ),
-                      ),
+                          listType: MultiSelectListType.CHIP,
+                          onConfirm: (values) {
+                            _type.clear();
+                            _type.addAll(values);
+                          }),
                       const SizedBox(
                         height: 10,
                       ),
@@ -136,10 +127,13 @@ class _NewPlacePageState extends State<NewPlacePage> {
                         onSelected: (_) => _location = _,
                       ),
                       const Divider(),
-                      AttachImageWidget(onAttach: (_){
-                        _selectedFilePaths.clear();
-                        _selectedFilePaths.addAll(_);
-                      },multi: true,),
+                      AttachImageWidget(
+                        onAttach: (_) {
+                          _selectedFilePaths.clear();
+                          _selectedFilePaths.addAll(_);
+                        },
+                        multi: true,
+                      ),
                       const Divider(),
                     ],
                   ),
@@ -161,7 +155,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                       _startUploadPost.value = true;
                       Place place = Place(
                           name: _nameTextController.text,
-                          type: _type.value,
+                          type: _type,
                           packetId:
                               DateTime.now().millisecondsSinceEpoch.toString(),
                           owner: _accountRepo.currentUserId,
@@ -172,9 +166,19 @@ class _NewPlacePageState extends State<NewPlacePage> {
                               lon: _location.longitude));
                       var res = await _placeRepo.createNewPlace(place);
                       _startUploadPost.value = false;
-                      if (res) {
+                      if (res == ResultStatus.ADMIN_APPROVAL) {
                         Fluttertoast.showToast(
                             msg: "After approval, it will be published",
+                            toastLength: Toast.LENGTH_SHORT,
+                            gravity: ToastGravity.CENTER,
+                            timeInSecForIosWeb: 1,
+                            backgroundColor: Colors.blueAccent,
+                            textColor: Colors.white,
+                            fontSize: 16.0);
+                        Get.back();
+                      } else if (res == ResultStatus.SUCCESS) {
+                        Fluttertoast.showToast(
+                            msg: "Success",
                             toastLength: Toast.LENGTH_SHORT,
                             gravity: ToastGravity.CENTER,
                             timeInSecForIosWeb: 1,
@@ -211,5 +215,4 @@ class _NewPlacePageState extends State<NewPlacePage> {
       ),
     );
   }
-
 }

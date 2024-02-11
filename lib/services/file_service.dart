@@ -9,7 +9,8 @@ import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 class FileService {
   Future<File> filePath(String fileUuid) async {
-    final path = (await getApplicationDocumentsDirectory()).path;
+    final path =
+        "${(await getApplicationDocumentsDirectory()).path}/DogDatting";
     return File('$path/$fileUuid');
   }
 

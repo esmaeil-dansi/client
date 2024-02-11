@@ -88,19 +88,19 @@ class Animal {
     return AnimalSex.FEMALE;
   }
 
-  static Animal fromJson(dynamic a, String owner) => Animal(
+  static Animal fromJson(dynamic a) => Animal(
       name: a["name"],
       type: AnimalType.values
           .firstWhere((element) => element.name == a["type"] as String),
       birthDay: int.parse(a["birthDay"].toString()),
       breed: a["breed"],
       id: a["id"] as int,
-      owner: owner,
+      owner: a['owner'],
       passed: a["passed"] as bool,
       avatarId: a["avatarId"],
       neutered: a["neutered"] as bool,
       death: int.parse(a["death"].toString()),
-      // lose: a["lose"]!= null? a["lose"] as bool:false,
+      lose: a["lose"] != null ? a["lose"] as bool : false,
       sex: _getGender(a["sex"]),
       uid: a["uid"],
       description: a["description"]);

@@ -13,8 +13,6 @@ class PlaceTypeAdapter extends TypeAdapter<PlaceType> {
   @override
   PlaceType read(BinaryReader reader) {
     switch (reader.readByte()) {
-      case 0:
-        return PlaceType.ALL;
       case 1:
         return PlaceType.DOG;
       case 2:
@@ -24,16 +22,13 @@ class PlaceTypeAdapter extends TypeAdapter<PlaceType> {
       case 4:
         return PlaceType.RABBIT;
       default:
-        return PlaceType.ALL;
+        return PlaceType.DOG;
     }
   }
 
   @override
   void write(BinaryWriter writer, PlaceType obj) {
     switch (obj) {
-      case PlaceType.ALL:
-        writer.writeByte(0);
-        break;
       case PlaceType.DOG:
         writer.writeByte(1);
         break;

@@ -38,7 +38,7 @@ class Place {
   Location? locationInfo;
 
   @HiveField(11)
-  PlaceType type;
+  List<PlaceType> type;
 
   Place(
       {required this.name,
@@ -48,7 +48,7 @@ class Place {
       required this.location,
       required this.fileUuids,
       this.rate = 0,
-      this.type = PlaceType.ALL,
+      this.type = const [],
       this.locationInfo,
       this.description = "",
       this.id = 0});
@@ -59,7 +59,7 @@ class Place {
       "owner": owner,
       "location": location.toJson(),
       "fileUuid": fileUuid,
-      "type": type.name,
+      "type": type.map((e) => e.name).join(","),
       "description": description
     };
     if (locationInfo != null) {
@@ -73,9 +73,13 @@ class Place {
       return Place(
         submitted: true,
         name: data["name"],
-        type: PlaceType.values
-            .where((element) => element.name == data["type"])
-            .first,
+        type: (data["type"]
+            .toString()
+            .split(",")
+            .where((element) => element.isNotEmpty)
+            .map((e) =>
+                PlaceType.values.firstWhere((element) => element.name == e))
+            .toList()),
         description: data["description"],
         fileUuids: _extractFilePath(data["fileUuids"]),
         locationInfo: data["locationInfo"] != null
@@ -84,7 +88,6 @@ class Place {
         owner: data["owner"],
         id: data["id"] as int,
         location: Location.fromJson(data["location"]),
-        // rate: data["rate"] as int,
       );
     } catch (e) {
       print(e);

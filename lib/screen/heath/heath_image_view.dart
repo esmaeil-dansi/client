@@ -36,7 +36,7 @@ class HeathImageView extends StatelessWidget {
             children: fileUuids
                 .map((e) => Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: ImageUi(fileUid: e),
+                      child: ImageUi(fileUid: e,defaultIcon: Icons.add_chart_sharp,),
                     ))
                 .toList(),
           ),

@@ -64,25 +64,31 @@ class _AdvertisementSettingState extends State<AdvertisementSetting> {
                               borderSide:
                                   const BorderSide(width: 3, color: Colors.red),
                               //<-- SEE HERE
-                              borderRadius: BorderRadius.circular(5.0),
+                              borderRadius: BorderRadius.circular(13.0),
                             ),
-                            prefixIcon: IconButton(
-                              icon: const Icon(CupertinoIcons.minus_circle),
-                              onPressed: () {
-                                if (_delay > 1) {
-                                  _delay--;
-                                  _timer.text = _delay.toString();
-                                }
-                              },
+                            prefixIcon: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: IconButton(
+                                icon: const Icon(CupertinoIcons.minus_circle),
+                                onPressed: () {
+                                  if (_delay > 1) {
+                                    _delay--;
+                                    _timer.text = _delay.toString();
+                                  }
+                                },
+                              ),
                             ),
-                            suffixIcon: IconButton(
-                              icon: const Icon(CupertinoIcons.add_circled),
-                              onPressed: () {
-                                if (_delay < 58) {
-                                  _delay++;
-                                  _timer.text = _delay.toString();
-                                }
-                              },
+                            suffixIcon: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: IconButton(
+                                icon: const Icon(CupertinoIcons.add_circled),
+                                onPressed: () {
+                                  if (_delay < 58) {
+                                    _delay++;
+                                    _timer.text = _delay.toString();
+                                  }
+                                },
+                              ),
                             )),
                       ),
                     ),
@@ -90,30 +96,33 @@ class _AdvertisementSettingState extends State<AdvertisementSetting> {
                       height: 40,
                     ),
                     SizedBox(
-                      height: 60,
+                      // height: 60,
                       width: 200,
-                      child: Card(
-                        color: Get.theme.colorScheme.primary,
-                        margin: const EdgeInsets.only(
-                            left: 1, right: 1, bottom: 1),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Card(
+                          color: Get.theme.colorScheme.primary,
+                          margin: const EdgeInsets.only(
+                              left: 1, right: 1, bottom: 1),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5)),
 
-                        child: ListTile(
-                          title: Text(
-                            'show_ads'.tr,
-                            style: const TextStyle(
-                              fontSize: 15,
+                          child: ListTile(
+                            title: Text(
+                              'show_ads'.tr,
+                              style: const TextStyle(
+                                fontSize: 15,
+                              ),
                             ),
-                          ),
-                          trailing: CupertinoSwitch(
-                            activeColor: Get.theme.indicatorColor,
-                            trackColor: Get.theme.highlightColor,
-                            value: _showAd,
-                            onChanged: (value) async {
-                              _showAd = value;
-                              setState(() {});
-                            },
+                            trailing: CupertinoSwitch(
+                              activeColor: Get.theme.indicatorColor,
+                              trackColor: Get.theme.highlightColor,
+                              value: _showAd,
+                              onChanged: (value) async {
+                                _showAd = value;
+                                setState(() {});
+                              },
+                            ),
                           ),
                         ),
                       ),

@@ -67,7 +67,7 @@ import 'package:dog_datting_client/screen/loding_page.dart';
 import 'package:dog_datting_client/services/http_service.dart';
 import 'package:dog_datting_client/services/account_service.dart';
 import 'package:dog_datting_client/services/advertising_service.dart';
-import 'package:dog_datting_client/services/doctorService.dart';
+import 'package:dog_datting_client/services/doctor_service.dart';
 import 'package:dog_datting_client/services/file_service.dart';
 import 'package:dog_datting_client/services/setting_service.dart';
 import 'package:dog_datting_client/services/shop_service.dart';
@@ -96,7 +96,6 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     unawaited(MobileAds.instance.initialize());
-
   } catch (e) {
     logger.e(e);
   }
@@ -116,7 +115,7 @@ void main() async {
       locale: Locale(localeCode ?? 'en'),
       themeMode: Get.isDarkMode ? ThemeMode.dark : ThemeMode.light,
       debugShowCheckedModeBanner: false,
-      home: const LoadingPage()));
+      home: LoadingPage()));
 }
 
 Future<void> setupDI() async {

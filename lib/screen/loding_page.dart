@@ -13,7 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'login_page.dart';
 
 class LoadingPage extends StatefulWidget {
-  const LoadingPage({super.key});
+  bool showLoading;
+
+  LoadingPage({super.key, this.showLoading = true});
 
   @override
   State<LoadingPage> createState() => _LoadingPageState();
@@ -36,18 +38,20 @@ class _LoadingPageState extends State<LoadingPage> {
   @override
   void initState() {
     fetchTheme();
-    super.initState();
-    Timer(const Duration(milliseconds: 400), () async {
+    Timer(Duration(milliseconds: widget.showLoading ? 6000 : 500), () async {
       _animationEnded.add(true);
       var isLogin = await _accountRepo.isLogin();
       if (mounted) {
         Get.off(isLogin ? const ScreenPage() : const LoginPage());
       }
     });
+
+    super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       body: Center(
         child: Lottie.asset('assets/wellcom.json',

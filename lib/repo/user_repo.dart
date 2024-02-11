@@ -35,6 +35,26 @@ class UserRepo {
     }
   }
 
+  Future<void> updateCertified(User user) async {
+    if (await _userService.updateCertified(user)) {
+      _userDao.save(user);
+    }
+  }
+
+  Future<void> updateCasually(User user) async {
+    if (await _userService.updateCasually(user)) {
+      _userDao.save(user);
+    }
+  }
+
+  Future<void> updateLook(User user) async {
+    if (await _userService.updateLook(user)) {
+      _userDao.save(user);
+    }
+  }
+
+  Future<void> sendActivity() => _userService.sendActivity();
+
   Future<void> rejectRequest(AdminRequest adminRequest) async {
     try {
       if (await _userService.rejectRequest(
@@ -178,7 +198,15 @@ class UserRepo {
     }
   }
 
+  Future<void> fetchUser(String userId) async {
+    var user = await _userService.fetchUser(userId);
+    if (user != null) {
+      _userDao.save(user);
+    }
+  }
+
   void fetchProfile(String user) {
+    fetchUser(user);
     fetchGallery(user);
     fetchAnimals(user);
     fetchFriends(user);
@@ -215,9 +243,9 @@ class UserRepo {
   }
 
   Future<void> seenNotification(Notifications notification) async {
-    if (await _userService.seenNotification(notification.id)) {
-      _userDao.saveNotification(notification..isSeen = true);
-    }
+    // if (await _userService.seenNotification(notification.id)) {
+    //   _userDao.saveNotification(notification..isSeen = true);
+    // }
   }
 
   Stream<List<Notifications>?> watchNotification() =>
@@ -300,6 +328,29 @@ class UserRepo {
     user!.info = text;
     if (await _userService.updateMyInfo(user)) {
       _userDao.save(user);
+    }
+  }
+
+  void deleteNotif(Notifications notify) async {
+    if (await _userService.deleteNotif(notify.id)) {
+      _userDao.removeNotification(notify.id);
+    }
+  }
+
+  Future<Animal?> getAnimalById(int animalId) async {
+    try {
+      final a = await _animalDao.getAllById(animalId);
+      if(a != null){
+        return a;
+      }else{
+        var animal = await _userService.getAnimalById(animalId);
+        if(animal !=  null){
+          _animalDao.save(animal);
+          return animal;
+        }
+      }
+    } catch (e) {
+      _logger.e(e.toString());
     }
   }
 }

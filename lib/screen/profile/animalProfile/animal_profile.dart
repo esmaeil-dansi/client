@@ -1,11 +1,9 @@
 import 'dart:math';
-
 import 'package:dog_datting_client/db/Animal.dart';
+import 'package:dog_datting_client/db/AnimalType.dart';
 import 'package:dog_datting_client/db/Gallery.dart';
-import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
-import 'package:dog_datting_client/screen/about_me_page.dart';
 import 'package:dog_datting_client/screen/circle_avatar.dart';
 import 'package:dog_datting_client/screen/heath/dairy_page.dart';
 import 'package:dog_datting_client/screen/heath/deworming_page.dart';
@@ -26,6 +24,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart' as formatter;
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:lottie/lottie.dart';
 import 'package:get/get.dart';
 
@@ -48,7 +47,11 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
 
   late Animation<double> _translateButton;
 
+  final _isLost = false.obs;
+
   final _translateButtonValue = (56.0).obs;
+
+  final _animal = Animal().obs;
 
   late final AnimationController _animationController2 = AnimationController(
     duration: const Duration(milliseconds: 500),
@@ -62,6 +65,8 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
 
   @override
   void initState() {
+    _animal.value = widget.animal;
+    _isLost.value = widget.animal.lose;
     if (widget.animal.id > 0) {
       _animalRepo.fetchHeath(widget.animal.uid);
     }
@@ -143,7 +148,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       child: Directionality(
                         textDirection: TextDirection.rtl,
                         child: FloatingActionButton.extended(
-                            label:  Text("change_profile".tr),
+                            label: Text("change_profile".tr),
                             onPressed: () {
                               _animate();
                               _currIndex.update((val) {
@@ -171,7 +176,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       child: Directionality(
                         textDirection: TextDirection.rtl,
                         child: FloatingActionButton.extended(
-                            label:  Text("Add_photo_to_gallery".tr),
+                            label: Text("Add_photo_to_gallery".tr),
                             onPressed: () {
                               _animate();
                               _currIndex.update((val) {
@@ -220,14 +225,6 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
         controller: _scrollController,
         slivers: <Widget>[
           SliverAppBar(
-              // leading: IconButton(
-              //   icon: const Icon(
-              //     Icons.arrow_back,
-              //   ),
-              //   onPressed: () {
-              //     Get.back();
-              //   },
-              // ),
               pinned: true,
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(0.0),
@@ -254,8 +251,11 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                 IconButton(
                     onPressed: () {
                       Get.to(() => NewAnimalFirstPage(
-                            animal: widget.animal,
-                          ));
+                          animal: widget.animal,
+                          onEdit: (_) {
+                            _animal.value = _;
+                            setState(() {});
+                          }));
                     },
                     icon: const Icon(
                       Icons.edit,
@@ -276,7 +276,9 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
               flexibleSpace: Obx(() => offset > 240
                   ? FlexibleSpaceBar(
                       title: Text(
-                        widget.animal.name ?? "",
+                        getAnimalType(_animal.value.type) +
+                            "\t" +
+                            _animal.value.name,
                         textScaleFactor: 1,
                         style: Get.theme.textTheme.bodyLarge,
                       ),
@@ -310,7 +312,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                           width: max(120 - offset.value, 150),
                                           height: max(125 - offset.value, 200),
                                           child: Avatar(
-                                            widget.animal.avatarId,
+                                            _animal.value.avatarId,
                                             r: 60,
                                           )),
                                     ),
@@ -324,7 +326,8 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       centerTitle: true,
                     ))),
           SliverToBoxAdapter(
-            child: Container(
+              child: Obx(
+            () => Container(
                 color: Get.theme.colorScheme.background,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -348,7 +351,9 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                               child: Align(
                                 alignment: Alignment.topLeft,
                                 child: Text(
-                                  widget.animal.name,
+                                  getAnimalType(_animal.value.type) +
+                                      "\t" +
+                                      _animal.value.name,
                                   style: const TextStyle(
                                       fontSize: 20,
                                       fontStyle: FontStyle.italic,
@@ -366,7 +371,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),
                               ),
-                              child: Text(widget.animal.description),
+                              child: Text(_animal.value.description),
                             ),
                             const SizedBox(
                               height: 10,
@@ -378,7 +383,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),
                               ),
-                              child: Text(widget.animal.breed),
+                              child: Text(_animal.value.breed),
                             ),
                             const SizedBox(
                               height: 10,
@@ -390,7 +395,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                   borderRadius: BorderRadius.circular(10.0),
                                 ),
                               ),
-                              child: Text(widget.animal.sex.name.toLowerCase()),
+                              child: Text(_animal.value.sex.name.toLowerCase()),
                             ),
                             const SizedBox(
                               height: 10,
@@ -404,8 +409,70 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                               ),
                               child: Text(formatter.DateFormat('yyyy-MM-dd')
                                   .format(DateTime.fromMillisecondsSinceEpoch(
-                                      widget.animal.birthDay))),
+                                      _animal.value.birthDay))),
                             ),
+                            const SizedBox(
+                              height: 10,
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Get.theme.focusColor,
+                                border: Border.all(color: Get.theme.cardColor),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(_isLost.value
+                                        ? "lost".tr
+                                        : "declaring_the_animal_missing".tr),
+                                    if (_isLost.isFalse)
+                                      GestureDetector(
+                                        onTap: () {
+                                          Fluttertoast.showToast(
+                                              msg: "animal_lost_toast".tr,
+                                              toastLength: Toast.LENGTH_LONG,
+                                              gravity: ToastGravity.CENTER,
+                                              timeInSecForIosWeb: 1,
+                                              backgroundColor: Colors.red,
+                                              textColor: Colors.blue,
+                                              fontSize: 18.0);
+                                          _isLost.value = !_isLost.value;
+                                          _animal.value.lose = _isLost.value;
+                                          _userRepo.editAnimal(_animal.value);
+                                        },
+                                        child: Container(
+                                          width: 45,
+                                          height: 45,
+                                          decoration: BoxDecoration(
+                                              color: Colors.cyan,
+                                              borderRadius:
+                                                  BorderRadius.circular(50)),
+                                          child: const Padding(
+                                            padding: EdgeInsets.all(6.0),
+                                            child: Icon(
+                                              CupertinoIcons.speaker_3_fill,
+                                              color: Colors.red,
+                                              size: 23,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    else
+                                      Switch(
+                                          value: _isLost.value,
+                                          onChanged: (_) {
+                                            _isLost.value = !_isLost.value;
+                                            _animal.value.lose = _isLost.value;
+                                            _userRepo.editAnimal(_animal.value);
+                                          })
+                                  ],
+                                ),
+                              ),
+                            )
                           ],
                         ),
                       ),
@@ -416,7 +483,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                     Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: StreamBuilder<List<Gallery>?>(
-                          stream: _userRepo.watchGallery(widget.animal.uid),
+                          stream: _userRepo.watchGallery(_animal.value.uid),
                           builder: (context, snapshot) {
                             return _buildSection(
                                 title: "Gallery".tr,
@@ -444,7 +511,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                           borderRadius:
                                               BorderRadius.circular(10),
                                         ),
-                                        child:  Center(
+                                        child: Center(
                                             child: Text(
                                           "gallery_is_empty".tr,
                                         )),
@@ -459,7 +526,8 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       padding: const EdgeInsets.all(8.0),
                       child: InputDecorator(
                         decoration: InputDecoration(
-                            labelText: 'heath_records'.tr+'\t ${widget.animal.name}',
+                            labelText:
+                                'heath_records'.tr + '\t ${_animal.value.name}',
                             labelStyle: TextStyle(fontSize: 20)),
                         child: Padding(
                           padding: const EdgeInsets.only(top: 12),
@@ -481,10 +549,10 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                     "Food".tr, FoodPage(widget.animal)),
                                 _buildHeathItem("Disease_patterns".tr,
                                     DiseasePatternPage(widget.animal)),
-                                _buildHeathItem(
-                                    "Vet_Visit".tr, VetVisitsPage(widget.animal)),
-                                _buildHeathItem(
-                                    "Deworming".tr, DewormingPage(widget.animal)),
+                                _buildHeathItem("Vet_Visit".tr,
+                                    VetVisitsPage(widget.animal)),
+                                _buildHeathItem("Deworming".tr,
+                                    DewormingPage(widget.animal)),
                                 _buildHeathItem("Tick_protection".tr,
                                     TickProtectionPage(widget.animal)),
                                 _buildHeathItem(
@@ -495,7 +563,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                     ),
                   ],
                 )),
-          ),
+          )),
         ],
       ),
     );
@@ -627,6 +695,8 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                   borderRadius: BorderRadius.circular(5),
                   child: ImageUi(
                     fileUid: gallery.fileInfo,
+                    defaultIcon:
+                        const IconData(0xe4a1, fontFamily: 'MaterialIcons'),
                   )),
               if (gallery.id == 0)
                 const Center(
@@ -644,5 +714,18 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
     var m = y.floor();
 
     return "${y.round()}\t year.tr $m\t month";
+  }
+
+  String getAnimalType(AnimalType type) {
+    switch (type) {
+      case AnimalType.CAT:
+        return '🐱';
+      case AnimalType.DOG:
+        return '🐶';
+      case AnimalType.HORSE:
+        return '🐴';
+      case AnimalType.RABBIT:
+        return '🐇';
+    }
   }
 }

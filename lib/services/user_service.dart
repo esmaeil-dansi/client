@@ -1,19 +1,16 @@
 import 'dart:convert';
-import 'dart:ui';
 
 import 'package:dog_datting_client/dao/StoryDao.dart';
 import 'package:dog_datting_client/db/AdminRequest.dart';
-import 'package:dog_datting_client/db/Advertising.dart';
 import 'package:dog_datting_client/db/Animal.dart';
-import 'package:dog_datting_client/db/AnimalSex.dart';
-import 'package:dog_datting_client/db/AnimalType.dart';
 import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/db/Notifications.dart';
-import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/Story.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/models/Heath.dart';
-import 'package:dog_datting_client/models/Location.dart' as m;
+import 'package:dog_datting_client/models/updateLookModel.dart';
+import 'package:dog_datting_client/models/user_search_req.dart';
+import 'package:dog_datting_client/models/user_search_res.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:dog_datting_client/services/http_service.dart';
@@ -25,6 +22,7 @@ class UserService {
   final _httpService = GetIt.I.get<HttpService>();
   final _storyDao = GetIt.I.get<StoryDao>();
   final _fileRepo = GetIt.I.get<FileRepo>();
+  final _accountRepo = GetIt.I.get<AccountRepo>();
   final _logger = Logger();
 
   Future<List<AdminRequest>> fetchAdminRequest(String requester) async {
@@ -54,35 +52,26 @@ class UserService {
     return null;
   }
 
-  Future<User?> fetchUserInfo(String userId) async {
-    try {
-      var res = await _httpService.get("/fetchUserInfo/$userId");
-      //todo
-    } catch (e) {
-      _logger.e(e);
-    }
-    return null;
-  }
-
-  Future<List<Animal>?> fetchAnimals(String owner) async {
+  Future<List<Animal>> fetchAnimals(String owner) async {
     try {
       var res = await _httpService.get("/getAnimals/$owner");
       List<Animal> result = [];
       if (res.statusCode == 200) {
         for (var a in (res.data as List<dynamic>)) {
-          result.add(Animal.fromJson(a, owner));
+          result.add(Animal.fromJson(a));
         }
-        return result;
       }
+      return result;
     } catch (e) {
       _logger.e(e);
+      return [];
     }
   }
 
   Future<bool> editAnimal(Animal animal) async {
     try {
-      await _httpService.post("/editAnimal", animal.toJson());
-      return true;
+      var res = await _httpService.post("/editAnimal", animal.toJson());
+      return res.statusCode == 200;
     } catch (e) {
       _logger.e(e);
     }
@@ -167,14 +156,15 @@ class UserService {
 
   Future<Animal?> addNewAnimal(Animal animal) async {
     try {
+      String? avatarId = "";
       if (animal.avatarId.isNotEmpty) {
-        var avatar = await _fileRepo.uploadFile(animal.avatarId);
-        if (avatar != null) {
-          animal.avatarId = avatar;
-          var res = await _httpService.post("/addNewAnimal", animal.toJson());
-          animal.id = res.data as int;
-          return animal;
-        }
+        avatarId = await _fileRepo.uploadFile(animal.avatarId);
+      }
+      if (avatarId != null) {
+        animal.avatarId = avatarId;
+        var res = await _httpService.post("/addNewAnimal", animal.toJson());
+        animal.id = res.data as int;
+        return animal;
       }
     } catch (e) {
       _logger.e(e);
@@ -211,6 +201,19 @@ class UserService {
     return null;
   }
 
+  Future<User?> fetchUser(String userId) async {
+    try {
+      var res = await _httpService.get("/getUser/$userId");
+      if (res.statusCode == 200) {
+        return User.fromJson(res.data);
+      }
+    } catch (e) {
+      _logger.e(e);
+    }
+
+    return null;
+  }
+
   Future<List<User>?> getAllUser() async {
     try {
       var res = await _httpService.get("/getAllUser");
@@ -218,11 +221,7 @@ class UserService {
         List<User> result = [];
         for (var u in (res.data as List<dynamic>)) {
           if (u["uuid"] != null && u["uuid"].toString().isNotEmpty) {
-            result.add(User(
-                userId: u["uuid"] ?? "",
-                name: u["firstname"] ?? "",
-                info: u["info"] ?? "",
-                interests: (u["interests"] ?? "").split(",")));
+            result.add(User.fromJson(u));
           }
         }
         return result;
@@ -243,8 +242,6 @@ class UserService {
     }
     return false;
   }
-
-
 
   Future<List<User>?> getFriend(String user) async {
     try {
@@ -421,13 +418,86 @@ class UserService {
     return [];
   }
 
-  Future<bool> seenNotification(int notificationId) async {
+  Future<void> sendActivity() async {
     try {
-      await _httpService.post("/seenNotification/$notificationId}", "");
-      return true;
+      await _httpService.get("/sendActivity/${_accountRepo.currentUserId}");
     } catch (e) {
       _logger.e(e);
     }
-    return false;
+  }
+
+  Future<List<User>> searchInUsers(UserSearchReq userSearchReq) async {
+    try {
+      List<User> result = [];
+      var res =
+          await _httpService.post("/searchInUsers", userSearchReq.toJson());
+      for (var u in (res.data) as List<dynamic>) {
+        result.add(User.fromJson(u));
+      }
+      return result;
+    } catch (e) {
+      _logger.e(e);
+      return [];
+    }
+  }
+
+  Future<bool> updateCertified(User user) async {
+    try {
+      return ((await _httpService.post("/updateCertified/${user.userId}",
+                  user.certified!.map((e) => e.name).join(',')))
+              .statusCode ==
+          200);
+    } catch (e) {
+      _logger.e(e);
+      return false;
+    }
+  }
+
+  Future<bool> updateCasually(User user) async {
+    try {
+      return ((await _httpService.post("/updateCasually/${user.userId}",
+                  user.casually!.map((e) => e.name).join(',')))
+              .statusCode ==
+          200);
+    } catch (e) {
+      _logger.e(e);
+      return false;
+    }
+  }
+
+  Future<bool> updateLook(User user) async {
+    try {
+      return ((await _httpService.post(
+                  "/updateLook/${user.userId}",
+                  UpdateLookReq(
+                          mate: user.mate,
+                          walk: user.walk,
+                          playingPartner: user.playingPartner)
+                      .toJson()))
+              .statusCode ==
+          200);
+    } catch (e) {
+      _logger.e(e);
+      return false;
+    }
+  }
+
+  Future<bool> deleteNotif(int id) async {
+    try {
+      return ((await _httpService.get("/removeNotification/$id")).statusCode ==
+          200);
+    } catch (e) {
+      return false;
+      _logger.e(e);
+    }
+  }
+
+  Future<Animal?> getAnimalById(int animalId) async {
+    try {
+      var result = await _httpService.get("/getAnimal/$animalId");
+      return Animal.fromJson(result.data);
+    } catch (e) {
+      _logger.e(e);
+    }
   }
 }

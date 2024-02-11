@@ -1,4 +1,5 @@
 import 'package:dog_datting_client/db/Place.dart';
+import 'package:dog_datting_client/models/PlaceType.dart';
 import 'package:dog_datting_client/screen/user_page.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
@@ -20,23 +21,25 @@ class PlaceUi extends StatelessWidget {
   final bool showDelete;
   final bool showAvatar;
 
-
-  PlaceUi(
-      {super.key,
-      required this.place,
-      this.showSendMessage = false,
-      this.showDelete = false,
-      this.showFavorite = true,
-      this.showAvatar = true,});
+  PlaceUi({
+    super.key,
+    required this.place,
+    this.showSendMessage = false,
+    this.showDelete = false,
+    this.showFavorite = true,
+    this.showAvatar = true,
+  });
 
   final _locationUtils = GetIt.I.get<LocationService>();
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 30, bottom: 30, left: 30, right: 30),
+      padding: const EdgeInsets.only(
+        top: 10,
+        bottom: 10,
+      ),
       child: Column(
-        // crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Stack(
             children: [
@@ -50,7 +53,7 @@ class PlaceUi extends StatelessWidget {
                             .map((e) => ImageUi(fileUid: e))
                             .toList(),
                       )
-                    : buildLoader(),
+                    : buildDefaultImage(Icons.house),
               ),
               if (showAvatar)
                 Positioned(
@@ -84,21 +87,6 @@ class PlaceUi extends StatelessWidget {
                         // _postRepo.deletePost(place);
                       },
                     )),
-              // if (showFavorite)
-              //   Padding(
-              //       padding: const EdgeInsets.only(left: 5, top: 5),
-              //       child: IconButton(
-              //         icon: Icon(
-              //           place.isFavorite
-              //               ? Icons.favorite
-              //               : Icons.favorite_border,
-              //           color: place.isFavorite ? Colors.blue : null,
-              //         ),
-              //         onPressed: () {
-              //           place.isFavorite = !place.isFavorite;
-              //           _postDao.save(place);
-              //         },
-              //       )),
             ],
           ),
           Stack(
@@ -106,32 +94,54 @@ class PlaceUi extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 16),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.location_on,
-                      color: Colors.green,
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on,
+                          color: Colors.green,
+                        ),
+                        FutureBuilder<String?>(
+                            future: _locationUtils.getNameOfLocation(
+                                longitude: place.location.lon,
+                                latitude: place.location.lat),
+                            builder: (context, snapshot) {
+                              return Text(
+                                  snapshot.hasData && snapshot.data != null
+                                      ? snapshot.data!
+                                      : "");
+                            }),
+                      ],
                     ),
-                    FutureBuilder<String?>(
-                        future: _locationUtils.getNameOfLocation(
-                            longitude: place.location.lon,
-                            latitude: place.location.lat),
-                        builder: (context, snapshot) {
-                          return Text(snapshot.hasData && snapshot.data != null
-                              ? snapshot.data!
-                              : "");
-                        }),
+                    const SizedBox(
+                      width: 10,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (place.type.contains(PlaceType.DOG))
+                          const Text('🐶'),
+                        if (place.type.contains(PlaceType.CAT))
+                          const Text('🐱'),
+                        if (place.type.contains(PlaceType.HORSE))
+                          const Text('🐴'),
+                        if (place.type.contains(PlaceType.RABBIT))
+                          const Text('🐇'),
+                      ],
+                    )
                   ],
                 ),
               ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 20, left: 10),
-                  child: SizedBox(
-                      width: MediaQuery.of(context).size.width * 2 / 3,
-                      child: Text(
-                        place.description,
-                        overflow: TextOverflow.ellipsis,
-                      )),
-                ),
+              Padding(
+                padding: const EdgeInsets.only(top: 20, left: 10),
+                child: SizedBox(
+                    width: MediaQuery.of(context).size.width * 2 / 3,
+                    child: Text(
+                      place.description,
+                      overflow: TextOverflow.clip,
+                    )),
+              ),
               Align(
                 alignment: Alignment.bottomRight,
                 child: Row(
@@ -153,7 +163,10 @@ class PlaceUi extends StatelessWidget {
                                       TextField(
                                         readOnly: true,
                                         controller: TextEditingController(
-                                            text: place.type.name),
+                                            text: place.type
+                                                .map(
+                                                    (e) => e.name.toLowerCase())
+                                                .join(",")),
                                         decoration: InputDecoration(
                                             labelText: "Accepted".tr),
                                       ),

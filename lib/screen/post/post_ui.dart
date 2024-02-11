@@ -1,7 +1,6 @@
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/post_repo.dart';
-import 'package:dog_datting_client/screen/user_page.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
 import 'package:dog_datting_client/screen/shared/location_info.dart';
@@ -39,7 +38,7 @@ class PostUi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 30, bottom: 30, left: 30, right: 30),
+      padding: const EdgeInsets.only(top: 10, bottom: 30, left: 10, right: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -55,7 +54,8 @@ class PostUi extends StatelessWidget {
                             .map((e) => ImageUi(fileUid: e))
                             .toList(),
                       )
-                    : buildLoader(),
+                    : buildDefaultImage(
+                        const IconData(0xe4a1, fontFamily: 'MaterialIcons')),
               ),
               if (showAvatar)
                 Positioned(
@@ -91,21 +91,19 @@ class PostUi extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: () {
-                    showDialog(
-                        context: context,
-                        builder: (c) => AlertDialog(
-                              actions: [
-                                TextButton(
-                                    onPressed: () {
-                                      Navigator.pop(c);
-                                    },
-                                    child: Text("close".tr))
-                              ],
-                              content: locationInfo(
-                                  context: context,
-                                  location: post.location),
-                            ));
-
+                  showDialog(
+                      context: context,
+                      builder: (c) => AlertDialog(
+                            actions: [
+                              TextButton(
+                                  onPressed: () {
+                                    Navigator.pop(c);
+                                  },
+                                  child: Text("close".tr))
+                            ],
+                            content: locationInfo(
+                                context: context, location: post.location),
+                          ));
                 },
                 child: Row(
                   children: [

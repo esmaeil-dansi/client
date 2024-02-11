@@ -10,5 +10,7 @@ enum NotificationType {
   @HiveField(1)
   WARNING,
   @HiveField(2)
-  LOSE
+  LOSE,
+  @HiveField(3)
+  LOST_ANIMAL
 }

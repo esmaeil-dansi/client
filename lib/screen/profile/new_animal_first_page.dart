@@ -12,7 +12,9 @@ import 'package:get/get.dart';
 class NewAnimalFirstPage extends StatefulWidget {
   Animal? animal;
 
-  NewAnimalFirstPage({super.key, this.animal});
+  Function(Animal)? onEdit;
+
+  NewAnimalFirstPage({super.key, this.animal, this.onEdit});
 
   @override
   State<NewAnimalFirstPage> createState() => _NewAnimalFirstPageState();
@@ -40,20 +42,6 @@ class _NewAnimalFirstPageState extends State<NewAnimalFirstPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        // flexibleSpace: Container(
-        //   decoration: BoxDecoration(
-        //     gradient: LinearGradient(
-        //       begin: const FractionalOffset(0.0, 0.0),
-        //       end: const FractionalOffset(1.0, 1.0),
-        //       colors: <Color>[
-        //         Colors.deepPurple.shade400,
-        //         Colors.blue,
-        //       ],
-        //       stops: const <double>[0.0, 1.0],
-        //       tileMode: TileMode.decal,
-        //     ),
-        //   ),
-        // ),
         title: Text(widget.animal != null ? "Edit".tr : "New_Animal".tr),
       ),
       body: Stack(
@@ -161,7 +149,7 @@ class _NewAnimalFirstPageState extends State<NewAnimalFirstPage> {
                     minimumSize: Size(MediaQuery.of(context).size.width, 55),
                     // backgroundColor: Colors.green
                   ),
-                  child:  Text(
+                  child: Text(
                     "Next".tr,
                     style: TextStyle(fontSize: 20),
                   ),
@@ -176,6 +164,7 @@ class _NewAnimalFirstPageState extends State<NewAnimalFirstPage> {
                       }
                       Get.to(() => NewAnimalSecondPage(
                             isEdit: widget.animal != null,
+                            onEdit: widget.onEdit,
                             animal: widget.animal != null
                                 ? widget.animal!
                                 : Animal(

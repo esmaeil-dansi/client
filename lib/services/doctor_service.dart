@@ -2,6 +2,7 @@ import 'package:dog_datting_client/dao/DoctorDao.dart';
 import 'package:dog_datting_client/db/Doctor.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/file_repo.dart';
+import 'package:dog_datting_client/screen/shared/res.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:dog_datting_client/services/http_service.dart';
@@ -28,8 +29,8 @@ class DoctorService {
   Future<void> rate(int rate, Doctor doctor) async {
     try {
       var res = await _httpService.post("/rateDoctor", {
+        'id': doctor.id,
         'rate': rate,
-        'ownerId': doctor.ownerId,
         'requester': _accountRepo.currentUserId
       });
       if (res.statusCode == 200) {
@@ -49,19 +50,26 @@ class DoctorService {
     }
   }
 
-  Future<Doctor?> postNewDoctor(Doctor doctor) async {
+  Future<ResultStatus> createNewDoctor(Doctor doctor) async {
     try {
       var fileUuid = doctor.avatarInfo.isNotEmpty
           ? await _fileRepo.uploadFile(doctor.avatarInfo)
           : "";
       if (fileUuid != null) {
         doctor.avatarInfo = fileUuid;
-        await _httpService.post("/saveDoctor", doctor.toJson(fileUuid));
-        return doctor..avatarInfo = fileUuid;
+        var res =
+            await _httpService.post("/saveDoctor", doctor.toJson(fileUuid));
+        if (_accountRepo.isAdmin) {
+          _doctorDao.save(doctor
+            ..avatarInfo = fileUuid
+            ..id = (res.data as int));
+          return ResultStatus.SUCCESS;
+        }
+        return ResultStatus.ADMIN_APPROVAL;
       }
     } catch (e) {
       _logger.e(e);
     }
-    return null;
+    return ResultStatus.FAILED;
   }
 }

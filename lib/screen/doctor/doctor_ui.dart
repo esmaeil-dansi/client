@@ -3,7 +3,7 @@ import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/chat_page.dart';
 import 'package:dog_datting_client/screen/circle_avatar.dart';
 import 'package:dog_datting_client/screen/shared/location_info.dart';
-import 'package:dog_datting_client/services/doctorService.dart';
+import 'package:dog_datting_client/services/doctor_service.dart';
 import 'package:dog_datting_client/services/location_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -24,169 +24,162 @@ class DoctorUi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // if (!shoeRate) {
-    //   return buildColumn(doctor, context);
-    // }
     return GestureDetector(
       onTap: () => buildShowDialog(context, doctor),
       child: Padding(
-        padding: const EdgeInsets.all(10.0),
-        child: Center(
-          child: Container(
-            height: 120,
-            decoration: BoxDecoration(
-              border: Border.all(width: 1, color: Get.theme.primaryColor),
-              borderRadius: BorderRadius.circular(15), //<-- SEE HERE
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Avatar(
-                        doctor.avatarInfo,
-                        r: 50,
-                        isAvatar: false,
-                      ),
-                    ),
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 7),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                doctor.name,
-                                style: const TextStyle(
-                                    fontSize: 23,
-                                    overflow: TextOverflow.ellipsis),
-                              ),
-                              Text(
-                                doctor.description,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            IconButton(
-                                onPressed: () {
-                                  Get.to(
-                                      () => ChatPage(chatId: doctor.ownerId));
-                                },
-                                icon: const Icon(CupertinoIcons.chat_bubble)),
-                            IconButton(
-                                onPressed: () {
-                                  buildShowDialog(context, doctor);
-                                },
-                                icon: const Icon(CupertinoIcons.info)),
-                          ],
-                        )
-                      ],
-                    ),
-                  ],
-                ),
-                if (shoeRate)
-                  GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTap: () {
-                      if (!_accountRepo.isCurrentUser(doctor.ownerId)) {
-                        showDialog(
-                            context: context,
-                            builder: (c) {
-                              return AlertDialog(
-                                actions: [
-                                  TextButton(
-                                    onPressed: () {
-                                      _rate.value = 0;
-                                      Navigator.pop(c);
-                                    },
-                                    child: Text("close".tr),
-                                  ),
-                                  Obx(() => _rate.value != 0
-                                      ? TextButton(
-                                          onPressed: () async {
-                                            await _doctorService.rate(
-                                                _rate.value, doctor);
-                                            if (c.mounted) {
-                                              Navigator.pop(c);
-                                            }
-
-                                            _rate.value = 0;
-                                          },
-                                          child: Text("submit".tr))
-                                      : const SizedBox.shrink())
-                                ],
-                                content: SizedBox(
-                                  height:
-                                      MediaQuery.of(context).size.height / 4,
-                                  child: Column(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Avatar(
-                                        doctor.avatarInfo,
-                                        isAvatar: false,
-                                      ),
-                                      Obx(
-                                        () => RatingBarIndicator(
-                                          rating: _rate.value.toDouble(),
-                                          itemBuilder: (context, index) =>
-                                              Padding(
-                                            padding: const EdgeInsets.only(
-                                                left: 6, right: 6),
-                                            child: GestureDetector(
-                                              onTap: () {
-                                                _rate.update((val) {
-                                                  _rate.value = index + 1;
-                                                });
-                                              },
-                                              child: const Icon(
-                                                Icons.star,
-                                                color: Colors.amber,
-                                              ),
-                                            ),
-                                          ),
-                                          itemCount: 5,
-                                          itemSize: 40.0,
-                                          direction: Axis.horizontal,
-                                        ),
-                                      )
-                                    ],
-                                  ),
-                                ),
-                              );
-                            });
-                      }
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 10, top: 2),
-                      child: RatingBarIndicator(
-                        rating: double.parse(doctor.rate.toString()),
-                        itemBuilder: (context, index) => const Icon(
-                          Icons.star,
-                          color: Colors.amber,
-                        ),
-                        itemCount: 5,
-                        itemSize: 20.0,
-                        direction: Axis.vertical,
-                      ),
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Container(
+          height: 120,
+          decoration: BoxDecoration(
+            border: Border.all(width: 1, color: Get.theme.primaryColor),
+            borderRadius: BorderRadius.circular(10), //<-- SEE HERE
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Avatar(
+                      doctor.avatarInfo,
+                      r: 50,
+                      isAvatar: false,
                     ),
                   ),
-              ],
-            ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 7),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              doctor.name,
+                              style: const TextStyle(
+                                  fontSize: 23,
+                                  overflow: TextOverflow.ellipsis),
+                            ),
+                            Text(
+                              doctor.description,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          IconButton(
+                              onPressed: () {
+                                Get.to(() => ChatPage(chatId: doctor.ownerId));
+                              },
+                              icon: const Icon(CupertinoIcons.chat_bubble)),
+                          IconButton(
+                              onPressed: () {
+                                buildShowDialog(context, doctor);
+                              },
+                              icon: const Icon(CupertinoIcons.info)),
+                        ],
+                      )
+                    ],
+                  ),
+                ],
+              ),
+              if (shoeRate)
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () {
+                    if (!_accountRepo.isCurrentUser(doctor.ownerId)) {
+                      showDialog(
+                          context: context,
+                          builder: (c) {
+                            return AlertDialog(
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    _rate.value = 0;
+                                    Navigator.pop(c);
+                                  },
+                                  child: Text("close".tr),
+                                ),
+                                Obx(() => _rate.value != 0
+                                    ? TextButton(
+                                        onPressed: () async {
+                                          await _doctorService.rate(
+                                              _rate.value, doctor);
+                                          if (c.mounted) {
+                                            Navigator.pop(c);
+                                          }
+
+                                          _rate.value = 0;
+                                        },
+                                        child: Text("submit".tr))
+                                    : const SizedBox.shrink())
+                              ],
+                              content: SizedBox(
+                                height: MediaQuery.of(context).size.height / 4,
+                                child: Column(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Avatar(
+                                      doctor.avatarInfo,
+                                      isAvatar: false,
+                                    ),
+                                    Obx(
+                                      () => RatingBarIndicator(
+                                        rating: _rate.value.toDouble(),
+                                        itemBuilder: (context, index) =>
+                                            Padding(
+                                          padding: const EdgeInsets.only(
+                                              left: 6, right: 6),
+                                          child: GestureDetector(
+                                            onTap: () {
+                                              _rate.update((val) {
+                                                _rate.value = index + 1;
+                                              });
+                                            },
+                                            child: const Icon(
+                                              Icons.star,
+                                              color: Colors.amber,
+                                            ),
+                                          ),
+                                        ),
+                                        itemCount: 5,
+                                        itemSize: 40.0,
+                                        direction: Axis.horizontal,
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ),
+                            );
+                          });
+                    }
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 10, top: 2),
+                    child: RatingBarIndicator(
+                      rating: double.parse(doctor.rate.toString()),
+                      itemBuilder: (context, index) => const Icon(
+                        Icons.star,
+                        color: Colors.amber,
+                      ),
+                      itemCount: 5,
+                      itemSize: 20.0,
+                      direction: Axis.vertical,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),

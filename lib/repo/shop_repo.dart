@@ -1,21 +1,36 @@
 import 'package:dog_datting_client/dao/ShopDao.dart';
 import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/db/ShopItem.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/screen/shared/res.dart';
 import 'package:dog_datting_client/services/shop_service.dart';
 import 'package:get_it/get_it.dart';
 
 class ShopRepo {
   final _shopService = GetIt.I.get<ShopService>();
   final _shopDao = GetIt.I.get<ShopDao>();
+  final _accountRepo = GetIt.I.get<AccountRepo>();
 
-  Future<bool> createShop(Shop shop) => _shopService.createShop(shop);
+  Future<ResultStatus> createShop(Shop shop) async {
+    var res = await _shopService.createShop(shop);
+    if (res != null) {
+      if (_accountRepo.isAdmin) {
+        shop.id = res;
+        _shopDao.save(shop);
+        return ResultStatus.SUCCESS;
+      } else {
+        return ResultStatus.ADMIN_APPROVAL;
+      }
+    }
+    return ResultStatus.FAILED;
+  }
 
-  Future<void> deleteShop(Shop shop)async  {
-               try{
-                 if(await _shopService.deleteShop(shop.id!)){
-                     _shopDao.deleteShop(shop.id!);
-                 }
-               } catch(e){}
+  Future<void> deleteShop(Shop shop) async {
+    try {
+      if (await _shopService.deleteShop(shop.id!)) {
+        _shopDao.deleteShop(shop.id!);
+      }
+    } catch (e) {}
   }
 
   Future<void> deleteShopItem(String shopId, int id) async {

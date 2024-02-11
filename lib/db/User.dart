@@ -28,7 +28,7 @@ class User {
   String username;
 
   @HiveField(8)
-  bool male;
+  bool mate;
 
   @HiveField(9)
   bool walk;
@@ -46,7 +46,7 @@ class User {
       {required this.userId,
       this.name,
       this.username = "",
-      this.male = false,
+      this.mate = false,
       this.casually,
       this.certified,
       this.walk = false,
@@ -63,7 +63,7 @@ class User {
           List<String>? interests,
           String? info,
           bool? walk,
-          bool? male,
+          bool? mate,
           bool? playingPartner,
           List<AnimalType>? casually,
           List<AnimalType>? certified,
@@ -71,7 +71,7 @@ class User {
           int? lastUpdateTime}) =>
       User(
           userId: userId,
-          male: male ?? this.male,
+          mate: mate ?? this.mate,
           walk: walk ?? this.walk,
           playingPartner: playingPartner ?? this.playingPartner,
           casually: casually ?? this.casually,
@@ -82,4 +82,27 @@ class User {
           myFriend: myFriend ?? this.myFriend,
           interests: interests ?? this.interests,
           lastUpdateTime: lastUpdateTime ?? this.lastUpdateTime);
+
+  factory User.fromJson(dynamic u) => User(
+      userId: u["uuid"] ?? "",
+      username: u["username"] ?? "",
+      name: u["firstname"] ?? "",
+      info: u["info"] ?? "",
+      mate: u["mate"],
+      walk: u["walk"],
+      playingPartner: u["playingPartner"],
+      certified: (u["certified"] ?? '')
+          .toString()
+          .split(",")
+          .map((e) => convertType(e))
+          .toList(),
+      casually: (u["casually"] ?? '')
+          .toString()
+          .split(",")
+          .map((e) => convertType(e))
+          .toList(),
+      interests: (u["interests"] ?? "").split(","));
+
+  static AnimalType convertType(String type) =>
+      AnimalType.values.firstWhere((element) => element.name == type);
 }

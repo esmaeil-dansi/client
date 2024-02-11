@@ -1,13 +1,11 @@
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
-import 'package:dog_datting_client/repo/user_repo.dart';
-
-import 'package:dog_datting_client/repo/post_repo.dart';
 import 'package:dog_datting_client/screen/new_post_page.dart';
 import 'package:dog_datting_client/screen/post/post_ui.dart';
 import 'package:dog_datting_client/services/advertising_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -21,12 +19,12 @@ class PostsPage extends StatefulWidget {
 
 class _PostsPageState extends State<PostsPage> {
   final _postDao = GetIt.I.get<PostDao>();
-  final _userRepo = GetIt.I.get<UserRepo>();
   final _advertisingService = GetIt.I.get<AdvertisingService>();
   final _textController = TextEditingController();
   final List<Post> _filteredPosts = <Post>[].obs;
   final List<Post> _posts = <Post>[];
-  final _filterByInterests = false.obs;
+  final _fabIsVisible = true.obs;
+  ScrollController controller = ScrollController();
 
   @override
   void initState() {
@@ -47,23 +45,10 @@ class _PostsPageState extends State<PostsPage> {
             .addAll(_posts.where((element) => element.description.contains(q)));
       }
     });
-    _filterByInterests.listen((p0) async {
-      if (p0) {
-        var u = await _userRepo.getCurrentUser();
-        if (u != null && u.interests != null && u.interests!.isNotEmpty) {
-          var res = <Post>[];
-          _filteredPosts.clear();
-          for (var element in u.interests!) {
-            res.addAll(_posts.where(
-                (p) => p.topics.map((e) => e.trim()).contains(element.trim())));
-          }
-          _filteredPosts.addAll(res);
-        }
-      } else {
-        _filteredPosts.clear();
-        _filteredPosts.addAll(_posts);
-      }
-    });
+
+    controller.addListener(() => _fabIsVisible.value =
+        controller.position.userScrollDirection == ScrollDirection.forward);
+
     super.initState();
   }
 
@@ -77,70 +62,57 @@ class _PostsPageState extends State<PostsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        floatingActionButton: Padding(
-          padding: const EdgeInsets.only(bottom: 50),
-          child: FloatingActionButton(
-              backgroundColor: Colors.green,
-              child: const Icon(Icons.add),
-              onPressed: () {
-                Get.to(() => const NewPostPage(), transition: Transition.size);
-              }),
+        floatingActionButton: AnimatedOpacity(
+          duration: const Duration(milliseconds: 100),
+          opacity: _fabIsVisible.value ? 1 : 0,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 50),
+            child: FloatingActionButton(
+                backgroundColor: Colors.green,
+                child: const Icon(Icons.add),
+                onPressed: () {
+                  Get.to(() => const NewPostPage(),
+                      transition: Transition.size);
+                }),
+          ),
         ),
         body: Stack(
           children: [
-            Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: TextFormField(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: Column(
+                children: [
+                  TextFormField(
                       controller: _textController,
                       decoration: InputDecoration(
-                          label: Text("search".tr),
-                          border: OutlineInputBorder(
-                            borderSide:
-                                const BorderSide(width: 3, color: Colors.red),
-                            //<-- SEE HERE
-                            borderRadius: BorderRadius.circular(50.0),
-                          ),
-                          prefixIcon: const Icon(Icons.search),
-                          suffixIcon: Padding(
-                            padding: const EdgeInsets.only(right: 10),
-                            child: Obx(() => GestureDetector(
-                                  onTap: () {
-                                    _filterByInterests.update((val) {
-                                      _filterByInterests.value =
-                                          !_filterByInterests.value;
-                                    });
-                                  },
-                                  child: Icon(!_filterByInterests.value
-                                      ? Icons.favorite_border
-                                      : Icons.favorite),
-                                )),
-                          )),
-                    ),
-                  ),
-                ),
-                Obx(() => Expanded(
-                      child: ListView.separated(
-                        itemCount: _filteredPosts.length,
-                        itemBuilder: (c, index) => PostUi(
-                          post: _filteredPosts[index],
-                          showSendMessage: true,
+                        label: Text("search".tr),
+                        border: OutlineInputBorder(
+                          borderSide:
+                              const BorderSide(width: 3, color: Colors.red),
+                          //<-- SEE HERE
+                          borderRadius: BorderRadius.circular(50.0),
                         ),
-                        separatorBuilder: (BuildContext context, int index) {
-                          return Divider(
-                            thickness: 4,
-                            height: 3,
-                            color: Get.theme.dividerColor,
-                          );
-                        },
-                      ),
-                    )),
-              ],
+                        prefixIcon: const Icon(Icons.search),
+                      )),
+                  Obx(() => Expanded(
+                        child: ListView.separated(
+                          controller: controller,
+                          itemCount: _filteredPosts.length,
+                          itemBuilder: (c, index) => PostUi(
+                            post: _filteredPosts[index],
+                            showSendMessage: true,
+                          ),
+                          separatorBuilder: (BuildContext context, int index) {
+                            return Divider(
+                              thickness: 4,
+                              height: 3,
+                              color: Get.theme.dividerColor,
+                            );
+                          },
+                        ),
+                      )),
+                ],
+              ),
             ),
             Obx(() => _advertisingService.bannerLoaded.value
                 ? Align(

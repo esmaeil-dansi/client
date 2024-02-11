@@ -4,8 +4,9 @@ import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/shop_repo.dart';
 import 'package:dog_datting_client/screen/shared/attach_image_widget.dart';
+import 'package:dog_datting_client/screen/shared/res.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
@@ -51,7 +52,8 @@ class _NewShopPageState extends State<NewShopPage> {
                     border: Border.all(color: Get.theme.primaryColor),
                     borderRadius: BorderRadius.circular(20)),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
@@ -125,8 +127,8 @@ class _NewShopPageState extends State<NewShopPage> {
                                     child: ClipRRect(
                                         borderRadius: BorderRadius.circular(10),
                                         child: Image(
-                                          image:
-                                              Image.file(File(_path.value)).image,
+                                          image: Image.file(File(_path.value))
+                                              .image,
                                           fit: BoxFit.fill,
                                         )),
                                   ),
@@ -162,11 +164,16 @@ class _NewShopPageState extends State<NewShopPage> {
                                 icon: const Icon(Icons.add_a_photo))),
                       ),
                       const Divider(),
-                      AttachImageWidget(onAttach: (_){
-                        _itemsFilePaths.clear();
-                        _itemsFilePaths.addAll(_);
-                      },multi: true,),
-                      const SizedBox(height: 30,)
+                      AttachImageWidget(
+                        onAttach: (_) {
+                          _itemsFilePaths.clear();
+                          _itemsFilePaths.addAll(_);
+                        },
+                        multi: true,
+                      ),
+                      const SizedBox(
+                        height: 30,
+                      )
                     ],
                   ),
                 ),
@@ -185,7 +192,7 @@ class _NewShopPageState extends State<NewShopPage> {
                         ElevatedButton.styleFrom(backgroundColor: Colors.green),
                     onPressed: () async {
                       _startUploadPost.add(true);
-                      bool result = await _shopRepo.createShop(Shop(
+                      var res = await _shopRepo.createShop(Shop(
                           ownerId: _accountRepo.currentUserId,
                           avatar: _path.value,
                           itemPath: _itemsFilePaths,
@@ -195,9 +202,19 @@ class _NewShopPageState extends State<NewShopPage> {
                           description: _descriptionTextController.text));
 
                       _startUploadPost.add(false);
-                      if (result) {
+                      if (res == ResultStatus.ADMIN_APPROVAL) {
                         Fluttertoast.showToast(
-                            msg: "after_approved".tr,
+                            msg: "After approval, it will be published",
+                            toastLength: Toast.LENGTH_SHORT,
+                            gravity: ToastGravity.CENTER,
+                            timeInSecForIosWeb: 1,
+                            backgroundColor: Colors.blueAccent,
+                            textColor: Colors.white,
+                            fontSize: 16.0);
+                        Get.back();
+                      } else if (res == ResultStatus.SUCCESS) {
+                        Fluttertoast.showToast(
+                            msg: "Success",
                             toastLength: Toast.LENGTH_SHORT,
                             gravity: ToastGravity.CENTER,
                             timeInSecForIosWeb: 1,
@@ -207,7 +224,7 @@ class _NewShopPageState extends State<NewShopPage> {
                         Get.back();
                       } else {
                         Fluttertoast.showToast(
-                            msg: "error_try_again".tr,
+                            msg: "error ! please try later",
                             toastLength: Toast.LENGTH_SHORT,
                             gravity: ToastGravity.CENTER,
                             timeInSecForIosWeb: 1,

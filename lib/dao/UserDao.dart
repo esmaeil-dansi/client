@@ -34,10 +34,12 @@ class UserDao {
 
   Future<void> saveNotification(Notifications notification) async {
     var box = await _openNotifications();
-    await box.delete(notification.id);
-    box.put(
-        notification.id,
-        notification);
+    box.put(notification.id, notification);
+  }
+
+  Future<void> removeNotification(int id) async {
+    var box = await _openNotifications();
+    await box.delete(id);
   }
 
   Stream<List<Notifications>?> watchNotifications() async* {
@@ -71,6 +73,11 @@ class UserDao {
       u = u.copy(
           uid: user.userId,
           name: user.name,
+          casually: user.casually,
+          certified: user.certified,
+          mate: user.mate,
+          walk: user.walk,
+          playingPartner: user.playingPartner,
           info: user.info,
           interests: user.interests,
           lastUpdateTime: user.lastUpdateTime,

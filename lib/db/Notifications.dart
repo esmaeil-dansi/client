@@ -23,11 +23,15 @@ class Notifications {
   @HiveField(6)
   bool isSeen;
 
+  @HiveField(7)
+  int animalId;
+
   Notifications(
       {required this.id,
       required this.postId,
       required this.placeId,
       this.isSeen = false,
+      required this.animalId,
       required this.time,
       required this.type});
 
@@ -36,11 +40,14 @@ class Notifications {
       return Notifications(
         id: data["id"],
         postId: data["postId"] as int,
+        animalId: data["animalId"] != null ? data["animalId"] as int : 0,
         isSeen: data["seen"] as bool,
         time: DateTime.now().millisecondsSinceEpoch,
         placeId: data["placeId"] ?? "",
-        type: NotificationType.values
-            .firstWhere((element) => element.name == data["type"]),
+        type: data["type"] == "LOST_ANIMAL"
+            ? NotificationType.LOST_ANIMAL
+            : NotificationType.values
+                .firstWhere((element) => element.name == data["type"]),
       );
     } catch (e) {
       return null;

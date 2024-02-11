@@ -16,9 +16,13 @@ class PostRepo {
   final _logger = Logger();
 
   Future<void> updating() async {
-    var hasLocationPermission = await _locationService.shareLocation();
-    if (hasLocationPermission) {
+    if (Platform.isWindows) {
       _postService.fetchPosts(0);
+    } else {
+      var hasLocationPermission = await _locationService.shareLocation();
+      if (hasLocationPermission) {
+        _postService.fetchPosts(0);
+      }
     }
   }
 

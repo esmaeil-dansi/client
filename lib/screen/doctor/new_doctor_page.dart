@@ -4,7 +4,8 @@ import 'package:dog_datting_client/db/Doctor.dart';
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/shared/attach_location_widget.dart';
-import 'package:dog_datting_client/services/doctorService.dart';
+import 'package:dog_datting_client/screen/shared/res.dart';
+import 'package:dog_datting_client/services/doctor_service.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -64,7 +65,8 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                                     child: IconButton(
                                       onPressed: () async {
                                         showSelectImageBottomSheet((p0) =>
-                                            _selectedFilePaths..value = p0.first);
+                                            _selectedFilePaths
+                                              ..value = p0.first);
                                       },
                                       icon: const Icon(
                                         Icons.add_a_photo_outlined,
@@ -157,11 +159,21 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                           avatarInfo: _selectedFilePaths.value,
                           locationDetails: _locationInfoController.text,
                           name: _nameTextController.text);
-                      var res = await _doctorService.postNewDoctor(doctor);
+                      var res = await _doctorService.createNewDoctor(doctor);
 
-                      if (res != null) {
+                      if (res == ResultStatus.ADMIN_APPROVAL) {
                         Fluttertoast.showToast(
                             msg: "After approval, it will be published",
+                            toastLength: Toast.LENGTH_SHORT,
+                            gravity: ToastGravity.CENTER,
+                            timeInSecForIosWeb: 1,
+                            backgroundColor: Colors.blueAccent,
+                            textColor: Colors.white,
+                            fontSize: 16.0);
+                        Get.back();
+                      } else if (res == ResultStatus.SUCCESS) {
+                        Fluttertoast.showToast(
+                            msg: "Success",
                             toastLength: Toast.LENGTH_SHORT,
                             gravity: ToastGravity.CENTER,
                             timeInSecForIosWeb: 1,

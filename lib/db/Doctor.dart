@@ -46,21 +46,19 @@ class Doctor {
     required this.location,
   });
 
-  Map<String, dynamic> toJson(String fileUuid) {
-    Map<String, dynamic> res = {
-      'ownerId': ownerId,
-      'name': name,
-      'description': description,
-      'avatarInfo': fileUuid,
-      'locationDetails': locationDetails,
-      'location': location.toJson(),
-    };
-    return res;
-  }
+  Map<String, dynamic> toJson(String fileUuid) => {
+        'ownerId': ownerId,
+        'name': name,
+        'description': description,
+        'avatarInfo': fileUuid,
+        'locationDetails': locationDetails,
+        'location': location.toJson(),
+      };
 
   static Doctor? fromJson(dynamic element) {
     try {
       Doctor doctor = Doctor(
+          id: element["id"] as int,
           ownerId: element["ownerId"] as String,
           name: element["name"] as String,
           rate: element["rate"] as int,

@@ -1,14 +1,17 @@
 import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/db/ShopItem.dart';
+import 'package:dog_datting_client/screen/shared/res.dart';
 import 'package:dog_datting_client/services/http_service.dart';
 import 'package:dog_datting_client/services/file_service.dart';
 import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 class ShopService {
   final _httpService = GetIt.I.get<HttpService>();
   final _fileService = GetIt.I.get<FileService>();
+  final _logger = Logger();
 
-  Future<bool> createShop(Shop shop) async {
+  Future<int?> createShop(Shop shop) async {
     try {
       String fileUuid = "";
       String itemUuid = "";
@@ -21,11 +24,11 @@ class ShopService {
       shop.avatar = fileUuid;
       var response =
           await _httpService.post("/createNewShop", shop.toJson(itemUuid));
-      return response.statusCode == 200;
+      return response.data as int;
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
-    return false;
+    return null;
   }
 
   Future<bool> deleteShopItem(int id) async {

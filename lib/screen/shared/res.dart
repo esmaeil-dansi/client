@@ -1,0 +1,1 @@
+enum ResultStatus { SUCCESS, ADMIN_APPROVAL, FAILED }

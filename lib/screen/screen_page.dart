@@ -44,6 +44,7 @@ class _HomePageState extends State<ScreenPage> {
 
   @override
   void initState() {
+    _userRepo.sendActivity();
     _advertisingService.init();
     _messageRepo.startConnection();
     _pages.addAll([
@@ -93,15 +94,9 @@ class _HomePageState extends State<ScreenPage> {
     super.initState();
   }
 
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: _scaffoldKey,
-      drawer: MainDrawer(_scaffoldKey, () {
-        setState(() {});
-      }),
       appBar: AppBar(
         flexibleSpace: Container(),
         leading: Builder(
@@ -111,7 +106,8 @@ class _HomePageState extends State<ScreenPage> {
               child: Avatar(GetIt.I.get<AccountRepo>().currentUserId),
             ),
             onTap: () {
-              Scaffold.of(c).openDrawer();
+              Get.to(() => const MainDrawer(),
+                  transition: Transition.leftToRight);
             },
           ),
         ),
@@ -148,7 +144,7 @@ class _HomePageState extends State<ScreenPage> {
             } else if (index > 2) {
               _pageController.jumpToPage(index - 1);
             } else {
-              Get.to(() =>  UserSearchPage());
+              Get.to(() => UserSearchPage());
             }
           },
           itemBuilder: ItemBuilder()),

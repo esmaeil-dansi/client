@@ -2,16 +2,19 @@ import 'package:get/get.dart';
 
 class I18N extends Translations {
   @override
-  Map<String, Map<String, String>> get keys => {
+  Map<String, Map<String, String>> get keys =>
+      {
         'en_US': {
           'Advertisement': 'Advertisement',
           'Admin_Requests': 'Admin Requests',
           'Notification': 'Notification',
           'Dark_mode': 'Dark mode',
           'Logout': 'Logout',
+          "my_account": "My account",
           'Language': 'Language',
           'advertisement_setting': "Advertisement Settings",
           'Post': 'Post',
+          'animal_lost_toast': "We send missing message to nearby users",
           'Place': 'Place',
           'Doctor': 'Doctor',
           'new_doctor': 'New doctor',
@@ -20,6 +23,7 @@ class I18N extends Translations {
           'My_Profile': 'My Profile',
           'Version': 'Version',
           'Add_diary': 'Add diary',
+          'declaring_the_animal_missing': "declaring the animal missing",
           'title': 'title',
           'Date': 'Date',
           'Note': 'Note',
@@ -182,8 +186,7 @@ class I18N extends Translations {
           'Open_Profile': 'Open Profile',
           'shop': 'Shop',
           'i_have_a': "I have a",
-          'new_shop': 'New Shop',
-          'i_looking_pet': "I looking pet",
+          'i_looking_pet': "For whom i look for a pet to",
           "after_approved": "After approval, it will be published",
           "error_try_again": "An error occurred. Please try again ",
           'info': 'info',
@@ -195,15 +198,31 @@ class I18N extends Translations {
           'Certified per-sister': 'Certified per-sister',
           'Private non-certified pet-sister':
               'Private non-certified pet-sister',
-          'i_am_certified': "I am certified",
-          'i_am_casually': "I am casually available for",
+          'i_am_a_certified': "I am a certified ... sitter",
+          'i_am_casually': "I am casually available for ... sitting",
           'playing_partner': "Playing partner",
-          'for_my_pet_i_look_for': "For my pet i look for"
+          'for_my_pet_i_look_for': "For my pet i look for",
+          "no_results_found": "No results found.",
+          'submit_feedback': "Submit feedback",
+          'feedback': "Feedback",
+          'give_feedback': "Give feedback",
+          'rate_this_app': 'Rate this app',
+          'terms_of_use': "Terms of use",
+          'privacy_policy': "Privacy policy"
         },
         'de_DE': {
-          'for_my_pet_i_look_for': "Für mein Haustier suche ich",
-          'i_am_certified': "Ich bin zertifiziert",
-          'i_am_casually': "Ich bin gelegentlich verfügbar für",
+          'privacy_policy': "Datenschutzrichtlinie",
+          'terms_of_use': "Nutzungsbedingungen ",
+          'rate_this_app': 'Bewerte diese App',
+          'submit_feedback': "Feedback abgeben",
+          'animal_lost_toast':
+              "Wir senden fehlende Nachrichten an Benutzer in der Nähe",
+          'feedback': "Rückmeldung",
+          'give_feedback': "Feedback geben",
+          "no_results_found": "Keine Ergebnisse gefunden.",
+          'i_looking_pet': "Für wen ich ein Haustier suche",
+          'i_am_a_certified': "Ich bin zertifizierter ... Sitter",
+          'i_am_casually': "Ich bin gelegentlich verfügbar für ... sitzung",
           'playing_partner': "Spielpartner",
           'Mate': "Kumpel",
           'Play': "Spielen",
@@ -369,6 +388,7 @@ class I18N extends Translations {
           'New_photo': "Neues Foto",
           'select_a_name': "Wählen Sie einen Namen",
           'username': "username",
+          "my_account": "Mein Konto",
           'my_posts': "meine Posts",
           'New_Advertisement': 'Neue Werbung',
           'New_doctor': 'Neuer Arzt',
@@ -385,6 +405,7 @@ class I18N extends Translations {
           'send_message': 'Nachricht senden',
           'comment': 'Kommentar',
           'message': 'Nachricht',
+          'declaring_the_animal_missing': "das Tier als vermisst erklären",
           'likes': 'Likes',
           'close': 'schließen',
           'Notifications': 'Benachrichtigungen',
@@ -393,7 +414,6 @@ class I18N extends Translations {
           'open_camera': 'Kamera öffnen',
           'Open_Profile': 'Profil öffnen',
           'shop': "Geschäft",
-          'new_shop': "Neuer Shop",
           "after_approved": "Nach der Genehmigung wird es veröffentlicht",
           "error_try_again":
               "Ein Fehler ist aufgetreten. Bitte versuche es erneut",

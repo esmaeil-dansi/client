@@ -2,10 +2,12 @@ import 'package:dog_datting_client/db/Place.dart';
 import 'package:dog_datting_client/services/http_service.dart';
 import 'package:dog_datting_client/services/file_service.dart';
 import 'package:get_it/get_it.dart';
+import 'package:logger/logger.dart';
 
 class PlaceService {
   final _service = GetIt.I.get<HttpService>();
   final _fileService = GetIt.I.get<FileService>();
+  final _logger = Logger();
 
   Future<List<Place>?> fetchPlaces() async {
     try {
@@ -21,7 +23,7 @@ class PlaceService {
         return result;
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return null;
   }
@@ -38,7 +40,7 @@ class PlaceService {
         return place;
       }
     } catch (e) {
-      print(e);
+      _logger.e(e);
     }
     return null;
   }

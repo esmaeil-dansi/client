@@ -1,11 +1,14 @@
 import 'package:dog_datting_client/dao/PlaceDao.dart';
 import 'package:dog_datting_client/db/Place.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/screen/shared/res.dart';
 import 'package:dog_datting_client/services/place_service.dart';
 import 'package:get_it/get_it.dart';
 
 class PlaceRepo {
   final _placeDao = GetIt.I.get<PlaceDao>();
   final _placeService = GetIt.I.get<PlaceService>();
+  final _accountRepo = GetIt.I.get<AccountRepo>();
 
   Future<void> fetchPlaces() async {
     var res = await _placeService.fetchPlaces();
@@ -18,6 +21,15 @@ class PlaceRepo {
 
   Stream<List<Place>?> watch() => _placeDao.watchAll();
 
-  Future<bool> createNewPlace(Place place) async =>
-      (await _placeService.createNewPlace(place)) != null;
+  Future<ResultStatus> createNewPlace(Place place) async {
+    var res = await _placeService.createNewPlace(place);
+    if (res != null && _accountRepo.isAdmin) {
+      _placeDao.save(res);
+      return ResultStatus.SUCCESS;
+    }
+    if (res != null) {
+      return ResultStatus.SUCCESS;
+    }
+    return ResultStatus.FAILED;
+  }
 }

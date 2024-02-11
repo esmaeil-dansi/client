@@ -33,7 +33,7 @@ class _ChatsPageState extends State<ChatsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title:  Text("Chats".tr),
+        title: Text("Chats".tr),
       ),
       body: Center(
         child: StreamBuilder<List<Chat>>(
@@ -83,21 +83,28 @@ class _ChatsPageState extends State<ChatsPage> {
                                                 chats.data![index].chatId),
                                             builder: (c, n) {
                                               if (n.hasData && n.data != null) {
-                                                return SizedBox(
-                                                  width: 140,
-                                                  height: 20,
+                                                return LimitedBox(
+                                                  maxWidth:
+                                                      MediaQuery.of(context)
+                                                              .size
+                                                              .width /
+                                                          4,
                                                   child: Text(
                                                     n.data!,
                                                     style: const TextStyle(
-                                                      fontSize: 18,
+                                                      fontSize: 17,
                                                     ),
+                                                    overflow: TextOverflow.clip,
                                                   ),
                                                 );
                                               }
                                               return const SizedBox.shrink();
                                             }),
-                                        SizedBox(
-                                          width: 70,
+                                        LimitedBox(
+                                          maxWidth: MediaQuery.of(context)
+                                                  .size
+                                                  .width /
+                                              4,
                                           child: Text(
                                             chats.data![index].lastMessage,
                                             style: TextStyle(
@@ -111,11 +118,14 @@ class _ChatsPageState extends State<ChatsPage> {
                                 ),
                                 Align(
                                   alignment: Alignment.topRight,
-                                  child: Text(DateFormat('MM/dd/yyyy, hh:mm a')
-                                      .format(
-                                          DateTime.fromMillisecondsSinceEpoch(
-                                              chats.data![index].lastTime))
-                                      .toString()),
+                                  child: Text(
+                                    DateFormat('MM/dd/yyyy, hh:mm a')
+                                        .format(
+                                            DateTime.fromMillisecondsSinceEpoch(
+                                                chats.data![index].lastTime))
+                                        .toString(),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ],
                             ),

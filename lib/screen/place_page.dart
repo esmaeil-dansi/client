@@ -5,6 +5,7 @@ import 'package:dog_datting_client/screen/place_ui.dart';
 import 'package:dog_datting_client/screen/new_place_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 
@@ -20,6 +21,8 @@ class _PlacesPageState extends State<PlacesPage> {
   final _textController = TextEditingController();
   final List<Place> _filteredPlaces = <Place>[].obs;
   final List<Place> _places = <Place>[];
+  final _fabIsVisible = true.obs;
+  ScrollController controller = ScrollController();
 
   @override
   void initState() {
@@ -32,15 +35,20 @@ class _PlacesPageState extends State<PlacesPage> {
     });
 
     _textController.addListener(() {
-      var q = _textController.text;
+      var q = _textController.text.toLowerCase();
       _filteredPlaces.clear();
       if (q.isEmpty) {
+        _filteredPlaces.clear();
         _filteredPlaces.addAll(_places);
       } else {
-        _filteredPlaces.addAll(
-            _places.where((element) => element.description.contains(q)));
+        _filteredPlaces.clear();
+        _filteredPlaces.addAll(_places.where((element) =>
+            element.description.toLowerCase().contains(q) ||
+            element.type.map((e) => e.name).join().toLowerCase().contains(q)));
       }
     });
+    controller.addListener(() => _fabIsVisible.value =
+        controller.position.userScrollDirection == ScrollDirection.forward);
     super.initState();
   }
 
@@ -50,75 +58,53 @@ class _PlacesPageState extends State<PlacesPage> {
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         floatingActionButton: Padding(
           padding: const EdgeInsets.only(bottom: 50),
-          child: FloatingActionButton(
-              backgroundColor: Colors.green,
-              child: const Icon(Icons.add_home_work_outlined),
-              onPressed: () {
-                Get.to(() => const NewPlacePage(),
-                    transition: Transition.zoom,
-                    duration: const Duration(milliseconds: 500));
-              }),
+          child: Obx(() => AnimatedOpacity(
+                duration: const Duration(milliseconds: 100),
+                opacity: _fabIsVisible.value ? 1 : 0,
+                child: FloatingActionButton(
+                    backgroundColor: Colors.green,
+                    child: const Icon(Icons.add_home_work_outlined),
+                    onPressed: () {
+                      Get.to(() => const NewPlacePage(),
+                          transition: Transition.zoom,
+                          duration: const Duration(milliseconds: 500));
+                    }),
+              )),
         ),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SizedBox(
-                height: 60,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: TextFormField(
-                    controller: _textController,
-                    decoration: InputDecoration(
-                      label: Text("search".tr),
-                      border: OutlineInputBorder(
-                        borderSide:
-                            const BorderSide(width: 3, color: Colors.red),
-                        //<-- SEE HERE
-                        borderRadius: BorderRadius.circular(20.0),
-                      ),
-                      prefixIcon: const Icon(Icons.search),
-                      // suffix: GestureDetector(
-                      //   onTap: () {
-                      //     // Navigator.push(context, MaterialPageRoute(builder: ));
-                      //   },
-                      //   child: const Row(
-                      //     mainAxisAlignment: MainAxisAlignment.end,
-                      //     children: [
-                      //       SizedBox(
-                      //           height: 30,
-                      //           child: VerticalDivider(
-                      //             color: Colors.blueGrey,
-                      //           )),
-                      //       Icon(
-                      //         CupertinoIcons.location_solid,
-                      //         size: 18,
-                      //       ),
-                      //       Text("2 city"),
-                      //     ],
-                      //   ),
-                      // )
-                    ),
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _textController,
+                decoration: InputDecoration(
+                  label: Text("search".tr),
+                  border: OutlineInputBorder(
+                    borderSide: const BorderSide(width: 3, color: Colors.red),
+                    //<-- SEE HERE
+                    borderRadius: BorderRadius.circular(30.0),
                   ),
+                  prefixIcon: const Icon(Icons.search),
                 ),
               ),
-            ),
-            Obx(() => Expanded(
-                  child: ListView.separated(
-                    itemCount: _filteredPlaces.length,
-                    itemBuilder: (c, index) => PlaceUi(
-                      place: _filteredPlaces[index],
-                      showSendMessage: true,
+              Obx(() => Expanded(
+                    child: ListView.separated(
+                      controller: controller,
+                      itemCount: _filteredPlaces.length,
+                      itemBuilder: (c, index) => PlaceUi(
+                        place: _filteredPlaces[index],
+                        showSendMessage: true,
+                      ),
+                      separatorBuilder: (BuildContext context, int index) {
+                        return const Divider(
+                          height: 3,
+                          thickness: 3,
+                        );
+                      },
                     ),
-                    separatorBuilder: (BuildContext context, int index) {
-                      return const Divider(
-                        height: 3,
-                        thickness: 3,
-                      );
-                    },
-                  ),
-                ))
-          ],
+                  ))
+            ],
+          ),
         ));
   }
 }

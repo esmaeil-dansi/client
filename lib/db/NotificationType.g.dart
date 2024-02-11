@@ -19,6 +19,8 @@ class NotificationTypeAdapter extends TypeAdapter<NotificationType> {
         return NotificationType.WARNING;
       case 2:
         return NotificationType.LOSE;
+      case 3:
+        return NotificationType.LOST_ANIMAL;
       default:
         return NotificationType.NEWS;
     }
@@ -35,6 +37,9 @@ class NotificationTypeAdapter extends TypeAdapter<NotificationType> {
         break;
       case NotificationType.LOSE:
         writer.writeByte(2);
+        break;
+      case NotificationType.LOST_ANIMAL:
+        writer.writeByte(3);
         break;
     }
   }

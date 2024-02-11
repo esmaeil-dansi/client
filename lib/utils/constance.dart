@@ -41,4 +41,4 @@ const ADMIN_REQUEST_TYPE_DB_ID = 41;
 const LOCALE = "locale";
 
 //version
-const VERSION = '1.9.8';
+const VERSION = '2.0.1';

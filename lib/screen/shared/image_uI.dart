@@ -1,23 +1,22 @@
-import 'dart:io';
-
 import 'package:dog_datting_client/repo/file_repo.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:dog_datting_client/screen/shared/loader.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:shimmer/shimmer.dart';
 
 class ImageUi extends StatelessWidget {
   String fileUid;
   double maxWidth;
   double maxHeight;
-
-  final _fileRepo = GetIt.I.get<FileRepo>();
+  IconData defaultIcon;
 
   ImageUi(
       {required this.fileUid,
       this.maxWidth = 300,
       this.maxHeight = 200,
+      this.defaultIcon = Icons.home_outlined,
       super.key});
+
+  final _fileRepo = GetIt.I.get<FileRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -36,21 +35,8 @@ class ImageUi extends StatelessWidget {
                 cacheWidth: maxWidth.toInt(),
               );
             }
-            return Shimmer.fromColors(
-              baseColor: Colors.blueGrey,
-              highlightColor: Colors.blueGrey.shade100,
-              child: Container(
-                decoration: BoxDecoration(
-                    color: Colors.blueGrey,
-                    borderRadius: BorderRadius.circular(5)),
-                width: maxWidth,
-                height: maxHeight,
-                child: SizedBox(
-                  width: maxWidth,
-                  height: maxHeight,
-                ),
-              ),
-            );
+            return buildDefaultImage(defaultIcon,
+                maxWidth: maxWidth, maxHeight: maxHeight);
           }),
     );
   }

@@ -20,7 +20,7 @@ class UserAdapter extends TypeAdapter<User> {
       userId: fields[0] as String,
       name: fields[1] as String?,
       username: fields[7] as String,
-      male: fields[8] as bool,
+      mate: fields[8] as bool,
       casually: (fields[12] as List?)?.cast<AnimalType>(),
       certified: (fields[11] as List?)?.cast<AnimalType>(),
       walk: fields[9] as bool,
@@ -51,7 +51,7 @@ class UserAdapter extends TypeAdapter<User> {
       ..writeByte(7)
       ..write(obj.username)
       ..writeByte(8)
-      ..write(obj.male)
+      ..write(obj.mate)
       ..writeByte(9)
       ..write(obj.walk)
       ..writeByte(10)

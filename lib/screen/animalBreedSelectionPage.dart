@@ -17,8 +17,8 @@ class AnimalBreedSelectionPage extends StatefulWidget {
 
 class _StateSelectionPageState extends State<AnimalBreedSelectionPage> {
   final TextEditingController _textEditingController = TextEditingController();
-  List<String> allBreed = [];
-  var breeds = [].obs;
+  var allBreed = <String>[];
+  var breeds = <String>[].obs;
 
   @override
   void initState() {
@@ -36,13 +36,14 @@ class _StateSelectionPageState extends State<AnimalBreedSelectionPage> {
         allBreed = RabbitBreeds;
         break;
     }
-    breeds.add(allBreed);
+    breeds.addAll(allBreed);
     _textEditingController.addListener(() {
-      String term = _textEditingController.text;
+      String term = _textEditingController.text.toLowerCase();
+      breeds.clear();
       if (term.isEmpty) {
-        breeds.add(allBreed);
+        breeds.addAll(allBreed);
       } else {
-        breeds.add(allBreed
+        breeds.addAll(allBreed
             .where((element) => element.toLowerCase().contains(term))
             .toList());
       }
@@ -54,15 +55,6 @@ class _StateSelectionPageState extends State<AnimalBreedSelectionPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.deepPurple, Colors.purple.shade300],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
         title: TextField(
           controller: _textEditingController,
           style: const TextStyle(color: Colors.white),

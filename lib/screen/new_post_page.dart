@@ -1,4 +1,5 @@
 
+
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
@@ -28,7 +29,7 @@ class _NewPostPageState extends State<NewPostPage> {
   final _postService = GetIt.I.get<PostService>();
   final _locationService = GetIt.I.get<LocationService>();
   final _descriptionTextController = TextEditingController();
-  PostType postType = PostType.SALE;
+  final _postType = PostType.DATING.obs;
 
   @override
   Widget build(BuildContext context) {
@@ -54,33 +55,28 @@ class _NewPostPageState extends State<NewPostPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      DropdownButtonFormField<String>(
+                      DropdownButtonFormField<PostType>(
                         decoration: InputDecoration(
                           labelText: "grouping".tr,
                           border: OutlineInputBorder(
                             borderSide:
-                                const BorderSide(width: 3, color: Colors.red),
+                                const BorderSide(width: 2, color: Colors.red),
                             //<-- SEE HERE
                             borderRadius: BorderRadius.circular(5.0),
                           ),
                         ),
                         items: PostType.values
-                            .map((e) => DropdownMenuItem<String>(
-                                  value: e.name,
+                            .map((e) => DropdownMenuItem<PostType>(
+                                  value: e,
                                   child: Text(e.name.toLowerCase()),
                                 ))
                             .toList(),
                         onChanged: (value) {
-                          postType = PostType.values
-                              .where((element) => element.name == value)
-                              .first;
+                          _postType.value = value!;
                         },
                       ),
                       const SizedBox(
-                        height: 10,
-                      ),
-                      const SizedBox(
-                        height: 10,
+                        height: 20,
                       ),
                       TextField(
                         maxLines: 3,
@@ -100,102 +96,123 @@ class _NewPostPageState extends State<NewPostPage> {
                       const SizedBox(
                         height: 10,
                       ),
-                      InputDecorator(
-                        decoration: InputDecoration(labelText: "Topics".tr),
-                        child: Container(
-                          height: 120,
-                          color: Get.theme.highlightColor,
-                          child: Obx(() => _topics.isNotEmpty
-                              ? GridView.builder(
-                                  gridDelegate:
-                                      const SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    childAspectRatio: 4,
-                                  ),
-                                  itemCount: _topics.length,
-                                  itemBuilder: (c, index) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(left: 2),
-                                      child: TextButton(
-                                        onPressed: () {
-                                          // _to.removeAt(index);
-                                        },
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(1.0),
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              border:
-                                                  Border.all(color: Colors.black),
-                                              borderRadius:
-                                                  BorderRadius.circular(7),
-                                            ),
-                                            child: Padding(
-                                              padding: const EdgeInsets.all(3.0),
-                                              child: Row(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.center,
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  SizedBox(
-                                                    width: 110,
-                                                    child: Text(
-                                                      _topics[index],
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: const TextStyle(
-                                                          fontSize: 14),
+                      Obx(
+                        () => _postType.value == PostType.LOST
+                            ? const SizedBox.shrink()
+                            : InputDecorator(
+                                decoration:
+                                    InputDecoration(labelText: "Topics".tr),
+                                child: Container(
+                                  height: 120,
+                                  color: Get.theme.highlightColor,
+                                  child: Obx(() => _topics.isNotEmpty
+                                      ? GridView.builder(
+                                          gridDelegate:
+                                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount: 2,
+                                            childAspectRatio: 4,
+                                          ),
+                                          itemCount: _topics.length,
+                                          itemBuilder: (c, index) {
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                  left: 2),
+                                              child: TextButton(
+                                                onPressed: () {
+                                                  // _to.removeAt(index);
+                                                },
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.all(1.0),
+                                                  child: Container(
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white,
+                                                      border: Border.all(
+                                                          color: Colors.black),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              7),
+                                                    ),
+                                                    child: Padding(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              3.0),
+                                                      child: Row(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .center,
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                        children: [
+                                                          SizedBox(
+                                                            width: 110,
+                                                            child: Text(
+                                                              _topics[index],
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                              style:
+                                                                  const TextStyle(
+                                                                      fontSize:
+                                                                          14),
+                                                            ),
+                                                          ),
+                                                          GestureDetector(
+                                                              onTap: () {
+                                                                _topics
+                                                                    .removeAt(
+                                                                        index);
+                                                              },
+                                                              child: const Icon(
+                                                                  Icons.close))
+                                                        ],
+                                                      ),
                                                     ),
                                                   ),
-                                                  GestureDetector(
-                                                      onTap: () {
-                                                        _topics.removeAt(index);
-                                                      },
-                                                      child:
-                                                          const Icon(Icons.close))
-                                                ],
+                                                ),
                                               ),
+                                            );
+                                          },
+                                        )
+                                      : Center(
+                                          child: GestureDetector(
+                                            behavior:
+                                                HitTestBehavior.translucent,
+                                            onTap: () {
+                                              Get.to(() => AllTopicsPage(
+                                                    onSubmit: (topics) {
+                                                      _topics.clear();
+                                                      _topics.addAll(topics);
+                                                    },
+                                                  ));
+                                            },
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text("Add_topics_to_post".tr),
+                                                const SizedBox(
+                                                  height: 10,
+                                                ),
+                                                const Icon(
+                                                    CupertinoIcons.add_circled)
+                                              ],
                                             ),
                                           ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                )
-                              : Center(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.translucent,
-                                    onTap: () {
-                                      Get.to(() => AllTopicsPage(
-                                            onSubmit: (topics) {
-                                              _topics.clear();
-                                              _topics.addAll(topics);
-                                            },
-                                          ));
-                                    },
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text("Add_topics_to_post".tr),
-                                        const SizedBox(
-                                          height: 10,
-                                        ),
-                                        const Icon(CupertinoIcons.add_circled)
-                                      ],
-                                    ),
-                                  ),
-                                )),
-                        ),
+                                        )),
+                                ),
+                              ),
                       ),
                       const SizedBox(
                         height: 20,
                       ),
-                      AttachImageWidget(onAttach: (_){
-                        _selectedFilePaths.clear();
-                        _selectedFilePaths.addAll(_);
-                      },multi: true,),
-
+                      AttachImageWidget(
+                        onAttach: (_) {
+                          _selectedFilePaths.clear();
+                          _selectedFilePaths.addAll(_);
+                        },
+                        multi: true,
+                      ),
                       const SizedBox(
                         height: 30,
                       )
@@ -225,7 +242,7 @@ class _NewPostPageState extends State<NewPostPage> {
                       fileUuids: _selectedFilePaths,
                       location: Location(
                           lat: location.latitude, lon: location.longitude),
-                      type: postType,
+                      type: _postType.value,
                     );
                     var res = await _postService.uploadPostToServer(post);
                     _startUploadPost.value = false;

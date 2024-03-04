@@ -62,20 +62,20 @@ class _PostsPageState extends State<PostsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
         floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-        floatingActionButton: AnimatedOpacity(
-          duration: const Duration(milliseconds: 100),
-          opacity: _fabIsVisible.value ? 1 : 0,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 50),
-            child: FloatingActionButton(
-                backgroundColor: Colors.green,
-                child: const Icon(Icons.add),
-                onPressed: () {
-                  Get.to(() => const NewPostPage(),
-                      transition: Transition.size);
-                }),
-          ),
-        ),
+        floatingActionButton: Obx(() => AnimatedOpacity(
+              duration: const Duration(milliseconds: 100),
+              opacity: _fabIsVisible.value ? 1 : 0,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 50),
+                child: FloatingActionButton(
+                    backgroundColor: Colors.green,
+                    child: const Icon(Icons.add),
+                    onPressed: () {
+                      Get.to(() => const NewPostPage(),
+                          transition: Transition.size);
+                    }),
+              ),
+            )),
         body: Stack(
           children: [
             Padding(

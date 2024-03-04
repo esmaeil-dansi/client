@@ -18,6 +18,7 @@ import 'package:dog_datting_client/screen/profile/gallery_page.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/gallery_comment.dart';
 import 'package:dog_datting_client/screen/profile/new_animal_first_page.dart';
+import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
@@ -693,8 +694,8 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
             children: [
               ClipRRect(
                   borderRadius: BorderRadius.circular(5),
-                  child: ImageUi(
-                    fileUid: gallery.fileInfo,
+                  child: FileUi(
+                    gallery.fileInfo,
                     defaultIcon:
                         const IconData(0xe4a1, fontFamily: 'MaterialIcons'),
                   )),

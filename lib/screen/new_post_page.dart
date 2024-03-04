@@ -5,7 +5,7 @@ import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/all_topics_page.dart';
-import 'package:dog_datting_client/screen/shared/attach_image_widget.dart';
+import 'package:dog_datting_client/screen/shared/attach_file_widget.dart';
 import 'package:dog_datting_client/services/location_service.dart';
 import 'package:dog_datting_client/services/post_service.dart';
 import 'package:flutter/cupertino.dart';
@@ -206,7 +206,7 @@ class _NewPostPageState extends State<NewPostPage> {
                       const SizedBox(
                         height: 20,
                       ),
-                      AttachImageWidget(
+                      AttachFileWidget(
                         onAttach: (_) {
                           _selectedFilePaths.clear();
                           _selectedFilePaths.addAll(_);

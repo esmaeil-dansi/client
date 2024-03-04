@@ -12,6 +12,7 @@ import 'package:dog_datting_client/screen/circle_avatar.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/profile/animal_page.dart';
 import 'package:dog_datting_client/screen/profile/gallery_page.dart';
+import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -159,7 +160,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                             topLeft: Radius.circular(30),
                             topRight: Radius.circular(30),
                           ),
-                           color: Get.theme.colorScheme.background,
+                          color: Get.theme.colorScheme.background,
                         ),
                         child: const Center(
                           child: SizedBox(
@@ -274,10 +275,11 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                     width: double.infinity,
                                     decoration: BoxDecoration(
                                       color: Get.theme.highlightColor,
-                                      border: Border.all(color: Get.theme.cardColor),
+                                      border: Border.all(
+                                          color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child:  Center(
+                                    child: Center(
                                         child: Text(
                                       "Not_have_animal".tr,
                                       // style: TextStyle(color: Colors.black26),
@@ -301,13 +303,11 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                       padding: const EdgeInsets.all(8.0),
                                       child: Text(
                                         widget.user.info!,
-
                                       ),
                                     )
-                                  :  Center(
+                                  : Center(
                                       child: Text(
                                       "Description".tr,
-
                                     )),
                             ),
                           ),
@@ -335,15 +335,14 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                           width: double.infinity,
                                           decoration: BoxDecoration(
                                             color: Get.theme.highlightColor,
-                                            border:
-                                                Border.all(color: Get.theme.cardColor),
+                                            border: Border.all(
+                                                color: Get.theme.cardColor),
                                             borderRadius:
                                                 BorderRadius.circular(10),
                                           ),
-                                          child:  Center(
+                                          child: Center(
                                               child: Text(
                                             "gallery_is_empty".tr,
-
                                           )),
                                         ),
                                 );
@@ -354,7 +353,8 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                 ? Container(
                                     decoration: BoxDecoration(
                                       color: Get.theme.highlightColor,
-                                      border: Border.all(color: Get.theme.cardColor),
+                                      border: Border.all(
+                                          color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     child: Padding(
@@ -376,10 +376,11 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                     width: double.infinity,
                                     decoration: BoxDecoration(
                                       color: Get.theme.highlightColor,
-                                      border: Border.all(color: Get.theme.cardColor),
+                                      border: Border.all(
+                                          color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child:  Center(
+                                    child: Center(
                                         child: Text(
                                       "Not_have_interests".tr,
                                     )),
@@ -413,13 +414,13 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                     width: double.infinity,
                                     decoration: BoxDecoration(
                                       color: Get.theme.highlightColor,
-                                      border: Border.all(color: Get.theme.cardColor),
+                                      border: Border.all(
+                                          color: Get.theme.cardColor),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child:  Center(
+                                    child: Center(
                                         child: Text(
                                       "Not_have_a_post".tr,
-
                                     )),
                                   );
                                 }),
@@ -479,7 +480,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
               ),
             ),
             child: ImageUi(
-              fileUid: gallery.fileInfo,
+              filePath: gallery.fileInfo,
             )),
       ),
     );
@@ -501,7 +502,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
           isLoop: true,
           children: post.fileUuids
               .map((e) => ImageUi(
-                    fileUid: e,
+                    filePath: e,
                   ))
               .toList(),
         ),
@@ -560,10 +561,8 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                 fit: StackFit.passthrough,
                 alignment: Alignment.center,
                 children: [
-                  ImageUi(
-                    fileUid: animal.avatarId,
-                    maxHeight: 180,
-                    maxWidth: 230,
+                  FileUi(
+                    animal.avatarId,
                   ),
                   if (animal.id == 0)
                     const Align(

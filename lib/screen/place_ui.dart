@@ -1,5 +1,6 @@
 import 'package:dog_datting_client/db/Place.dart';
 import 'package:dog_datting_client/models/PlaceType.dart';
+import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/user_page.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
@@ -49,9 +50,8 @@ class PlaceUi extends StatelessWidget {
                     ? ImageSlideshow(
                         autoPlayInterval: 0,
                         isLoop: false,
-                        children: place.fileUuids
-                            .map((e) => ImageUi(fileUid: e))
-                            .toList(),
+                        children:
+                            place.fileUuids.map((e) => FileUi(e)).toList(),
                       )
                     : buildDefaultImage(Icons.house),
               ),

@@ -88,7 +88,7 @@ class _AnimalPageState extends State<AnimalPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: ImageUi(
-                      fileUid: widget.animal.avatarId,
+                      filePath: widget.animal.avatarId,
                     ),
                   ),
                 ),

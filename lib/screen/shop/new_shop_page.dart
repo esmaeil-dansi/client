@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/shop_repo.dart';
-import 'package:dog_datting_client/screen/shared/attach_image_widget.dart';
+import 'package:dog_datting_client/screen/shared/attach_file_widget.dart';
 import 'package:dog_datting_client/screen/shared/res.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 
@@ -164,7 +164,7 @@ class _NewShopPageState extends State<NewShopPage> {
                                 icon: const Icon(Icons.add_a_photo))),
                       ),
                       const Divider(),
-                      AttachImageWidget(
+                      AttachFileWidget(
                         onAttach: (_) {
                           _itemsFilePaths.clear();
                           _itemsFilePaths.addAll(_);

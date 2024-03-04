@@ -1,6 +1,6 @@
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/screen_page.dart';
-
+import 'package:dog_datting_client/utils/constance.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -25,7 +25,7 @@ class _LoginPageState extends State<LoginPage> {
     mandatory: true,
     validationErrorMessage: "please accept my privacy",
     text: "accept  my privacy",
-    linkUrl: "https://google.com",
+    linkUrl: PRIVACY_ADDRESS,
     initialValue: false,
   );
 

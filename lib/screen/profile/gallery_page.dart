@@ -45,7 +45,7 @@ class GalleryPage extends StatelessWidget {
           child: Column(
             // alignment: Alignment.center,
             children: [
-              ImageUi(fileUid: gallery.fileInfo),
+              ImageUi(filePath: gallery.fileInfo),
               Center(
                 child: Container(
                   width: MediaQuery.of(context).size.width,

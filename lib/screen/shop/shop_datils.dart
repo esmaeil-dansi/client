@@ -1,4 +1,5 @@
 import 'package:dog_datting_client/db/Shop.dart';
+import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
 import 'package:flutter/material.dart';
@@ -18,8 +19,8 @@ class ShopDetailsPage extends StatelessWidget {
             children: shop.itemPath
                 .map((e) => Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: ImageUi(
-                        fileUid: e,
+                      child: FileUi(
+                        e,
                         defaultIcon: Icons.shopping_cart,
                       ),
                     ))

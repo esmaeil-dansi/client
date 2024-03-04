@@ -5,14 +5,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class AttachImageWidget extends StatelessWidget {
+class AttachFileWidget extends StatelessWidget {
   bool multi;
 
   Function(List<String>) onAttach;
 
   final _selectedFilePaths = <String>[].obs;
 
-  AttachImageWidget({super.key, required this.onAttach, this.multi = false});
+  AttachFileWidget({super.key, required this.onAttach, this.multi = false});
 
   @override
   Widget build(BuildContext context) {

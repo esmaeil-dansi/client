@@ -1,5 +1,5 @@
 import 'package:dog_datting_client/screen/loding_page.dart';
-import 'package:dog_datting_client/screen/screen_page.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:dog_datting_client/screen/select_language_page.dart';
 import 'package:dog_datting_client/utils/constance.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
@@ -208,7 +208,9 @@ class _MainDrawerState extends State<MainDrawer> {
                     ]),
                 SettingsSection(tiles: [
                   SettingsTile.navigation(
-                    onPressed: (_) async {},
+                    onPressed: (_) async {
+                      await launchUrl(Uri.parse(TERMS_ADDRESS));
+                    },
                     leading: const Icon(
                       Icons.checklist_rtl_outlined,
                     ),
@@ -216,10 +218,12 @@ class _MainDrawerState extends State<MainDrawer> {
                       'terms_of_use'.tr,
                       style: const TextStyle(fontSize: 15),
                     ),
-                    // value: Text('English'),
+
                   ),
                   SettingsTile.navigation(
-                    onPressed: (_) async {},
+                    onPressed: (_) async {
+                      await launchUrl(Uri.parse(PRIVACY_ADDRESS));
+                    },
                     leading: const Icon(
                       Icons.local_police_sharp,
                     ),

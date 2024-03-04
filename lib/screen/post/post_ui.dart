@@ -51,7 +51,7 @@ class PostUi extends StatelessWidget {
                         autoPlayInterval: 0,
                         isLoop: false,
                         children: post.fileUuids
-                            .map((e) => ImageUi(fileUid: e))
+                            .map((e) => ImageUi(filePath: e))
                             .toList(),
                       )
                     : buildDefaultImage(

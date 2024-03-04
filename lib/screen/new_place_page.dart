@@ -3,7 +3,7 @@ import 'package:dog_datting_client/db/Place.dart';
 import 'package:dog_datting_client/models/PlaceType.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/place_repo.dart';
-import 'package:dog_datting_client/screen/shared/attach_image_widget.dart';
+import 'package:dog_datting_client/screen/shared/attach_file_widget.dart';
 import 'package:dog_datting_client/screen/shared/attach_location_widget.dart';
 import 'package:dog_datting_client/screen/shared/res.dart';
 import 'package:get/get.dart';
@@ -127,7 +127,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                         onSelected: (_) => _location = _,
                       ),
                       const Divider(),
-                      AttachImageWidget(
+                      AttachFileWidget(
                         onAttach: (_) {
                           _selectedFilePaths.clear();
                           _selectedFilePaths.addAll(_);

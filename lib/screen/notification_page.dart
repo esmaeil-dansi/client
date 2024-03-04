@@ -79,6 +79,10 @@ class _NotificationPageState extends State<NotificationPage> {
                                               if (p.hasData && p.data != null) {
                                                 return Column(
                                                   children: [
+                                                    Text("lost".tr),
+                                                    const SizedBox(
+                                                      height: 8,
+                                                    ),
                                                     buildAnimalUi(p.data!),
                                                     Center(
                                                       child: Padding(

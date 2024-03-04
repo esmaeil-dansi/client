@@ -21,6 +21,7 @@ import 'package:dog_datting_client/screen/new_post_page.dart';
 import 'package:animate_gradient/animate_gradient.dart';
 import 'package:dog_datting_client/screen/gallery_comment.dart';
 import 'package:dog_datting_client/screen/profile/animalProfile/animal_profile.dart';
+import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
@@ -855,7 +856,7 @@ class _ProfilePageState extends State<ProfilePage>
               ClipRRect(
                   borderRadius: BorderRadius.circular(5),
                   child: ImageUi(
-                    fileUid: gallery.fileInfo,
+                    filePath: gallery.fileInfo,
                   )),
               if (gallery.id == 0)
                 const Center(
@@ -884,7 +885,8 @@ class _ProfilePageState extends State<ProfilePage>
             child: ImageSlideshow(
               autoPlayInterval: 0,
               isLoop: false,
-              children: post.fileUuids.map((e) => ImageUi(fileUid: e)).toList(),
+              children:
+                  post.fileUuids.map((e) => ImageUi(filePath: e)).toList(),
             ),
           ),
           Align(
@@ -988,11 +990,9 @@ Widget buildAnimalUi(Animal animal) {
               fit: StackFit.passthrough,
               alignment: Alignment.center,
               children: [
-                ImageUi(
-                  fileUid: animal.avatarId,
+                FileUi(
+                  animal.avatarId,
                   defaultIcon: Icons.pets_outlined,
-                  maxHeight: 180,
-                  maxWidth: 230,
                 ),
                 if (animal.id == 0)
                   const Align(

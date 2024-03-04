@@ -1,3 +1,4 @@
+import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +15,7 @@ class HeathImageView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-         color: Get.theme.colorScheme.background,
+        color: Get.theme.colorScheme.background,
         border: Border.all(color: Colors.black),
         borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(15), topRight: Radius.circular(15)),
@@ -36,7 +37,10 @@ class HeathImageView extends StatelessWidget {
             children: fileUuids
                 .map((e) => Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: ImageUi(fileUid: e,defaultIcon: Icons.add_chart_sharp,),
+                      child: FileUi(
+                        e,
+                        defaultIcon: Icons.add_chart_sharp,
+                      ),
                     ))
                 .toList(),
           ),

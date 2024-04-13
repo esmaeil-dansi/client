@@ -170,7 +170,7 @@ class ItemBuilder extends DelegateBuilder {
         w = Column(
           children: [
             Icon(
-              Icons.post_add_sharp,
+              Icons.window_outlined,
               color: !active ? Get.theme.focusColor : null,
             ),
             Text(

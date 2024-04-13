@@ -22,6 +22,7 @@ class _PlacesPageState extends State<PlacesPage> {
   final List<Place> _filteredPlaces = <Place>[].obs;
   final List<Place> _places = <Place>[];
   final _fabIsVisible = true.obs;
+  final _searchVisible = false.obs;
   ScrollController controller = ScrollController();
 
   @override
@@ -35,21 +36,23 @@ class _PlacesPageState extends State<PlacesPage> {
     });
 
     _textController.addListener(() {
-      var q = _textController.text.toLowerCase();
-      _filteredPlaces.clear();
-      if (q.isEmpty) {
+      _searchVisible.value = _textController.text.isNotEmpty;
+      if (_textController.text.isEmpty) {
         _filteredPlaces.clear();
         _filteredPlaces.addAll(_places);
-      } else {
-        _filteredPlaces.clear();
-        _filteredPlaces.addAll(_places.where((element) =>
-            element.description.toLowerCase().contains(q) ||
-            element.type.map((e) => e.name).join().toLowerCase().contains(q)));
       }
     });
     controller.addListener(() => _fabIsVisible.value =
         controller.position.userScrollDirection == ScrollDirection.forward);
     super.initState();
+  }
+
+  void _search() {
+    var q = _textController.text.toLowerCase();
+    _filteredPlaces.clear();
+    _filteredPlaces.addAll(_places.where((element) =>
+        element.description.toLowerCase().contains(q) ||
+        element.type.map((e) => e.name).join().toLowerCase().contains(q)));
   }
 
   @override
@@ -84,6 +87,13 @@ class _PlacesPageState extends State<PlacesPage> {
                     //<-- SEE HERE
                     borderRadius: BorderRadius.circular(30.0),
                   ),
+                  suffixIcon: Obx(() => _searchVisible.value
+                      ? IconButton(
+                          onPressed: () {
+                            _search();
+                          },
+                          icon: const Icon(Icons.search))
+                      : const SizedBox.shrink()),
                   prefixIcon: const Icon(Icons.search),
                 ),
               ),

@@ -26,7 +26,9 @@ class PlaceDao {
 
   Stream<List<Place>> watchAll() async* {
     var box = await _open();
-    yield box.values.toList();
-    yield* box.watch().map((event) => box.values.toList());
+    yield _sort(box.values.toList());
+    yield* box.watch().map((event) => _sort(box.values.toList()));
   }
+
+  List<Place> _sort(List<Place> li) => li..sort((a, b) => b.id - a.id);
 }

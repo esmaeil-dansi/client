@@ -55,7 +55,7 @@ import 'package:dog_datting_client/db/heath/Weight.dart';
 import 'package:dog_datting_client/models/PlaceType.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/utils/constance.dart';
-import 'package:dog_datting_client/repo/I18N.dart';
+import 'package:dog_datting_client/screen/shared/I18N.dart';
 import 'package:dog_datting_client/repo/place_repo.dart';
 import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';

@@ -4,6 +4,7 @@ class I18N extends Translations {
   @override
   Map<String, Map<String, String>> get keys => {
         'en_US': {
+          'app_name':"Pet Dating",
           'Advertisement': 'Advertisement',
           'Admin_Requests': 'Admin Requests',
           'Notification': 'Notification',
@@ -280,6 +281,7 @@ class I18N extends Translations {
           'food': "Essen",
           'select_one': "Wähle eins",
           'group': "Gruppe",
+          'app_name':"Tier-Date ",
           'name': "Name",
           'Feeding_plan': "Fütterungsplan",
           'one_time': "einmal",

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:video_player/video_player.dart';
+import 'package:chewie/chewie.dart';
 
 class VideoPlayerPage extends StatefulWidget {
   final String filePath;
@@ -21,17 +22,25 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
   }
 
   late VideoPlayerController _controller;
+  late ChewieController _chewieController;
 
   final isInit = false.obs;
 
   @override
   void initState() {
-    super.initState();
     _controller = VideoPlayerController.file(File(widget.filePath))
       ..initialize().then((_) {
+        _chewieController = ChewieController(
+          videoPlayerController: _controller,
+          autoPlay: true,
+          showOptions: false,
+          looping: true,
+
+        );
+
         isInit.value = true;
-        _controller.play();
       });
+    super.initState();
   }
 
   @override
@@ -41,22 +50,12 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
             child: isInit.value
                 ? AspectRatio(
                     aspectRatio: _controller.value.aspectRatio,
-                    child: VideoPlayer(_controller),
+                    child: Chewie(
+                      controller: _chewieController,
+                    ),
                   )
                 : Container(),
           )),
-      // floatingActionButton: FloatingActionButton(
-      //   onPressed: () {
-      //     setState(() {
-      //       _controller.value.isPlaying
-      //           ? _controller.pause()
-      //           : _controller.play();
-      //     });
-      //   },
-      //   child: Icon(
-      //     _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
-      //   ),
-      // ),
     );
   }
 }

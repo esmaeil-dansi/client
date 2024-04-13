@@ -25,10 +25,11 @@ class PlaceRepo {
     var res = await _placeService.createNewPlace(place);
     if (res != null && _accountRepo.isAdmin) {
       _placeDao.save(res);
+      fetchPlaces();
       return ResultStatus.SUCCESS;
     }
     if (res != null) {
-      return ResultStatus.SUCCESS;
+      return ResultStatus.ADMIN_APPROVAL;
     }
     return ResultStatus.FAILED;
   }

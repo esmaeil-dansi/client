@@ -41,7 +41,7 @@ const ADMIN_REQUEST_TYPE_DB_ID = 41;
 const LOCALE = "locale";
 
 //version
-const VERSION = '2.0.3';
+const VERSION = '2.0.4';
 
 const ADDRESS = "https://Tier-dating.de";
 const PRIVACY_ADDRESS = "$ADDRESS/privacy";

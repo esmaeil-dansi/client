@@ -68,7 +68,7 @@ class _LoginPageState extends State<LoginPage> {
                     },
                     displayName: "username".tr),
               ],
-              title: 'dog date',
+              title: 'app_name'.tr,
               // logo: ClipRRect( child: AssetImage(
               //   'assets/login_image.jpg',
               // )),

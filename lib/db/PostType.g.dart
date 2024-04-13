@@ -20,7 +20,7 @@ class PostTypeAdapter extends TypeAdapter<PostType> {
       case 2:
         return PostType.DATING;
       case 3:
-        return PostType.BAY;
+        return PostType.BUY;
       case 4:
         return PostType.SALE;
       default:
@@ -40,7 +40,7 @@ class PostTypeAdapter extends TypeAdapter<PostType> {
       case PostType.DATING:
         writer.writeByte(2);
         break;
-      case PostType.BAY:
+      case PostType.BUY:
         writer.writeByte(3);
         break;
       case PostType.SALE:

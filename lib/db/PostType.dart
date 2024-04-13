@@ -12,7 +12,7 @@ enum PostType {
   @HiveField(2)
   DATING,
   @HiveField(3)
-  BAY,
+  BUY,
   @HiveField(4)
   SALE,
 

@@ -6,6 +6,7 @@ import 'package:dog_datting_client/repo/place_repo.dart';
 import 'package:dog_datting_client/screen/shared/attach_file_widget.dart';
 import 'package:dog_datting_client/screen/shared/attach_location_widget.dart';
 import 'package:dog_datting_client/screen/shared/res.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:get/get.dart' as getx;
 import 'package:latlong2/latlong.dart';
@@ -27,7 +28,7 @@ class NewPlacePage extends StatefulWidget {
 class _NewPlacePageState extends State<NewPlacePage> {
   final _selectedFilePaths = <String>[];
   final _startUploadPost = false.obs;
-
+  final _formKey = GlobalKey<FormState>();
   var _location = const LatLng(0.0, 0.0);
 
   final _accountRepo = GetIt.I.get<AccountRepo>();
@@ -35,7 +36,9 @@ class _NewPlacePageState extends State<NewPlacePage> {
   final TextEditingController _locationController = TextEditingController();
 
   final _descriptionTextController = TextEditingController();
+  final _phoneTextController = TextEditingController();
   final _nameTextController = TextEditingController();
+  final _emailTextController = TextEditingController();
 
   final _type = <PlaceType>[];
 
@@ -121,6 +124,49 @@ class _NewPlacePageState extends State<NewPlacePage> {
                       const SizedBox(
                         height: 10,
                       ),
+                      TextField(
+                        controller: _emailTextController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: InputDecoration(
+                          labelText: "owner email".tr,
+                          hintText: 'isOptional',
+                          border: OutlineInputBorder(
+                            borderSide:
+                                const BorderSide(width: 3, color: Colors.red),
+                            //<-- SEE HERE
+                            borderRadius: BorderRadius.circular(5.0),
+                          ),
+                          // prefixIcon: const Icon(Icons.),
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 20,
+                      ),
+                      Form(
+                        key: _formKey,
+                        child: TextFormField(
+                          validator: (f) {
+                            if (f == null || f.isEmpty) {
+                              return "insert phone";
+                            }
+                          },
+                          controller: _phoneTextController,
+                          keyboardType: TextInputType.phone,
+                          decoration: InputDecoration(
+                            labelText: "phone".tr,
+                            border: OutlineInputBorder(
+                              borderSide:
+                                  const BorderSide(width: 3, color: Colors.red),
+                              //<-- SEE HERE
+                              borderRadius: BorderRadius.circular(5.0),
+                            ),
+                            // prefixIcon: const Icon(Icons.),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 10,
+                      ),
                       SelectLocation(
                         locationInfoController: _locationController,
                         showDetails: true,
@@ -147,59 +193,64 @@ class _NewPlacePageState extends State<NewPlacePage> {
               alignment: Alignment.bottomCenter,
               child: SizedBox(
                 width: double.infinity,
-                height: 40,
+                 height: 50,
                 child: ElevatedButton(
                     style:
                         ElevatedButton.styleFrom(backgroundColor: Colors.green),
                     onPressed: () async {
-                      _startUploadPost.value = true;
-                      Place place = Place(
-                          name: _nameTextController.text,
-                          type: _type,
-                          packetId:
-                              DateTime.now().millisecondsSinceEpoch.toString(),
-                          owner: _accountRepo.currentUserId,
-                          description: _descriptionTextController.text,
-                          fileUuids: _selectedFilePaths,
-                          location: Location(
-                              lat: _location.latitude,
-                              lon: _location.longitude));
-                      var res = await _placeRepo.createNewPlace(place);
-                      _startUploadPost.value = false;
-                      if (res == ResultStatus.ADMIN_APPROVAL) {
-                        Fluttertoast.showToast(
-                            msg: "After approval, it will be published",
-                            toastLength: Toast.LENGTH_SHORT,
-                            gravity: ToastGravity.CENTER,
-                            timeInSecForIosWeb: 1,
-                            backgroundColor: Colors.blueAccent,
-                            textColor: Colors.white,
-                            fontSize: 16.0);
-                        Get.back();
-                      } else if (res == ResultStatus.SUCCESS) {
-                        Fluttertoast.showToast(
-                            msg: "Success",
-                            toastLength: Toast.LENGTH_SHORT,
-                            gravity: ToastGravity.CENTER,
-                            timeInSecForIosWeb: 1,
-                            backgroundColor: Colors.blueAccent,
-                            textColor: Colors.white,
-                            fontSize: 16.0);
-                        Get.back();
-                      } else {
-                        Fluttertoast.showToast(
-                            msg: "error ! please try later",
-                            toastLength: Toast.LENGTH_SHORT,
-                            gravity: ToastGravity.CENTER,
-                            timeInSecForIosWeb: 1,
-                            backgroundColor: Colors.blueAccent,
-                            textColor: Colors.red,
-                            fontSize: 16.0);
+                      if (_formKey.currentState?.validate() ?? false) {
+                        _startUploadPost.value = true;
+                        Place place = Place(
+                            phone: _phoneTextController.text,
+                            name: _nameTextController.text,
+                            type: _type,
+                            packetId: DateTime.now()
+                                .millisecondsSinceEpoch
+                                .toString(),
+                            owner: _accountRepo.currentUserId,
+                            description: _descriptionTextController.text,
+                            fileUuids: _selectedFilePaths,
+                            location: Location(
+                                lat: _location.latitude,
+                                lon: _location.longitude));
+                        var res = await _placeRepo.createNewPlace(
+                            place, _emailTextController.text);
+                        _startUploadPost.value = false;
+                        if (res == ResultStatus.ADMIN_APPROVAL) {
+                          Fluttertoast.showToast(
+                              msg: "After approval, it will be published",
+                              toastLength: Toast.LENGTH_SHORT,
+                              gravity: ToastGravity.CENTER,
+                              timeInSecForIosWeb: 1,
+                              backgroundColor: Colors.blueAccent,
+                              textColor: Colors.white,
+                              fontSize: 16.0);
+                          Get.back();
+                        } else if (res == ResultStatus.SUCCESS) {
+                          Fluttertoast.showToast(
+                              msg: "Success",
+                              toastLength: Toast.LENGTH_SHORT,
+                              gravity: ToastGravity.CENTER,
+                              timeInSecForIosWeb: 1,
+                              backgroundColor: Colors.blueAccent,
+                              textColor: Colors.white,
+                              fontSize: 16.0);
+                          Get.back();
+                        } else {
+                          Fluttertoast.showToast(
+                              msg: "error ! please try later",
+                              toastLength: Toast.LENGTH_SHORT,
+                              gravity: ToastGravity.CENTER,
+                              timeInSecForIosWeb: 1,
+                              backgroundColor: Colors.blueAccent,
+                              textColor: Colors.red,
+                              fontSize: 16.0);
+                        }
                       }
                     },
                     child: Obx(() => _startUploadPost.value
                         ? const SizedBox(
-                            height: 30,
+                            height: 40,
                             child: Center(
                               child: CircularProgressIndicator(),
                             ),

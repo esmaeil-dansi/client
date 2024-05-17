@@ -5,13 +5,19 @@ class SettingDao {
   final String _key = "settings";
   final String _itemKey = "settings_key";
 
-  Future<void> save({bool? showAd, int? adLoadingTimer}) async {
+  Future<void> save(
+      {bool? showAd,
+      int? adLoadingTimer,
+      String? openAppId,
+      String? bannerId}) async {
     var box = await _open();
     var s = box.get(_itemKey);
     box.put(
         _itemKey,
         Settings(
             showAd: showAd ?? s?.showAd ?? true,
+            bannerId: bannerId ?? s?.bannerId ?? "",
+            openAppId: openAppId ?? s?.openAppId ?? "",
             adLoadingTimer: adLoadingTimer ?? s?.adLoadingTimer ?? 10));
   }
 

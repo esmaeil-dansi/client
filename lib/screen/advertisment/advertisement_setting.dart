@@ -1,5 +1,7 @@
 import 'package:dog_datting_client/dao/SettingDao.dart';
 import 'package:dog_datting_client/db/Settings.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
+import 'package:dog_datting_client/services/advertising_service.dart';
 import 'package:dog_datting_client/services/setting_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -17,12 +19,24 @@ class _AdvertisementSettingState extends State<AdvertisementSetting> {
   final _settingDao = GetIt.I.get<SettingDao>();
   final _settingService = GetIt.I.get<SettingService>();
 
+  final _openAppTextController = TextEditingController();
+  final _bannerTextController = TextEditingController();
+  final _accountRepo = GetIt.I.get<AccountRepo>();
+
+  final _adService = GetIt.I.get<AdvertisingService>();
+
   final TextEditingController _timer = TextEditingController(text: "10");
   var _delay = 10;
   var _showAd = true;
 
+  _init() async {
+    _openAppTextController.text = await _adService.getOpenAppId();
+    _bannerTextController.text = await _adService.getBannerId();
+  }
+
   @override
   void initState() {
+    _init();
     _settingDao.get().then((value) {
       if (value != null) {
         _delay = value.adLoadingTimer;
@@ -43,13 +57,49 @@ class _AdvertisementSettingState extends State<AdvertisementSetting> {
       body: Stack(
         children: [
           Padding(
-            padding:
-                const EdgeInsets.only(top: 10, left: 8, right: 8, bottom: 100),
+            padding: const EdgeInsets.only(
+                top: 10, left: 20, right: 20, bottom: 100),
             child: SingleChildScrollView(
               child: Center(
                 child: Column(
                   children: [
-                    const SizedBox(height: 100,),
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    TextFormField(
+                      controller: _openAppTextController,
+                      keyboardType: TextInputType.text,
+                      decoration: InputDecoration(
+                        labelText: "openApp Id".tr,
+                        border: OutlineInputBorder(
+                          borderSide:
+                              const BorderSide(width: 3, color: Colors.red),
+                          //<-- SEE HERE
+                          borderRadius: BorderRadius.circular(5.0),
+                        ),
+                        // prefixIcon: const Icon(Icons.),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    TextFormField(
+                      controller: _bannerTextController,
+                      keyboardType: TextInputType.text,
+                      decoration: InputDecoration(
+                        labelText: "Banner Id".tr,
+                        border: OutlineInputBorder(
+                          borderSide:
+                              const BorderSide(width: 3, color: Colors.red),
+                          //<-- SEE HERE
+                          borderRadius: BorderRadius.circular(5.0),
+                        ),
+                        // prefixIcon: const Icon(Icons.),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 60,
+                    ),
                     SizedBox(
                       width: MediaQuery.of(context).size.width / 2,
                       child: TextField(
@@ -106,7 +156,6 @@ class _AdvertisementSettingState extends State<AdvertisementSetting> {
                               left: 1, right: 1, bottom: 1),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(5)),
-
                           child: ListTile(
                             title: Text(
                               'show_ads'.tr,
@@ -127,9 +176,6 @@ class _AdvertisementSettingState extends State<AdvertisementSetting> {
                         ),
                       ),
                     ),
-                    const SizedBox(
-                      height: 20,
-                    ),
                   ],
                 ),
               ),
@@ -148,8 +194,11 @@ class _AdvertisementSettingState extends State<AdvertisementSetting> {
                     style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () async {
-                    Settings settings =
-                        Settings(showAd: _showAd, adLoadingTimer: _delay);
+                    Settings settings = Settings(
+                        showAd: _showAd,
+                        adLoadingTimer: _delay,
+                        bannerId: _bannerTextController.text,
+                        openAppId: _openAppTextController.text);
                     if (await _settingService.updateAdSetting(settings)) {
                       _settingDao.save(
                           showAd: settings.showAd,

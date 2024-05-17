@@ -1,4 +1,5 @@
 import 'package:dog_datting_client/db/Place.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/services/http_service.dart';
 import 'package:dog_datting_client/services/file_service.dart';
 import 'package:get_it/get_it.dart';
@@ -28,13 +29,16 @@ class PlaceService {
     return null;
   }
 
-  Future<Place?> createNewPlace(Place place) async {
+  Future<Place?> createNewPlace(Place place, String email) async {
     try {
       String fileUuid = "";
       if (place.fileUuids.isNotEmpty) {
         fileUuid = await _fileService.uploadFilesPacket(place.fileUuids) ?? "";
       }
-      var res = await _service.post("/createNewPlace", place.toJson(fileUuid));
+      var res = await _service.post(
+          "/createNewPlace",
+          place.toJson(
+              fileUuid, email, GetIt.I.get<AccountRepo>().currentUserId));
       if (res.statusCode == 200) {
         place.id = res.data as int;
         return place;

@@ -24,7 +24,9 @@ class SettingService {
       if (result.statusCode == 200) {
         Settings settings = Settings.fromJson(result.data);
         _settingDao.save(
-            showAd: settings.showAd, adLoadingTimer: settings.adLoadingTimer);
+          showAd: settings.showAd,
+          adLoadingTimer: settings.adLoadingTimer,
+        );
         _showAd = settings.showAd;
         _adLoadingTimer = settings.adLoadingTimer;
       } else {
@@ -34,6 +36,22 @@ class SettingService {
       _getFromDb();
       _logger.e(e);
     }
+  }
+
+  Future<String> getOpenAppId() async {
+    var setting = await _settingDao.get();
+    if (setting != null && setting.openAppId.isNotEmpty) {
+      return setting.openAppId;
+    }
+    return _accountRepo.openAppAdUnitId();
+  }
+
+  Future<String> getBannerId() async {
+    var setting = await _settingDao.get();
+    if (setting != null && setting.bannerId.isNotEmpty) {
+      return setting.bannerId;
+    }
+    return _accountRepo.bannerAdUnitId();
   }
 
   void _getFromDb() async {

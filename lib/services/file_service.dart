@@ -2,10 +2,13 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
+import 'package:get_it/get_it.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:uuid/uuid.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
+
+import '../repo/account_repo.dart';
 
 class FileService {
   Future<File> filePath(String fileUuid) async {
@@ -100,16 +103,20 @@ class FileService {
     return await _dio.post(uri,
         data: formData,
         options: Options(
-          followRedirects: false,
-          validateStatus: (status) => true,
-        ));
+            followRedirects: false,
+            validateStatus: (status) => true,
+            headers: {
+              "Authorization": GetIt.I.get<AccountRepo>().accessToken
+            }));
   }
 
   Future<File?> downloadAvatar(String uuid) async {
     try {
       var res = await _dio.get(
         "/downloadAvatar/$uuid",
-        options: Options(responseType: ResponseType.bytes),
+        options: Options(
+            responseType: ResponseType.bytes,
+            headers: {"Authorization": GetIt.I.get<AccountRepo>().accessToken}),
       );
       if (res.statusCode == 200 && res.data != null) {
         var file = await filePath(uuid + ".jpeg");
@@ -126,7 +133,9 @@ class FileService {
     try {
       var res = await _dio.get(
         "/download/$uuid",
-        options: Options(responseType: ResponseType.bytes),
+        options: Options(
+            responseType: ResponseType.bytes,
+            headers: {"Authorization": GetIt.I.get<AccountRepo>().accessToken}),
       );
       var file = await filePath(uuid);
       await file.writeAsBytes(res.data);

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/services/setting_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
@@ -10,12 +9,12 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:logger/logger.dart';
 
 class AdvertisingService {
-  final _accountRepo = GetIt.I.get<AccountRepo>();
   final _settingService = GetIt.I.get<SettingService>();
   final _logger = Logger();
-  BannerAd? bannerAd;
+  NativeAd? nativeAd;
 
-  Rx<bool> bannerLoaded = false.obs;
+  AppOpenAd? appOpenAd;
+  Rx<bool> nativeBannerAdLoaded = false.obs;
 
   Timer? _loadingTimer;
 
@@ -30,64 +29,83 @@ class AdvertisingService {
     }
   }
 
-  void _createInterstitialAd() {
-    InterstitialAd.load(
-        adUnitId: _accountRepo.adUnitId(),
-        request: AdRequest(),
-        adLoadCallback: InterstitialAdLoadCallback(
-          onAdLoaded: (InterstitialAd ad) {
-            print('$ad loaded');
-          },
-          onAdFailedToLoad: (LoadAdError error) {
-            print('InterstitialAd failed to load: $error.');
-          },
-        ));
-  }
-
-  void _createRewardedAd() {
-    RewardedAd.load(
-        adUnitId: _accountRepo.adUnitId(),
-        request: AdRequest(),
-        rewardedAdLoadCallback: RewardedAdLoadCallback(
-          onAdLoaded: (RewardedAd ad) {
-            print('$ad loaded.');
-          },
-          onAdFailedToLoad: (LoadAdError error) {
-            print('RewardedAd failed to load: $error');
-          },
-        ));
-  }
-
   void _loadAd() {
-    _createRewardedAd();
-    _createInterstitialAd();
-    bannerAd = BannerAd(
-      size: AdSize.largeBanner,
-      adUnitId: _accountRepo.adUnitId(),
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          bannerLoaded.value = true;
-        },
-        onAdFailedToLoad: (ad, err) {
-          _logger.e(err.message);
-          ad.dispose();
-        },
-      ),
+    loadOpenAppAd();
+    loadNativeBannerAd();
+  }
+
+  void loadOpenAppAd() async {
+    try {
+      AppOpenAd.load(
+          adUnitId: await getOpenAppId(),
+          request: const AdRequest(),
+          adLoadCallback: AppOpenAdLoadCallback(
+              onAdLoaded: (c) {
+                appOpenAd = c;
+                showAppOpenAd();
+              },
+              onAdFailedToLoad: (_) {}),
+          orientation: AppOpenAd.orientationPortrait);
+    } catch (e) {
+      _logger.e(e);
+    }
+  }
+
+  void showAppOpenAd() {
+    appOpenAd!.fullScreenContentCallback = FullScreenContentCallback(
+      onAdShowedFullScreenContent: (ad) {
+        // _isShowingAd = true;
+        debugPrint('$ad onAdShowedFullScreenContent');
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) {
+        debugPrint('$ad onAdFailedToShowFullScreenContent: $error');
+        // _isShowingAd = false;
+        ad.dispose();
+        appOpenAd = null;
+      },
+      onAdDismissedFullScreenContent: (ad) {
+        debugPrint('$ad onAdDismissedFullScreenContent');
+        ad.dispose();
+        appOpenAd = null;
+      },
     );
 
-    // Start loading.
-    bannerAd?.load();
+    appOpenAd?.show();
+  }
+
+  void loadNativeBannerAd() async {
+    try {
+      NativeAd(
+          adUnitId: await getBannerId(),
+          // factoryId: "fadasdwewewe",
+          request: const AdRequest(),
+          nativeTemplateStyle:
+              NativeTemplateStyle(templateType: TemplateType.small),
+          listener: NativeAdListener(onAdLoaded: (c) {
+            print(".............");
+          }, onAdFailedToLoad: (r, f) {
+            print(";;;;;;;;;;;");
+          })).load();
+    } catch (e) {
+      _logger.e(e);
+    }
   }
 
   void close() {
-    bannerLoaded.value = false;
+    // .value = false;
     dispose();
   }
 
   void dispose() {
     _loadingTimer?.cancel();
-    bannerAd?.dispose();
+    // bannerAd?.dispose();
+  }
+
+  Future<String> getOpenAppId() async {
+    return (await _settingService.getOpenAppId());
+  }
+
+  Future<String> getBannerId() async {
+    return (await _settingService.getBannerId());
   }
 }
-

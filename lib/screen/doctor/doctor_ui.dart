@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class DoctorUi extends StatelessWidget {
   Doctor doctor;
@@ -77,11 +78,15 @@ class DoctorUi extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.start,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          IconButton(
-                              onPressed: () {
-                                Get.to(() => ChatPage(chatId: doctor.ownerId));
-                              },
-                              icon: const Icon(CupertinoIcons.chat_bubble)),
+                          if (doctor.ownerId.isNotEmpty)
+                            IconButton(
+                                onPressed: () {
+                                  Get.to(
+                                      () => ChatPage(chatId: doctor.ownerId));
+                                },
+                                icon: const Icon(CupertinoIcons.chat_bubble)),
+                          if (doctor.phoneNumber.isNotEmpty)
+                            buildCall(doctor),
                           IconButton(
                               onPressed: () {
                                 buildShowDialog(context, doctor);
@@ -194,15 +199,31 @@ class DoctorUi extends StatelessWidget {
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(c), child: Text("Close".tr)),
-                TextButton(
-                    onPressed: () {
-                      Navigator.pop(c);
-                      Get.to(() => ChatPage(chatId: doctor.ownerId));
-                    },
-                    child: Text("Chat".tr)),
+                if (doctor.ownerId.isNotEmpty)
+                  TextButton(
+                      onPressed: () {
+                        Navigator.pop(c);
+                        Get.to(() => ChatPage(chatId: doctor.ownerId));
+                      },
+                      child: Text("Chat".tr)),
+                if (doctor.phoneNumber.isNotEmpty)
+                  buildCall(doctor),
               ],
               content: buildColumn(doctor, context),
             ));
+  }
+
+  IconButton buildCall(Doctor doctor) {
+    return IconButton(
+                  tooltip: "call".tr,
+                  icon: const Icon(
+                    Icons.phone_in_talk_outlined,
+                    size: 25,
+                  ),
+                  onPressed: () {
+                    launchUrl(Uri.parse('tel:${doctor.phoneNumber}'));
+                  },
+                );
   }
 
   Widget buildColumn(Doctor doctor, BuildContext context) {

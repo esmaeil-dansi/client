@@ -21,8 +21,8 @@ class PlaceRepo {
 
   Stream<List<Place>?> watch() => _placeDao.watchAll();
 
-  Future<ResultStatus> createNewPlace(Place place) async {
-    var res = await _placeService.createNewPlace(place);
+  Future<ResultStatus> createNewPlace(Place place,String email) async {
+    var res = await _placeService.createNewPlace(place,email);
     if (res != null && _accountRepo.isAdmin) {
       _placeDao.save(res);
       fetchPlaces();

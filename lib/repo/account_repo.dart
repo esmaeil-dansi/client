@@ -7,15 +7,29 @@ import 'package:dog_datting_client/services/account_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AccountRepo {
   final _accountDao = GetIt.I.get<AccountDao>();
   final _accountService = GetIt.I.get<AccountService>();
 
+  AccountRepo() {
+    _init();
+  }
+
+  Future<void> _init() async {
+    sharedPreferences = await SharedPreferences.getInstance();
+  }
+
   String currentUserId = '';
+  String accessToken = "";
   bool isAdmin = false;
 
-  String adUnitId() => 'ca-app-pub-5119069787404650/1068776723';
+  String openAppAdUnitId() => 'ca-app-pub-5119069787404650/1068776723';
+
+  String bannerAdUnitId() => 'ca-app-pub-5119069787404650/8197253867';
+
+  late SharedPreferences sharedPreferences;
 
   Future<String> getUsername() async => (await _accountDao.getAccount())!.name;
 
@@ -42,6 +56,7 @@ class AccountRepo {
   }
 
   Future<bool> isLogin() async {
+    accessToken = sharedPreferences.getString("access_token") ?? "";
     var account = await _accountDao.getAccount();
     currentUserId = account?.id ?? '';
     isAdmin = account?.isAdmin ?? false;
@@ -51,7 +66,7 @@ class AccountRepo {
           .saveUser(User(userId: currentUserId, name: account?.name ?? ""));
     }
 
-    return account?.isLogged ?? false;
+    return accessToken.isNotEmpty;
   }
 
   Future<(bool, String)> loginByEmail(
@@ -62,6 +77,8 @@ class AccountRepo {
       if (res.statusCode == 200 && res.data != null) {
         currentUserId = res.data["id"].toString();
         isAdmin = res.data['admin'] as bool;
+        accessToken = res.data['token'];
+        sharedPreferences.setString("access_token", accessToken);
         _accountDao.save(Account(
             email: email,
             isAdmin: res.data['admin'],

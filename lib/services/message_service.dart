@@ -34,28 +34,35 @@ class MessageService {
   void startConnection() {
     _client = StompClient(
       config: StompConfig(
-          url: 'ws://85.214.33.87:8090/ws',
-          reconnectDelay: const Duration(milliseconds: 500),
-          onDisconnect: (_) {
-            print("onDisconnect");
-            // _client.deactivate();
-          },
-          onStompError: (_) {
-            // _client.deactivate();
-            print("onStompError");
-          },
-          onWebSocketError: (_) {
-            // _client.deactivate();
-            print("onWebSocketError");
-          },
-          onWebSocketDone: () {
-            // _client.deactivate();
-            print("onWebSocketDone");
-          },
-          onConnect: (_) {
-            _sendPendingMessage();
-            _startListener();
-          }),
+        url: 'ws://85.214.33.87:8090/ws',
+        reconnectDelay: const Duration(milliseconds: 2000),
+        onDisconnect: (_) {
+          print("onDisconnect");
+          // _client.deactivate();
+        },
+        onStompError: (_) {
+          // _client.deactivate();
+          print("onStompError");
+        },
+        onWebSocketError: (_) {
+          // _client.deactivate();
+          print("onWebSocketError");
+        },
+        onWebSocketDone: () {
+          // _client.deactivate();
+          print("onWebSocketDone");
+        },
+        onConnect: (_) {
+          _sendPendingMessage();
+          _startListener();
+        },
+        stompConnectHeaders: {
+          "Authorization": GetIt.I.get<AccountRepo>().accessToken
+        },
+        webSocketConnectHeaders: {
+          "Authorization": GetIt.I.get<AccountRepo>().accessToken
+        },
+      ),
     );
     _client.activate();
   }
@@ -69,10 +76,17 @@ class MessageService {
   void startListenerOnComment(int postId) {
     _commentClient = StompClient(
       config: StompConfig(
-          url: 'ws://85.214.33.87:8090/ws',
-          onConnect: (_) {
-            _startPostCommentListener(postId);
-          }),
+        url: 'ws://85.214.33.87:8090/ws',
+        onConnect: (_) {
+          _startPostCommentListener(postId);
+        },
+        stompConnectHeaders: {
+          "Authorization": GetIt.I.get<AccountRepo>().accessToken
+        },
+        webSocketConnectHeaders: {
+          "Authorization": GetIt.I.get<AccountRepo>().accessToken
+        },
+      ),
     );
     _commentClient?.activate();
   }
@@ -81,6 +95,7 @@ class MessageService {
     try {
       _client.send(
         destination: '/app/private-message',
+        headers: {"Authorization": GetIt.I.get<AccountRepo>().accessToken},
         body: jsonEncode(M.Packet(
             message: M.Message(
                 from: message.from,
@@ -99,6 +114,7 @@ class MessageService {
     try {
       _client.send(
         destination: '/app/private-message',
+        headers: {"Authorization": GetIt.I.get<AccountRepo>().accessToken},
         body: jsonEncode(M.Packet(
             comment: M.Comment(
                 from: comment.from,
@@ -115,6 +131,7 @@ class MessageService {
   void sendSeen(Message message) {
     _client.send(
       destination: '/app/private-message',
+      headers: {"Authorization": GetIt.I.get<AccountRepo>().accessToken},
       body: jsonEncode(M.Packet(
           message: M.Message(
               from: message.from,

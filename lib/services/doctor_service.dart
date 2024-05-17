@@ -3,6 +3,7 @@ import 'package:dog_datting_client/db/Doctor.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:dog_datting_client/screen/shared/res.dart';
+import 'package:flutter/material.dart';
 
 import 'package:get_it/get_it.dart';
 import 'package:dog_datting_client/services/http_service.dart';
@@ -50,19 +51,21 @@ class DoctorService {
     }
   }
 
-  Future<ResultStatus> createNewDoctor(Doctor doctor) async {
+  Future<ResultStatus> createNewDoctor(Doctor doctor, String email) async {
     try {
       var fileUuid = doctor.avatarInfo.isNotEmpty
           ? await _fileRepo.uploadFile(doctor.avatarInfo)
           : "";
       if (fileUuid != null) {
         doctor.avatarInfo = fileUuid;
-        var res =
-            await _httpService.post("/saveDoctor", doctor.toJson(fileUuid));
+        var res = await _httpService.post(
+            "/saveDoctor",
+            doctor.toJson(fileUuid,
+                email: email,
+                requester: GetIt.I.get<AccountRepo>().currentUserId));
         if (_accountRepo.isAdmin) {
-          _doctorDao.save(doctor
-            ..avatarInfo = fileUuid
-            ..id = (res.data as int));
+          fetchDoctors();
+
           return ResultStatus.SUCCESS;
         }
         return ResultStatus.ADMIN_APPROVAL;

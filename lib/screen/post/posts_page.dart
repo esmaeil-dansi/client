@@ -114,19 +114,19 @@ class _PostsPageState extends State<PostsPage> {
                 ],
               ),
             ),
-            Obx(() => _advertisingService.bannerLoaded.value
+            Obx(() => _advertisingService.nativeBannerAdLoaded.isTrue
                 ? Align(
                     alignment: Alignment.topCenter,
                     child: Stack(
                       children: [
-                        SizedBox(
-                            width: MediaQuery.of(context).size.width,
-                            height: 130,
-                            child: Container(
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(5.0)),
-                                child: AdWidget(
-                                    ad: _advertisingService.bannerAd!))),
+                        // SizedBox(
+                        //     width: MediaQuery.of(context).size.width,
+                        //     height: 130,
+                        //     child: Container(
+                        //         decoration: BoxDecoration(
+                        //             borderRadius: BorderRadius.circular(5.0)),
+                        //         child: AdWidget(
+                        //             ad: _advertisingService.nativeBannerAdLoaded.))),
                         Positioned(
                             right: 10,
                             top: 0,

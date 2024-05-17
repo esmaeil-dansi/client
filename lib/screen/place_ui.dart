@@ -11,6 +11,7 @@ import 'package:dog_datting_client/screen/chat_page.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:flutter_image_slideshow/flutter_image_slideshow.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'circle_avatar.dart';
 import 'package:get/get.dart';
@@ -217,17 +218,29 @@ class PlaceUi extends StatelessWidget {
                                 ));
                       },
                     ),
-                    IconButton(
-                      tooltip: "message".tr,
-                      icon: const Icon(
-                        CupertinoIcons.conversation_bubble,
-                        size: 20,
+                    if (place.owner.isNotEmpty)
+                      IconButton(
+                        tooltip: "message".tr,
+                        icon: const Icon(
+                          CupertinoIcons.conversation_bubble,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).push(MaterialPageRoute(
+                              builder: (c) => ChatPage(chatId: place.owner)));
+                        },
                       ),
-                      onPressed: () {
-                        Navigator.of(context).push(MaterialPageRoute(
-                            builder: (c) => ChatPage(chatId: place.owner)));
-                      },
-                    ),
+                    if (place.phone.isNotEmpty)
+                      IconButton(
+                        tooltip: "call".tr,
+                        icon: const Icon(
+                          Icons.phone_in_talk_outlined,
+                          size: 23,
+                        ),
+                        onPressed: () {
+                          launchUrl(Uri.parse('tel:${place.phone}'));
+                        },
+                      ),
                   ],
                 ),
               )

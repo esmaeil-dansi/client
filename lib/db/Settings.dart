@@ -1,4 +1,3 @@
-
 import 'package:dog_datting_client/utils/constance.dart';
 
 import 'package:hive/hive.dart';
@@ -15,7 +14,17 @@ class Settings {
   @HiveField(1)
   int adLoadingTimer;
 
-  Settings({this.showAd = true, this.adLoadingTimer = 10});
+  @HiveField(2)
+  String openAppId;
+
+  @HiveField(3)
+  String bannerId;
+
+  Settings(
+      {this.showAd = true,
+      this.adLoadingTimer = 10,
+      this.bannerId = "",
+      this.openAppId = ""});
 
   factory Settings.fromJson(Map<String, dynamic> json) =>
       _$SettingsFromJson(json);

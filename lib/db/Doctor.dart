@@ -1,6 +1,5 @@
 import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/utils/constance.dart';
-import 'package:get/get.dart';
 import 'package:hive/hive.dart';
 
 part 'Doctor.g.dart';
@@ -34,20 +33,28 @@ class Doctor {
   @HiveField(8)
   String locationDetails;
 
+  @HiveField(9)
+  String phoneNumber = "";
+
   Doctor({
     this.id = 0,
     required this.rate,
     required this.description,
-    required this.ownerId,
     required this.avatarInfo,
     required this.name,
+    required this.phoneNumber,
     this.locationDetails = "",
+    this.ownerId = "",
     this.locationInfo,
     required this.location,
   });
 
-  Map<String, dynamic> toJson(String fileUuid) => {
-        'ownerId': ownerId,
+  Map<String, dynamic> toJson(String fileUuid,
+          {String email = "", String requester = ""}) =>
+      {
+        'phone': phoneNumber,
+        'requester': requester,
+        'email': email,
         'name': name,
         'description': description,
         'avatarInfo': fileUuid,
@@ -60,6 +67,7 @@ class Doctor {
       Doctor doctor = Doctor(
           id: element["id"] as int,
           ownerId: element["ownerId"] as String,
+          phoneNumber: element["phone"] as String,
           name: element["name"] as String,
           rate: element["rate"] as int,
           locationDetails: element["locationDetails"] ?? "",

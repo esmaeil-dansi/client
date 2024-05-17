@@ -19,17 +19,23 @@ class SettingsAdapter extends TypeAdapter<Settings> {
     return Settings(
       showAd: fields[0] as bool,
       adLoadingTimer: fields[1] as int,
+      bannerId: fields[3] as String,
+      openAppId: fields[2] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, Settings obj) {
     writer
-      ..writeByte(2)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.showAd)
       ..writeByte(1)
-      ..write(obj.adLoadingTimer);
+      ..write(obj.adLoadingTimer)
+      ..writeByte(2)
+      ..write(obj.openAppId)
+      ..writeByte(3)
+      ..write(obj.bannerId);
   }
 
   @override
@@ -50,9 +56,13 @@ class SettingsAdapter extends TypeAdapter<Settings> {
 Settings _$SettingsFromJson(Map<String, dynamic> json) => Settings(
       showAd: json['showAd'] as bool? ?? true,
       adLoadingTimer: json['adLoadingTimer'] as int? ?? 10,
+      bannerId: json['bannerId'] as String? ?? "",
+      openAppId: json['openAppId'] as String? ?? "",
     );
 
 Map<String, dynamic> _$SettingsToJson(Settings instance) => <String, dynamic>{
       'showAd': instance.showAd,
       'adLoadingTimer': instance.adLoadingTimer,
+      'openAppId': instance.openAppId,
+      'bannerId': instance.bannerId,
     };

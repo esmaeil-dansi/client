@@ -103,7 +103,7 @@ class UserService {
 
   Future<bool> submitRequest(int requestId, String uerId) async {
     try {
-      return (await _httpService.post("/submitRequest/$requestId/$uerId", ''))
+      return (await _httpService.post("/submitRequest/$requestId", ''))
               .statusCode ==
           200;
     } catch (e) {
@@ -114,7 +114,7 @@ class UserService {
 
   Future<bool> rejectRequest(int requestId, String uerId) async {
     try {
-      return (await _httpService.post("/rejectRequest/$requestId/$uerId", ''))
+      return (await _httpService.post("/rejectRequest/$requestId", ''))
               .statusCode ==
           200;
     } catch (e) {

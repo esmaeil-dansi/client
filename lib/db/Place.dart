@@ -40,23 +40,29 @@ class Place {
   @HiveField(11)
   List<PlaceType> type;
 
+  @HiveField(12)
+  String phone;
+
   Place(
       {required this.name,
       this.submitted = false,
-      required this.owner,
+      this.owner = "",
       this.packetId = "",
       required this.location,
       required this.fileUuids,
       this.rate = 0,
+      required this.phone,
       this.type = const [],
       this.locationInfo,
       this.description = "",
       this.id = 0});
 
-  Map<String, dynamic> toJson(String fileUuid) {
+  Map<String, dynamic> toJson(String fileUuid, String email, String requester) {
     Map<String, dynamic> res = {
       "name": name,
-      "owner": owner,
+      "phone": phone,
+      "requester": requester,
+      "email": email,
       "location": location.toJson(),
       "fileUuid": fileUuid,
       "type": type.map((e) => e.name).join(","),
@@ -86,6 +92,7 @@ class Place {
             ? Location.fromJson(data["locationInfo"])
             : null,
         owner: data["owner"],
+        phone: data["phone"],
         id: data["id"] as int,
         location: Location.fromJson(data["location"]),
       );

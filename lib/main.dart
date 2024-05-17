@@ -95,7 +95,7 @@ void main() async {
   var logger = Logger();
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    unawaited(MobileAds.instance.initialize());
+    await MobileAds.instance.initialize();
   } catch (e) {
     logger.e(e);
   }

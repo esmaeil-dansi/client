@@ -85,13 +85,45 @@ class DoctorUi extends StatelessWidget {
                                       () => ChatPage(chatId: doctor.ownerId));
                                 },
                                 icon: const Icon(CupertinoIcons.chat_bubble)),
-                          if (doctor.phoneNumber.isNotEmpty)
-                            buildCall(doctor),
+                          if (doctor.phoneNumber.isNotEmpty) buildCall(doctor),
                           IconButton(
                               onPressed: () {
                                 buildShowDialog(context, doctor);
                               },
                               icon: const Icon(CupertinoIcons.info)),
+                          if (doctor.ownerId == _accountRepo.currentUserId ||
+                              _accountRepo.isAdmin)
+                            IconButton(
+                              icon: const Icon(CupertinoIcons.delete),
+                              onPressed: () {
+                                showDialog(
+                                    context: context,
+                                    builder: (c) {
+                                      return AlertDialog(
+                                        content: Text("delete_doctor".tr),
+                                        actions: [
+                                          ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                  backgroundColor:
+                                                      Colors.blueAccent),
+                                              onPressed: () {
+                                                Navigator.pop(c);
+                                              },
+                                              child: Text("cancel".tr)),
+                                          ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                  backgroundColor: Colors.red),
+                                              onPressed: () {
+                                                _doctorService
+                                                    .deleteDoctor(doctor);
+                                                Navigator.pop(c);
+                                              },
+                                              child: Text("yes".tr))
+                                        ],
+                                      );
+                                    });
+                              },
+                            )
                         ],
                       )
                     ],
@@ -206,8 +238,7 @@ class DoctorUi extends StatelessWidget {
                         Get.to(() => ChatPage(chatId: doctor.ownerId));
                       },
                       child: Text("Chat".tr)),
-                if (doctor.phoneNumber.isNotEmpty)
-                  buildCall(doctor),
+                if (doctor.phoneNumber.isNotEmpty) buildCall(doctor),
               ],
               content: buildColumn(doctor, context),
             ));
@@ -215,15 +246,15 @@ class DoctorUi extends StatelessWidget {
 
   IconButton buildCall(Doctor doctor) {
     return IconButton(
-                  tooltip: "call".tr,
-                  icon: const Icon(
-                    Icons.phone_in_talk_outlined,
-                    size: 25,
-                  ),
-                  onPressed: () {
-                    launchUrl(Uri.parse('tel:${doctor.phoneNumber}'));
-                  },
-                );
+      tooltip: "call".tr,
+      icon: const Icon(
+        Icons.phone_in_talk_outlined,
+        size: 25,
+      ),
+      onPressed: () {
+        launchUrl(Uri.parse('tel:${doctor.phoneNumber}'));
+      },
+    );
   }
 
   Widget buildColumn(Doctor doctor, BuildContext context) {

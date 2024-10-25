@@ -34,11 +34,14 @@ class VetVisits {
   Location location;
   @HiveField(12)
   String? fileUuid;
+  @HiveField(13)
+  int id;
 
   VetVisits(
       {required this.animalUid,
       required this.vaccine,
       required this.time,
+      required this.id,
       this.costs = 0.0,
       required this.location,
       this.note = "",

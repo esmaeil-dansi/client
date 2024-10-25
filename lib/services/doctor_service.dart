@@ -27,6 +27,17 @@ class DoctorService {
     }
   }
 
+  Future<void> deleteDoctor(Doctor doctor) async {
+    try {
+      var res = await _httpService.get("/deleteDoctor/${doctor.id}");
+      if (res.statusCode == 200) {
+        _doctorDao.delete(doctor.id);
+      }
+    } catch (e) {
+      _logger.e(e);
+    }
+  }
+
   Future<void> rate(int rate, Doctor doctor) async {
     try {
       var res = await _httpService.post("/rateDoctor", {

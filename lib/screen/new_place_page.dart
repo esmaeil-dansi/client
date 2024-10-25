@@ -6,6 +6,7 @@ import 'package:dog_datting_client/repo/place_repo.dart';
 import 'package:dog_datting_client/screen/shared/attach_file_widget.dart';
 import 'package:dog_datting_client/screen/shared/attach_location_widget.dart';
 import 'package:dog_datting_client/screen/shared/res.dart';
+import 'package:dog_datting_client/services/location_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:get/get.dart' as getx;
@@ -29,7 +30,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
   final _selectedFilePaths = <String>[];
   final _startUploadPost = false.obs;
   final _formKey = GlobalKey<FormState>();
-  var _location = const LatLng(0.0, 0.0);
+  var _location = const LatLng(0.0, 0.0).obs;
 
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _placeRepo = GetIt.I.get<PlaceRepo>();
@@ -39,8 +40,26 @@ class _NewPlacePageState extends State<NewPlacePage> {
   final _phoneTextController = TextEditingController();
   final _nameTextController = TextEditingController();
   final _emailTextController = TextEditingController();
-
+  final _locationService = GetIt.I.get<LocationService>();
   final _type = <PlaceType>[];
+
+  @override
+  void initState() {
+    init();
+    super.initState();
+  }
+
+  init() async {
+    _locationController.addListener(() async {
+      var t = _locationController.text;
+      if (t.isNotEmpty && t.length > 6) {
+        var l = await _locationService.getLocationFromAddress(t);
+        if (l != null) {
+          _location.value = LatLng(l.latitude, l.longitude);
+        }
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -167,11 +186,12 @@ class _NewPlacePageState extends State<NewPlacePage> {
                       const SizedBox(
                         height: 10,
                       ),
-                      SelectLocation(
-                        locationInfoController: _locationController,
-                        showDetails: true,
-                        onSelected: (_) => _location = _,
-                      ),
+                      Obx(() => SelectLocation(
+                            locationInfoController: _locationController,
+                            showDetails: true,
+                            latLng: _location.value,
+                            onSelected: (_) => _location.value = _,
+                          )),
                       const Divider(),
                       AttachFileWidget(
                         onAttach: (_) {
@@ -193,7 +213,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
               alignment: Alignment.bottomCenter,
               child: SizedBox(
                 width: double.infinity,
-                 height: 50,
+                height: 50,
                 child: ElevatedButton(
                     style:
                         ElevatedButton.styleFrom(backgroundColor: Colors.green),
@@ -211,8 +231,8 @@ class _NewPlacePageState extends State<NewPlacePage> {
                             description: _descriptionTextController.text,
                             fileUuids: _selectedFilePaths,
                             location: Location(
-                                lat: _location.latitude,
-                                lon: _location.longitude));
+                                lat: _location.value.latitude,
+                                lon: _location.value.longitude));
                         var res = await _placeRepo.createNewPlace(
                             place, _emailTextController.text);
                         _startUploadPost.value = false;

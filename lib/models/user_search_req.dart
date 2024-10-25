@@ -9,11 +9,13 @@ class UserSearchReq {
   String looking;
   String? gender;
   Location location;
+  int radius;
 
   UserSearchReq(
       {required this.have,
       required this.looking,
       this.gender,
+      required this.radius,
       required this.location});
 
   Map<String, dynamic> toJson() => _$UserSearchReqToJson(this);

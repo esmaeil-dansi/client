@@ -12,6 +12,7 @@ import 'package:dog_datting_client/repo/file_repo.dart';
 import 'package:dog_datting_client/services/user_service.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class UserRepo {
   final Map<String, String> _names = {};
@@ -24,10 +25,20 @@ class UserRepo {
 
   final _logger = Logger();
 
+  UserRepo() {
+    SharedPreferences.getInstance().then((_) => _sharedPreferences = _);
+  }
+
+  late SharedPreferences _sharedPreferences;
+
+
+
   Future<void> fetchCurrentUsrInfo() async {
     try {
       var s = await _userService.getUser(_accountRepo.currentUserId);
       if (s != null) {
+        List<String> blocked  = s.blocked ?? [];
+        _sharedPreferences.setStringList("block", blocked);
         _userDao.save(s);
       }
     } catch (e) {
@@ -132,9 +143,13 @@ class UserRepo {
     return false;
   }
 
-  Future<bool> editAnimal(Animal animal) async {
+  Future<bool> editAnimal(Animal animal, bool chaneAvatar) async {
     try {
-      if (await _userService.editAnimal(animal)) {
+      if (chaneAvatar) {
+        await _fileRepo.saveLocalFile(animal.avatarId);
+      }
+      _animalDao.save(animal);
+      if (await _userService.editAnimal(animal, chaneAvatar)) {
         _animalDao.save(animal);
         return true;
       }
@@ -142,6 +157,20 @@ class UserRepo {
       _logger.e(e);
     }
     return false;
+  }
+
+  Future<void> addNewAnimal(Animal animal) async {
+    if (animal.avatarId.isNotEmpty) {
+      await _fileRepo.saveLocalFile(animal.avatarId);
+    }
+    animal.owner = _accountRepo.currentUserId;
+    _animalDao.save(animal);
+    var res = await _userService.addNewAnimal(animal);
+    if (res != null) {
+      _animalDao.save(animal);
+    } else {
+      _animalDao.delete(animal);
+    }
   }
 
   Future<bool> deleteAnimal(Animal animal) async {
@@ -221,21 +250,8 @@ class UserRepo {
     }
   }
 
-  Future<void> addNewAnimal(Animal animal) async {
-    if (animal.avatarId.isNotEmpty) {
-      await _fileRepo.saveLocalFile(animal.avatarId);
-    }
-    animal.owner = _accountRepo.currentUserId;
-    _animalDao.save(animal);
-    var res = await _userService.addNewAnimal(animal);
-    if (res != null) {
-      _animalDao.save(animal);
-    } else {
-      _animalDao.delete(animal);
-    }
-  }
-
   void fetchNotifications() async {
+    await _userDao.deleteAllNotifications();
     var res = await _userService.getNotifications(_accountRepo.currentUserId);
     for (var element in res) {
       await _userDao.saveNotification(element);
@@ -340,11 +356,11 @@ class UserRepo {
   Future<Animal?> getAnimalById(int animalId) async {
     try {
       final a = await _animalDao.getAllById(animalId);
-      if(a != null){
+      if (a != null) {
         return a;
-      }else{
+      } else {
         var animal = await _userService.getAnimalById(animalId);
-        if(animal !=  null){
+        if (animal != null) {
           _animalDao.save(animal);
           return animal;
         }

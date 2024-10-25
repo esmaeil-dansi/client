@@ -68,7 +68,7 @@ class _NewPostPageState extends State<NewPostPage> {
                         items: PostType.values
                             .map((e) => DropdownMenuItem<PostType>(
                                   value: e,
-                                  child: Text(e.name.toLowerCase()),
+                                  child: Text(e.name.toLowerCase().tr),
                                 ))
                             .toList(),
                         onChanged: (value) {

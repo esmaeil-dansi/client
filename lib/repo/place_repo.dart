@@ -19,10 +19,16 @@ class PlaceRepo {
     }
   }
 
+  Future<void> delete(Place place) async {
+    if (await _placeService.delete(place.id)) {
+      _placeDao.delete(place.id);
+    }
+  }
+
   Stream<List<Place>?> watch() => _placeDao.watchAll();
 
-  Future<ResultStatus> createNewPlace(Place place,String email) async {
-    var res = await _placeService.createNewPlace(place,email);
+  Future<ResultStatus> createNewPlace(Place place, String email) async {
+    var res = await _placeService.createNewPlace(place, email);
     if (res != null && _accountRepo.isAdmin) {
       _placeDao.save(res);
       fetchPlaces();

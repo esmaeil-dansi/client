@@ -9,8 +9,7 @@ class NotificationService {
   void init() {
     flutterLocalNotificationsPlugin
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()!
-        .requestPermission();
+            AndroidFlutterLocalNotificationsPlugin>()?.requestExactAlarmsPermission();
   }
 
   void onDidReceiveLocalNotification(
@@ -51,8 +50,7 @@ class NotificationService {
       );
       flutterLocalNotificationsPlugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()!
-          .requestPermission();
+              AndroidFlutterLocalNotificationsPlugin>()?.requestExactAlarmsPermission();
       flutterLocalNotificationsPlugin.initialize(
         initializationSettings,
       );

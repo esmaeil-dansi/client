@@ -41,6 +41,8 @@ class Food {
 
   @HiveField(13)
   String? fileUuid;
+  @HiveField(14)
+  int id;
 
   Food(
       {required this.animalUid,
@@ -52,6 +54,7 @@ class Food {
       required this.uid,
       this.fileUuid,
       this.onTime = true,
+      required this.id,
       this.type = FoodType.Dry_Food,
       this.amount = 1,
       required this.daily});

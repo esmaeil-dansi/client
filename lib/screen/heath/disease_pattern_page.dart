@@ -4,6 +4,7 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/DiseasePattern.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/add_disease_pattern_page.dart';
+import 'package:dog_datting_client/screen/heath/delete_widget.dart';
 import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/material.dart';
@@ -105,6 +106,9 @@ class DiseasePatternPage extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  deleteHeath(() {
+                    _animalRepo.deleteDiseasePattern(d);
+                  }),
                   const Icon(
                     Icons.remove_red_eye,
                     size: 30,
@@ -120,9 +124,9 @@ class DiseasePatternPage extends StatelessWidget {
                           const SizedBox(width: 20,),
                           Column(
                             children: [
-                              Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                              Text(DateFormat('MM/dd/yyyy').format(
                                   DateTime.fromMillisecondsSinceEpoch(d.initTime))),
-                              Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                              Text(DateFormat('MM/dd/yyyy').format(
                                   DateTime.fromMillisecondsSinceEpoch(d.endTime))),
                             ],
                           ),

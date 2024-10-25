@@ -29,6 +29,7 @@ class MessageService {
   final _httpService = GetIt.I.get<HttpService>();
   final _notificationService = GetIt.I.get<NotificationService>();
 
+
   final Map<String, Message> _pendingMessages = {};
 
   void startConnection() {
@@ -257,6 +258,7 @@ class MessageService {
           }
         });
   }
+
 
   void disposeCommentListener() => _commentClient?.deactivate();
 

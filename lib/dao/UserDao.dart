@@ -42,6 +42,11 @@ class UserDao {
     await box.delete(id);
   }
 
+  Future<void> deleteAllNotifications() async {
+    var box = await _openNotifications();
+    await box.clear();
+  }
+
   Stream<List<Notifications>?> watchNotifications() async* {
     var box = await _openNotifications();
 
@@ -137,7 +142,7 @@ class UserDao {
 
   Future<void> deleteGallery(Gallery gallery) async {
     var box = await _openGallery(gallery.ownerId);
-    box.delete(gallery.ownerId);
+    box.delete(gallery.id);
   }
 
   Future<void> saveGallery(Gallery gallery) async {

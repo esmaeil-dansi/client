@@ -28,8 +28,9 @@ class _MainDrawerState extends State<MainDrawer> {
   final _accountRepo = GetIt.I.get<AccountRepo>();
 
   final _notification = true.obs;
-  late SharedPreferences _sharedPreferences;
   final _isDarkMode = Get.isDarkMode.obs;
+  late SharedPreferences _sharedPreferences;
+
 
   _initShared() async {
     _sharedPreferences = await SharedPreferences.getInstance();
@@ -195,16 +196,16 @@ class _MainDrawerState extends State<MainDrawer> {
                           style: const TextStyle(fontSize: 15),
                         ),
                       ),
-                      SettingsTile.navigation(
-                        onPressed: (_) async {},
-                        leading: const Icon(
-                          Icons.star_rate_outlined,
-                        ),
-                        title: Text(
-                          'rate_this_app'.tr,
-                          style: const TextStyle(fontSize: 15),
-                        ),
-                      ),
+                      // SettingsTile.navigation(
+                      //   onPressed: (_) async {},
+                      //   leading: const Icon(
+                      //     Icons.star_rate_outlined,
+                      //   ),
+                      //   title: Text(
+                      //     'rate_this_app'.tr,
+                      //     style: const TextStyle(fontSize: 15),
+                      //   ),
+                      // ),
                     ]),
                 SettingsSection(tiles: [
                   SettingsTile.navigation(

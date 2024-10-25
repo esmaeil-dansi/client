@@ -28,6 +28,7 @@ environment:
 # dependencies can be manually updated by changing the version numbers below to
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
+
 dependencies:
   flutter:
     sdk: flutter
@@ -52,9 +53,9 @@ dependencies:
   settings_ui: 2.0.2
   lottie: 2.3.2
   hive_flutter: 1.1.0
-  flutter_local_notifications: 15.1.0+1
+  flutter_local_notifications: 17.2.2
   rxdart: 0.27.7
-  file_picker: 5.2.11
+  file_picker: 8.1.2
   convex_bottom_bar: 3.2.0
   flutter_chat_types: 3.6.2
   image_picker: 0.8.9
@@ -89,7 +90,12 @@ dependencies:
 
 
 
-
+dependency_overrides:
+  archive: ^3.6.1
+  fading_edge_scrollview: ^4.1.1
+  audio_video_progress_bar: ^2.0.3
+  win32: ^5.5.4
+  audio_waveforms: ^1.0.5
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -57,10 +57,29 @@ class _NewAnimalFirstPageState extends State<NewAnimalFirstPage> {
                     child: Stack(
                       children: [
                         Obx(() => _path.value.isNotEmpty
-                            ? CircleAvatar(
-                                maxRadius: 65,
-                                backgroundImage:
-                                    Image.file(File(_path.value)).image,
+                            ? GestureDetector(
+                                onTap: () {
+                                  showDialog(
+                                      context: context,
+                                      builder: (c) {
+                                        return AlertDialog(
+                                            content: ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          child: Image(
+                                              width: Get.width * 0.9,
+                                              height: Get.height * 0.6,
+                                              image: Image.file(
+                                                File(_path.value),
+                                              ).image),
+                                        ));
+                                      });
+                                },
+                                child: CircleAvatar(
+                                  maxRadius: 65,
+                                  backgroundImage:
+                                      Image.file(File(_path.value)).image,
+                                ),
                               )
                             : const CircleAvatar(
                                 maxRadius: 65,
@@ -165,6 +184,8 @@ class _NewAnimalFirstPageState extends State<NewAnimalFirstPage> {
                       Get.to(() => NewAnimalSecondPage(
                             isEdit: widget.animal != null,
                             onEdit: widget.onEdit,
+                            changeAvatar:
+                                widget.animal != null && _path.value.isNotEmpty,
                             animal: widget.animal != null
                                 ? widget.animal!
                                 : Animal(

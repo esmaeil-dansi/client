@@ -80,6 +80,24 @@ class AccountService {
   }
 
   void singUpByEmail(String email, String password) {}
+
+  Future<bool> block(String userId) async {
+    try {
+      final res = await _httpService.get("/blockUser/$userId");
+      return res.statusCode == 200;
+    } catch (e) {
+      _logger.e(e);
+    }
+    return false;
+  }
+
+  Future<bool> unBlock(String userId) async {
+    try {
+      final res = await _httpService.get("/unBlockUser/$userId");
+      return res.statusCode == 200;
+    } catch (e) {
+      _logger.e(e);
+    }
+    return false;
+  }
 }
-
-

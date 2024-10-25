@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dog_datting_client/services/setting_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -30,8 +31,10 @@ class AdvertisingService {
   }
 
   void _loadAd() {
-    loadOpenAppAd();
-    loadNativeBannerAd();
+    if (!kDebugMode) {
+      loadOpenAppAd();
+      loadNativeBannerAd();
+    }
   }
 
   void loadOpenAppAd() async {
@@ -44,8 +47,10 @@ class AdvertisingService {
                 appOpenAd = c;
                 showAppOpenAd();
               },
-              onAdFailedToLoad: (_) {}),
-          orientation: AppOpenAd.orientationPortrait);
+              onAdFailedToLoad: (_) {
+                _logger.e(_);
+              }),
+          orientation: AppOpenAd.orientationLandscapeRight);
     } catch (e) {
       _logger.e(e);
     }
@@ -80,7 +85,7 @@ class AdvertisingService {
           // factoryId: "fadasdwewewe",
           request: const AdRequest(),
           nativeTemplateStyle:
-              NativeTemplateStyle(templateType: TemplateType.small),
+          NativeTemplateStyle(templateType: TemplateType.small),
           listener: NativeAdListener(onAdLoaded: (c) {
             print(".............");
           }, onAdFailedToLoad: (r, f) {

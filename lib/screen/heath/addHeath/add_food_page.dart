@@ -392,6 +392,7 @@ class AddFoodPage extends StatelessWidget {
                   ),
                   onPressed: () async {
                     Food food = Food(
+                        id: 0,
                         animalUid: animal.uid,
                         type: _type.value,
                         foodName: _nameController.text,

@@ -4,6 +4,7 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Food.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/add_food_page.dart';
+import 'package:dog_datting_client/screen/heath/delete_widget.dart';
 import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/material.dart';
@@ -105,6 +106,9 @@ class FoodPage extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  deleteHeath(() {
+                    _animalRepo.deleteFood(food);
+                  }),
                   const Icon(
                     Icons.remove_red_eye,
                     size: 30,

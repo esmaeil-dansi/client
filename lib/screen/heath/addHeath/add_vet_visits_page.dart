@@ -27,7 +27,6 @@ class AddVetVisitsPage extends StatelessWidget {
 
   final RxList<String> _filePaths = (<String>[]).obs;
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -90,25 +89,8 @@ class AddVetVisitsPage extends StatelessWidget {
 
                               if (pickedDate != null) {
                                 _dateTime = pickedDate;
-                                if (context.mounted) {
-                                  var picked = await showTimePicker(
-                                    context: context,
-                                    initialTime: TimeOfDay(
-                                        hour: DateTime.now().hour,
-                                        minute: DateTime.now().minute),
-                                  );
-                                  if (picked != null) {
-                                    _dateTime = DateTime(
-                                        pickedDate.year,
-                                        pickedDate.month,
-                                        pickedDate.day,
-                                        picked.hour,
-                                        picked.minute);
-                                  }
-                                  _birthController.text =
-                                      DateFormat('MM/dd/yyyy, hh:mm a')
-                                          .format(_dateTime);
-                                }
+                                _birthController.text =
+                                    DateFormat('MM/dd/yyyy').format(_dateTime);
                               }
                             },
                           )),
@@ -231,6 +213,7 @@ class AddVetVisitsPage extends StatelessWidget {
                       fileUuids: _filePaths,
                       reminder: _reminder.value,
                       note: _noteController.text,
+                      id: 0,
                       uid: animal.uid +
                           DateTime.now().millisecondsSinceEpoch.toString(),
                       vaccine: '',

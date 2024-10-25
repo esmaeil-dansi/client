@@ -25,10 +25,14 @@ class Weight {
   @HiveField(9)
   String? fileUuid;
 
+  @HiveField(10)
+  int id;
+
   Weight({
     required this.animalUid,
     required this.weight,
     required this.time,
+    required this.id,
     this.note = "",
     this.fileUuids,
     this.fileUuid,

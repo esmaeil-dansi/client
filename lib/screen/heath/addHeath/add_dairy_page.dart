@@ -164,6 +164,7 @@ class AddDairyPage extends StatelessWidget {
                   ),
                   onPressed: () async {
                     Diary diary = Diary(
+                      id: 0,
                       animalUid: animal.uid,
                       initTime: _dateTime.millisecondsSinceEpoch,
                       fileUuids: _filePaths.value,

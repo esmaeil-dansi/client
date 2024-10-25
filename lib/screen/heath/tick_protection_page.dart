@@ -3,6 +3,7 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/TickProtection.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/add_tick_protection_page.dart';
+import 'package:dog_datting_client/screen/heath/delete_widget.dart';
 import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:flutter/material.dart';
 
@@ -104,6 +105,9 @@ class TickProtectionPage extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  deleteHeath(() {
+                    _animalRepo.deleteTickProtection(t);
+                  }),
                   const Icon(
                     Icons.remove_red_eye,
                     size: 30,

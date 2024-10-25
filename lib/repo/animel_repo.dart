@@ -37,29 +37,83 @@ class AnimalRepo {
   Stream<List<Food>?> watchFood(String animalUid) =>
       _heathDao.watchFood(animalUid);
 
+  Future<void> deleteFood(Food f) async {
+    if (await _userService.deleteHeath(f.id)) {
+      _heathDao.deleteFood(f);
+    }
+  }
+
   Stream<List<Weight>?> watchWeight(String animalUid) =>
       _heathDao.watchWeight(animalUid);
+
+  Future<void> deleteWeight(Weight w) async {
+    if (await _userService.deleteHeath(w.id)) {
+      _heathDao.deleteWeight(w);
+    }
+  }
 
   Stream<List<VetVisits>?> watchVetVisits(String animalUid) =>
       _heathDao.watchVetVisits(animalUid);
 
+  Future<void> deleteVetVisit(VetVisits w) async {
+    if (await _userService.deleteHeath(w.id)) {
+      _heathDao.deleteVetVisits(w);
+    }
+  }
+
   Stream<List<Vaccinations>?> watchVaccinations(String animalUid) =>
       _heathDao.watchVaccinations(animalUid);
+
+  Future<void> deleteVaccinations(Vaccinations vaccinations) async {
+    if (await _userService.deleteHeath(vaccinations.id)) {
+      _heathDao.deleteVaccinations(vaccinations);
+    }
+  }
 
   Stream<List<TickProtection>?> watchTickProtection(String animalUid) =>
       _heathDao.watchTickProtection(animalUid);
 
+  Future<void> deleteTickProtection(TickProtection w) async {
+    if (await _userService.deleteHeath(w.id)) {
+      _heathDao.deleteTickProtection(w);
+    }
+  }
+
   Stream<List<Medication>?> watchMedication(String animalUid) =>
       _heathDao.watchMedication(animalUid);
+
+  Future<void> deleteMedication(Medication w) async {
+    if (await _userService.deleteHeath(w.id)) {
+      _heathDao.deleteMedication(w);
+    }
+  }
 
   Stream<List<DiseasePattern>?> watchDiseasePattern(String animalUid) =>
       _heathDao.watchDiseasePattern(animalUid);
 
+  Future<void> deleteDiseasePattern(DiseasePattern w) async {
+    if (await _userService.deleteHeath(w.id)) {
+      _heathDao.deleteDiseasePattern(w);
+    }
+  }
+
   Stream<List<Deworming>?> watchDeworming(String animalUid) =>
       _heathDao.watchDeworming(animalUid);
 
+  Future<void> deleteDeworming(Deworming w) async {
+    if (await _userService.deleteHeath(w.id)) {
+      _heathDao.deleteDeworming(w);
+    }
+  }
+
   Stream<List<Diary>?> watchDairy(String animalUid) =>
       _heathDao.watchDairy(animalUid);
+
+  Future<void> deleteDairy(Diary w) async {
+    if (await _userService.deleteHeath(w.id)) {
+      _heathDao.deleteDairy(w);
+    }
+  }
 
   Future<void> fetchHeath(String animalUid) async {
     var res = await _userService.fetchHeath(animalUid);
@@ -69,42 +123,42 @@ class AnimalRepo {
           switch (element.heath.type) {
             case HeathType.Weight:
               _heathDao.saveWeight(Weight.fromJson(element.heath.body)
-                ..fileUuids = element.fileUuids);
+                ..fileUuids = element.fileUuids..id = element.id);
               break;
             case HeathType.FOOD:
               _heathDao.saveFood(Food.fromJson(element.heath.body)
-                ..fileUuids = element.fileUuids);
+                ..fileUuids = element.fileUuids..id = element.id);
               break;
             case HeathType.VET_VISIT:
               _heathDao.saveVetVisits(VetVisits.fromJson(element.heath.body)
-                ..fileUuids = element.fileUuids);
+                ..fileUuids = element.fileUuids..id = element.id);
               break;
             case HeathType.Vaccinations:
               _heathDao.saveVaccinations(
                   Vaccinations.fromJson(element.heath.body)
-                    ..fileUuids = element.fileUuids);
+                    ..fileUuids = element.fileUuids..id = element.id);
               break;
             case HeathType.TickProtection:
               _heathDao.saveTickProtection(
                   TickProtection.fromJson(element.heath.body)
-                    ..fileUuids = element.fileUuids);
+                    ..fileUuids = element.fileUuids..id = element.id);
               break;
             case HeathType.DiseasePattern:
               _heathDao.saveDiseasePattern(
                   DiseasePattern.fromJson(element.heath.body)
-                    ..fileUuids = element.fileUuids);
+                    ..fileUuids = element.fileUuids..id = element.id);
               break;
             case HeathType.Diary:
               _heathDao.saveDairy(Diary.fromJson(element.heath.body)
-                ..fileUuids = element.fileUuids);
+                ..fileUuids = element.fileUuids..id = element.id);
               break;
             case HeathType.Medication:
               _heathDao.saveMedication(Medication.fromJson(element.heath.body)
-                ..fileUuids = element.fileUuids);
+                ..fileUuids = element.fileUuids..id = element.id);
               break;
             case HeathType.Deworming:
               _heathDao.saveDeworming(Deworming.fromJson(element.heath.body)
-                ..fileUuids = element.fileUuids);
+                ..fileUuids = element.fileUuids..id = element.id);
               break;
           }
         } catch (e) {
@@ -122,10 +176,12 @@ class AnimalRepo {
         _fileRepo.saveLocalFile(element);
       }
     }
-    if (await _userService.addHeath(
+    var id = await _userService.addHeath(
         Heath(type: HeathType.FOOD, body: food.toJson()),
         food.animalUid,
-        fileUuid)) {
+        fileUuid);
+    if (id != null) {
+      food.id = id;
       _heathDao.saveFood(food);
     }
   }
@@ -138,10 +194,10 @@ class AnimalRepo {
         _fileRepo.saveLocalFile(element);
       }
     }
-    if (await _userService.addHeath(
-        Heath(type: HeathType.Diary, body: d.toJson()),
-        d.animalUid,
-        fileUuid)) {
+    var res = await _userService.addHeath(
+        Heath(type: HeathType.Diary, body: d.toJson()), d.animalUid, fileUuid);
+    if (res != null) {
+      d.id = res;
       _heathDao.saveDairy(d);
     }
   }
@@ -154,10 +210,12 @@ class AnimalRepo {
         _fileRepo.saveLocalFile(element);
       }
     }
-    if (await _userService.addHeath(
+    var res = await _userService.addHeath(
         Heath(type: HeathType.Deworming, body: d.toJson()),
         d.animalUid,
-        fileUuid)) {
+        fileUuid);
+    if (res != null) {
+      d.id = res;
       _heathDao.saveDeworming(d);
     }
   }
@@ -170,10 +228,12 @@ class AnimalRepo {
         _fileRepo.saveLocalFile(element);
       }
     }
-    if (await _userService.addHeath(
+    var res = await _userService.addHeath(
         Heath(type: HeathType.DiseasePattern, body: d.toJson()),
         d.animalUid,
-        fileUuid)) {
+        fileUuid);
+    if (res != null) {
+      d.id = res;
       _heathDao.saveDiseasePattern(d);
     }
   }
@@ -186,10 +246,12 @@ class AnimalRepo {
         _fileRepo.saveLocalFile(element);
       }
     }
-    if (await _userService.addHeath(
+    var res = await _userService.addHeath(
         Heath(type: HeathType.Medication, body: d.toJson()),
         d.animalUid,
-        fileUuid)) {
+        fileUuid);
+    if (res != null) {
+      d.id = res;
       _heathDao.saveMedication(d);
     }
   }
@@ -202,10 +264,12 @@ class AnimalRepo {
         _fileRepo.saveLocalFile(element);
       }
     }
-    if (await _userService.addHeath(
+    var res = await _userService.addHeath(
         Heath(type: HeathType.TickProtection, body: d.toJson()),
         d.animalUid,
-        fileUuid)) {
+        fileUuid);
+    if (res != null) {
+      d.id = res;
       _heathDao.saveTickProtection(d);
     }
   }
@@ -218,10 +282,12 @@ class AnimalRepo {
         _fileRepo.saveLocalFile(element);
       }
     }
-    if (await _userService.addHeath(
+    var res = await _userService.addHeath(
         Heath(type: HeathType.Vaccinations, body: d.toJson()),
         d.animalUid,
-        fileUuid)) {
+        fileUuid);
+    if (res != null) {
+      d.id = res;
       _heathDao.saveVaccinations(d);
     }
   }
@@ -234,10 +300,12 @@ class AnimalRepo {
         _fileRepo.saveLocalFile(element);
       }
     }
-    if (await _userService.addHeath(
+    var res = await _userService.addHeath(
         Heath(type: HeathType.VET_VISIT, body: d.toJson()),
         d.animalUid,
-        fileUuid)) {
+        fileUuid);
+    if (res != null) {
+      d.id = res;
       _heathDao.saveVetVisits(d);
     }
   }
@@ -251,10 +319,10 @@ class AnimalRepo {
       }
     }
     d.fileUuid = fileUuid;
-    if (await _userService.addHeath(
-        Heath(type: HeathType.Weight, body: d.toJson()),
-        d.animalUid,
-        fileUuid)) {
+    var res = await _userService.addHeath(
+        Heath(type: HeathType.Weight, body: d.toJson()), d.animalUid, fileUuid);
+    if (res != null) {
+      d.id = res;
       _heathDao.saveWeight(d);
     }
   }

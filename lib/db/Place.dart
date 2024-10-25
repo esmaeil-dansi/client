@@ -43,6 +43,9 @@ class Place {
   @HiveField(12)
   String phone;
 
+  @HiveField(13)
+  String requester;
+
   Place(
       {required this.name,
       this.submitted = false,
@@ -55,6 +58,7 @@ class Place {
       this.type = const [],
       this.locationInfo,
       this.description = "",
+      this.requester = "",
       this.id = 0});
 
   Map<String, dynamic> toJson(String fileUuid, String email, String requester) {
@@ -93,6 +97,7 @@ class Place {
             : null,
         owner: data["owner"],
         phone: data["phone"],
+        requester: data["requester"],
         id: data["id"] as int,
         location: Location.fromJson(data["location"]),
       );

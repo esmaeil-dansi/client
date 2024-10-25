@@ -28,6 +28,7 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       fileUuid: fields[13] as String?,
       type: fields[9] as PerType,
       delay: fields[10] as int,
+      id: fields[14] as int,
       dosage: fields[11] as String,
     );
   }
@@ -35,7 +36,7 @@ class MedicationAdapter extends TypeAdapter<Medication> {
   @override
   void write(BinaryWriter writer, Medication obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(13)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -59,7 +60,9 @@ class MedicationAdapter extends TypeAdapter<Medication> {
       ..writeByte(11)
       ..write(obj.dosage)
       ..writeByte(13)
-      ..write(obj.fileUuid);
+      ..write(obj.fileUuid)
+      ..writeByte(14)
+      ..write(obj.id);
   }
 
   @override
@@ -88,6 +91,7 @@ Medication _$MedicationFromJson(Map<String, dynamic> json) => Medication(
       fileUuid: json['fileUuid'] as String?,
       type: $enumDecodeNullable(_$PerTypeEnumMap, json['type']) ?? PerType.Day,
       delay: json['delay'] as int? ?? 0,
+      id: json['id'] as int,
       dosage: json['dosage'] as String? ?? "",
     );
 
@@ -104,6 +108,7 @@ Map<String, dynamic> _$MedicationToJson(Medication instance) =>
       'delay': instance.delay,
       'dosage': instance.dosage,
       'fileUuid': instance.fileUuid,
+      'id': instance.id,
     };
 
 const _$PerTypeEnumMap = {

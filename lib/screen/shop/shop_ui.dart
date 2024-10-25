@@ -29,13 +29,13 @@ class ShopUi extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Center(child: Avatar(shop.avatar, r: 70)),
+        Center(child: Avatar(shop.avatar, r: 70,isAvatar: false,)),
         const SizedBox(
           height: 20,
         ),
-        ShopDetailsPage(
-          shop,
-        ),
+        // ShopDetailsPage(
+        //   shop,
+        // ),
         Padding(
           padding: const EdgeInsets.all(10.0),
           child: Row(

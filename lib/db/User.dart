@@ -42,6 +42,9 @@ class User {
   @HiveField(12)
   List<AnimalType>? casually;
 
+  @HiveField(13)
+  List<String>? blocked;
+
   User(
       {required this.userId,
       this.name,
@@ -54,6 +57,7 @@ class User {
       this.myFriend,
       this.info,
       this.lastUpdateTime,
+        this.blocked,
       this.interests});
 
   User copy(
@@ -67,6 +71,7 @@ class User {
           bool? playingPartner,
           List<AnimalType>? casually,
           List<AnimalType>? certified,
+          List<String >? blocked,
           String? username,
           int? lastUpdateTime}) =>
       User(
@@ -80,6 +85,7 @@ class User {
           info: info ?? this.info,
           username: username ?? this.username,
           myFriend: myFriend ?? this.myFriend,
+          blocked: blocked ?? this.blocked,
           interests: interests ?? this.interests,
           lastUpdateTime: lastUpdateTime ?? this.lastUpdateTime);
 
@@ -101,7 +107,8 @@ class User {
           .split(",")
           .map((e) => convertType(e))
           .toList(),
-      interests: (u["interests"] ?? "").split(","));
+      interests: (u["interests"] ?? "").split(",")
+  );
 
   static AnimalType convertType(String type) =>
       AnimalType.values.firstWhere((element) => element.name == type);

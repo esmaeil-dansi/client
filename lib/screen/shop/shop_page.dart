@@ -24,6 +24,7 @@ class _ShopPageState extends State<ShopPage> {
   ScrollController controller = ScrollController();
 
   final _shops = <Shop>[];
+  final _searchStarted = false.obs;
   final _filteredShops = <Shop>[].obs;
   final _textController = TextEditingController();
 
@@ -38,11 +39,14 @@ class _ShopPageState extends State<ShopPage> {
     _textController.addListener(() {
       var q = _textController.text.toLowerCase();
       if (q.isNotEmpty) {
+        _searchStarted.value = true;
         _filteredShops.clear();
         _filteredShops.addAll(_shops.where((element) =>
             element.description.toLowerCase().contains(q) ||
             element.title.toLowerCase().contains(q)));
+        _searchStarted.value = false;
       } else {
+        _searchStarted.value = false;
         _filteredShops.clear();
         _filteredShops.addAll(_shops);
       }
@@ -105,7 +109,9 @@ class _ShopPageState extends State<ShopPage> {
                           },
                           itemCount: _filteredShops.length),
                     )
-                  : const Center(child: CircularProgressIndicator())),
+                  : _searchStarted.value
+                      ? const Center(child: CircularProgressIndicator())
+                      : Text("No_results_found".tr)),
             ],
           ),
         ));

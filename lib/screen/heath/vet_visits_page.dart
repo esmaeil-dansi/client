@@ -4,6 +4,7 @@ import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/VetVisits.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/add_vet_visits_page.dart';
+import 'package:dog_datting_client/screen/heath/delete_widget.dart';
 import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/material.dart';
@@ -105,6 +106,9 @@ class VetVisitsPage extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  deleteHeath(() {
+                    _animalRepo.deleteVetVisit(v);
+                  }),
                   const Icon(
                     Icons.remove_red_eye,
                     size: 30,
@@ -126,7 +130,7 @@ class VetVisitsPage extends StatelessWidget {
                   Row(
                     children: [
                       const Icon(Icons.date_range),
-                      Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                      Text(DateFormat('MM/dd/yyyy').format(
                           DateTime.fromMillisecondsSinceEpoch(v.time))),
                     ],
                   ),

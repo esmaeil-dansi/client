@@ -1,4 +1,3 @@
-
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/DiseasePattern.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
@@ -87,25 +86,9 @@ class AddDiseasePatternPage extends StatelessWidget {
 
                                   if (pickedDate != null) {
                                     _startTime = pickedDate;
-                                    if (context.mounted) {
-                                      var picked = await showTimePicker(
-                                        context: context,
-                                        initialTime: TimeOfDay(
-                                            hour: DateTime.now().hour,
-                                            minute: DateTime.now().minute),
-                                      );
-                                      if (picked != null) {
-                                        _startTime = DateTime(
-                                            pickedDate.year,
-                                            pickedDate.month,
-                                            pickedDate.day,
-                                            picked.hour,
-                                            picked.minute);
-                                      }
-                                      _initTimeController.text =
-                                          DateFormat('MM/dd/yyyy, hh:mm a')
-                                              .format(_startTime);
-                                    }
+                                    _initTimeController.text =
+                                        DateFormat('MM/dd/yyyy')
+                                            .format(_startTime);
                                   }
                                 },
                               )),
@@ -133,25 +116,9 @@ class AddDiseasePatternPage extends StatelessWidget {
 
                                   if (pickedDate != null) {
                                     _endTime = pickedDate;
-                                    if (context.mounted) {
-                                      var picked = await showTimePicker(
-                                        context: context,
-                                        initialTime: TimeOfDay(
-                                            hour: DateTime.now().hour,
-                                            minute: DateTime.now().minute),
-                                      );
-                                      if (picked != null) {
-                                        _endTime = DateTime(
-                                            pickedDate.year,
-                                            pickedDate.month,
-                                            pickedDate.day,
-                                            picked.hour,
-                                            picked.minute);
-                                      }
-                                      _endTimeController.text =
-                                          DateFormat('MM/dd/yyyy, hh:mm a')
-                                              .format(_endTime);
-                                    }
+                                    _endTimeController.text =
+                                        DateFormat('MM/dd/yyyy')
+                                            .format(_endTime);
                                   }
                                 },
                               )),
@@ -204,6 +171,7 @@ class AddDiseasePatternPage extends StatelessWidget {
                   ),
                   onPressed: () async {
                     DiseasePattern diseasePattern = DiseasePattern(
+                      id: 0,
                       animalUid: animal.uid,
                       initTime: _startTime.millisecondsSinceEpoch,
                       fileUuids: _filePaths,

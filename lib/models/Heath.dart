@@ -29,6 +29,7 @@ enum HeathType {
 class HeathRes{
   Heath heath;
   List<String> fileUuids;
+  int id;
 
-  HeathRes(this.heath, this.fileUuids);
+  HeathRes(this.heath, this.fileUuids,this.id);
 }

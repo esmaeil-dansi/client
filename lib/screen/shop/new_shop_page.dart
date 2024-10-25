@@ -97,7 +97,7 @@ class _NewShopPageState extends State<NewShopPage> {
                         minLines: 1,
                         controller: _linkTextController,
                         decoration: InputDecoration(
-                          labelText: "link".tr,
+                          labelText: "website".tr,
                           border: OutlineInputBorder(
                             borderSide:
                                 const BorderSide(width: 3, color: Colors.red),
@@ -137,11 +137,8 @@ class _NewShopPageState extends State<NewShopPage> {
                                     bottom: 10,
                                     child: IconButton(
                                       onPressed: () {
-                                        showSelectImageBottomSheet((path) => {
-                                              _path.update((val) {
-                                                _path.value = path.first;
-                                              })
-                                            });
+                                        showSelectImageBottomSheet((path) =>
+                                            {_path.value = path.first});
                                       },
                                       icon: const Icon(
                                         Icons.change_circle_outlined,
@@ -155,22 +152,19 @@ class _NewShopPageState extends State<NewShopPage> {
                             : IconButton(
                                 onPressed: () {
                                   FocusScope.of(context).unfocus();
-                                  showSelectImageBottomSheet((path) => {
-                                        _path.update((val) {
-                                          _path.value = path.first;
-                                        })
-                                      });
+                                  showSelectImageBottomSheet(
+                                      (path) => {_path.value = path.first});
                                 },
                                 icon: const Icon(Icons.add_a_photo))),
                       ),
-                      const Divider(),
-                      AttachFileWidget(
-                        onAttach: (_) {
-                          _itemsFilePaths.clear();
-                          _itemsFilePaths.addAll(_);
-                        },
-                        multi: true,
-                      ),
+                      // const Divider(),
+                      // AttachFileWidget(
+                      //   onAttach: (_) {
+                      //     _itemsFilePaths.clear();
+                      //     _itemsFilePaths.addAll(_);
+                      //   },
+                      //   multi: true,
+                      // ),
                       const SizedBox(
                         height: 30,
                       )
@@ -213,6 +207,7 @@ class _NewShopPageState extends State<NewShopPage> {
                             fontSize: 16.0);
                         Get.back();
                       } else if (res == ResultStatus.SUCCESS) {
+                        _shopRepo.fetchShops();
                         Fluttertoast.showToast(
                             msg: "Success",
                             toastLength: Toast.LENGTH_SHORT,

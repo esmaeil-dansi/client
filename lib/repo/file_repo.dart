@@ -33,6 +33,8 @@ class FileRepo {
     return await (_fileService.uploadMessageFile(path));
   }
 
+  Stream<FileInfo?> watch(String id) => _fileDao.watch(id);
+
   Future<File?> getAvatar(String uuid, {bool isAvatar = false}) async {
     var res = await _fileDao.getFile(uuid);
     if (res != null) {

@@ -1,8 +1,7 @@
 import 'package:dog_datting_client/db/Place.dart';
 import 'package:dog_datting_client/models/PlaceType.dart';
+import 'package:dog_datting_client/repo/place_repo.dart';
 import 'package:dog_datting_client/screen/shared/file_ui.dart';
-import 'package:dog_datting_client/screen/user_page.dart';
-import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
 import 'package:dog_datting_client/screen/shared/location_info.dart';
 import 'package:dog_datting_client/services/location_service.dart';
@@ -33,6 +32,7 @@ class PlaceUi extends StatelessWidget {
   });
 
   final _locationUtils = GetIt.I.get<LocationService>();
+  final _placeRepo = GetIt.I.get<PlaceRepo>();
 
   @override
   Widget build(BuildContext context) {
@@ -51,8 +51,12 @@ class PlaceUi extends StatelessWidget {
                     ? ImageSlideshow(
                         autoPlayInterval: 0,
                         isLoop: false,
-                        children:
-                            place.fileUuids.map((e) => FileUi(e)).toList(),
+                        children: place.fileUuids
+                            .map((e) => FileUi(
+                                  e,
+                                  isClickAble: true,
+                                ))
+                            .toList(),
                       )
                     : buildDefaultImage(Icons.house),
               ),
@@ -70,10 +74,11 @@ class PlaceUi extends StatelessWidget {
                               borderRadius: BorderRadius.circular(50)),
                           child: GestureDetector(
                             child: Avatar(place.owner),
-                            onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                    builder: (c) =>
-                                        UserPage(userId: place.owner))),
+                            // onTap: () => Navigator.of(context).push(
+                            //     MaterialPageRoute(
+                            //         builder: (c) =>
+                            //             UserPage(userId: place.owner))
+                            // ),
                           )),
                     )),
               if (showDelete)
@@ -85,7 +90,7 @@ class PlaceUi extends StatelessWidget {
                         color: Colors.redAccent,
                       ),
                       onPressed: () {
-                        // _postRepo.deletePost(place);
+                        _placeRepo.delete(place);
                       },
                     )),
             ],
@@ -94,9 +99,22 @@ class PlaceUi extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(left: 16),
-                child: Row(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        if (place.type.contains(PlaceType.DOG))
+                          const Text('🐶'),
+                        if (place.type.contains(PlaceType.CAT))
+                          const Text('🐱'),
+                        if (place.type.contains(PlaceType.HORSE))
+                          const Text('🐴'),
+                        if (place.type.contains(PlaceType.RABBIT))
+                          const Text('🐇'),
+                      ],
+                    ),
                     Row(
                       children: [
                         const Icon(
@@ -108,40 +126,18 @@ class PlaceUi extends StatelessWidget {
                                 longitude: place.location.lon,
                                 latitude: place.location.lat),
                             builder: (context, snapshot) {
-                              return Text(
-                                  snapshot.hasData && snapshot.data != null
-                                      ? snapshot.data!
-                                      : "");
+                              return SizedBox(
+                                width: 110,
+                                child: Text(
+                                    snapshot.hasData && snapshot.data != null
+                                        ? snapshot.data!
+                                        : "",style: TextStyle(fontSize: 11),),
+                              );
                             }),
                       ],
                     ),
-                    const SizedBox(
-                      width: 10,
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        if (place.type.contains(PlaceType.DOG))
-                          const Text('🐶'),
-                        if (place.type.contains(PlaceType.CAT))
-                          const Text('🐱'),
-                        if (place.type.contains(PlaceType.HORSE))
-                          const Text('🐴'),
-                        if (place.type.contains(PlaceType.RABBIT))
-                          const Text('🐇'),
-                      ],
-                    )
                   ],
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 20, left: 10),
-                child: SizedBox(
-                    width: MediaQuery.of(context).size.width * 2 / 3,
-                    child: Text(
-                      place.description,
-                      overflow: TextOverflow.clip,
-                    )),
               ),
               Align(
                 alignment: Alignment.bottomRight,
@@ -174,6 +170,16 @@ class PlaceUi extends StatelessWidget {
                                       const SizedBox(
                                         height: 5,
                                       ),
+                                      Padding(
+                                        padding: const EdgeInsets.all(8.0),
+                                        child: TextField(
+                                          decoration: InputDecoration(
+                                              labelText: "description".tr),
+                                          controller: TextEditingController(
+                                              text: place.description),
+                                          // overflow: TextOverflow.clip,
+                                        ),
+                                      ),
                                       InputDecorator(
                                         decoration: InputDecoration(
                                             labelText: "location".tr),
@@ -191,12 +197,18 @@ class PlaceUi extends StatelessWidget {
                                                                 .location.lat),
                                                     builder:
                                                         (context, snapshot) {
-                                                      return Text(snapshot
-                                                                  .hasData &&
-                                                              snapshot.data !=
-                                                                  null
-                                                          ? snapshot.data!
-                                                          : "");
+                                                      return SizedBox(
+                                                        width: Get.width / 2,
+                                                        child: Text(
+                                                          snapshot.hasData &&
+                                                                  snapshot.data !=
+                                                                      null
+                                                              ? snapshot.data!
+                                                              : "",
+                                                          overflow:
+                                                              TextOverflow.clip,
+                                                        ),
+                                                      );
                                                     }),
                                               ],
                                             ),

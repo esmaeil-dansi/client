@@ -29,11 +29,14 @@ class TickProtection {
 
   @HiveField(10)
   String? fileUuid;
+  @HiveField(11)
+  int id;
 
   TickProtection(
       {required this.animalUid,
       required this.preparation,
       required this.initTime,
+      required this.id,
       this.type = PerType.MONTH,
       this.note = "",
       this.fileUuids,

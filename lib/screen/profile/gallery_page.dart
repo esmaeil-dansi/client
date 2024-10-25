@@ -2,6 +2,7 @@ import 'package:dog_datting_client/db/Gallery.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/repo/file_repo.dart';
+import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +46,7 @@ class GalleryPage extends StatelessWidget {
           child: Column(
             // alignment: Alignment.center,
             children: [
-              ImageUi(filePath: gallery.fileInfo),
+              FileUi( gallery.fileInfo),
               Center(
                 child: Container(
                   width: MediaQuery.of(context).size.width,

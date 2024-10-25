@@ -23,6 +23,7 @@ class DiaryAdapter extends TypeAdapter<Diary> {
       note: fields[5] as String,
       fileUuids: (fields[6] as List?)?.cast<String>(),
       fileUuid: fields[9] as String,
+      id: fields[10] as int,
       uid: fields[8] as String,
     );
   }
@@ -30,7 +31,7 @@ class DiaryAdapter extends TypeAdapter<Diary> {
   @override
   void write(BinaryWriter writer, Diary obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(8)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -44,7 +45,9 @@ class DiaryAdapter extends TypeAdapter<Diary> {
       ..writeByte(8)
       ..write(obj.uid)
       ..writeByte(9)
-      ..write(obj.fileUuid);
+      ..write(obj.fileUuid)
+      ..writeByte(10)
+      ..write(obj.id);
   }
 
   @override
@@ -68,6 +71,7 @@ Diary _$DiaryFromJson(Map<String, dynamic> json) => Diary(
       initTime: json['initTime'] as int,
       note: json['note'] as String? ?? "",
       fileUuid: json['fileUuid'] as String? ?? "",
+      id: json['id'] as int,
       uid: json['uid'] as String,
     );
 
@@ -78,4 +82,5 @@ Map<String, dynamic> _$DiaryToJson(Diary instance) => <String, dynamic>{
       'note': instance.note,
       'uid': instance.uid,
       'fileUuid': instance.fileUuid,
+      'id': instance.id,
     };

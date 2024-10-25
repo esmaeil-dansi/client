@@ -227,6 +227,9 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
         slivers: <Widget>[
           SliverAppBar(
               pinned: true,
+              leading: IconButton(icon: const Icon(CupertinoIcons.back,color: Colors.black,), onPressed: () {
+                Get.back();
+              },),
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(0.0),
                 child: Obx(() => offset > 240
@@ -285,6 +288,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                       ),
                     )
                   : FlexibleSpaceBar(
+
                       key: const Key("1"),
                       titlePadding: offset > 240 ? null : EdgeInsets.zero,
                       expandedTitleScale: 1.2,
@@ -314,6 +318,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                           height: max(125 - offset.value, 200),
                                           child: Avatar(
                                             _animal.value.avatarId,
+                                            defaultIcon: Icons.pets_outlined,
                                             r: 60,
                                           )),
                                     ),
@@ -438,12 +443,12 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                               toastLength: Toast.LENGTH_LONG,
                                               gravity: ToastGravity.CENTER,
                                               timeInSecForIosWeb: 1,
-                                              backgroundColor: Colors.red,
-                                              textColor: Colors.blue,
+                                              backgroundColor: Colors.green,
+                                              textColor: Colors.white,
                                               fontSize: 18.0);
                                           _isLost.value = !_isLost.value;
                                           _animal.value.lose = _isLost.value;
-                                          _userRepo.editAnimal(_animal.value);
+                                          _userRepo.editAnimal(_animal.value,false);
                                         },
                                         child: Container(
                                           width: 45,
@@ -468,7 +473,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                                           onChanged: (_) {
                                             _isLost.value = !_isLost.value;
                                             _animal.value.lose = _isLost.value;
-                                            _userRepo.editAnimal(_animal.value);
+                                            _userRepo.editAnimal(_animal.value,false);
                                           })
                                   ],
                                 ),
@@ -698,6 +703,7 @@ class _AnimalProfilePageState extends State<AnimalProfilePage>
                     gallery.fileInfo,
                     defaultIcon:
                         const IconData(0xe4a1, fontFamily: 'MaterialIcons'),
+                    isClickAble: true,
                   )),
               if (gallery.id == 0)
                 const Center(

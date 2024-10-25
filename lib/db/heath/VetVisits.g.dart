@@ -20,6 +20,7 @@ class VetVisitsAdapter extends TypeAdapter<VetVisits> {
       animalUid: fields[1] as String,
       vaccine: fields[2] as String,
       time: fields[3] as int,
+      id: fields[13] as int,
       costs: fields[9] as double,
       location: fields[10] as Location,
       note: fields[5] as String,
@@ -34,7 +35,7 @@ class VetVisitsAdapter extends TypeAdapter<VetVisits> {
   @override
   void write(BinaryWriter writer, VetVisits obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(12)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -56,7 +57,9 @@ class VetVisitsAdapter extends TypeAdapter<VetVisits> {
       ..writeByte(10)
       ..write(obj.location)
       ..writeByte(12)
-      ..write(obj.fileUuid);
+      ..write(obj.fileUuid)
+      ..writeByte(13)
+      ..write(obj.id);
   }
 
   @override
@@ -78,6 +81,7 @@ VetVisits _$VetVisitsFromJson(Map<String, dynamic> json) => VetVisits(
       animalUid: json['animalUid'] as String,
       vaccine: json['vaccine'] as String,
       time: json['time'] as int,
+      id: json['id'] as int,
       costs: (json['costs'] as num?)?.toDouble() ?? 0.0,
       location: Location.fromJson(json['location'] as Map<String, dynamic>),
       note: json['note'] as String? ?? "",
@@ -98,4 +102,5 @@ Map<String, dynamic> _$VetVisitsToJson(VetVisits instance) => <String, dynamic>{
       'reason': instance.reason,
       'location': instance.location,
       'fileUuid': instance.fileUuid,
+      'id': instance.id,
     };

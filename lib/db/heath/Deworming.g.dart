@@ -26,6 +26,7 @@ class DewormingAdapter extends TypeAdapter<Deworming> {
       fileUuids: (fields[6] as List?)?.cast<String>(),
       duration: fields[10] as int,
       reminder: fields[7] as bool,
+      id: fields[12] as int,
       uid: fields[8] as String,
     );
   }
@@ -33,7 +34,7 @@ class DewormingAdapter extends TypeAdapter<Deworming> {
   @override
   void write(BinaryWriter writer, Deworming obj) {
     writer
-      ..writeByte(10)
+      ..writeByte(11)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -53,7 +54,9 @@ class DewormingAdapter extends TypeAdapter<Deworming> {
       ..writeByte(10)
       ..write(obj.duration)
       ..writeByte(11)
-      ..write(obj.fileUuid);
+      ..write(obj.fileUuid)
+      ..writeByte(12)
+      ..write(obj.id);
   }
 
   @override
@@ -81,6 +84,7 @@ Deworming _$DewormingFromJson(Map<String, dynamic> json) => Deworming(
       fileUuid: json['fileUuid'] as String?,
       duration: json['duration'] as int,
       reminder: json['reminder'] as bool? ?? true,
+      id: json['id'] as int,
       uid: json['uid'] as String,
     );
 
@@ -94,6 +98,7 @@ Map<String, dynamic> _$DewormingToJson(Deworming instance) => <String, dynamic>{
       'uid': instance.uid,
       'duration': instance.duration,
       'fileUuid': instance.fileUuid,
+      'id': instance.id,
     };
 
 const _$PerTypeEnumMap = {

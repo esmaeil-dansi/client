@@ -32,6 +32,8 @@ class Deworming {
 
   @HiveField(11)
   String? fileUuid;
+  @HiveField(12)
+  int id;
 
   Deworming(
       {required this.animalUid,
@@ -43,10 +45,11 @@ class Deworming {
       this.fileUuids,
       required this.duration,
       this.reminder = true,
+      required this.id,
       required this.uid});
 
-  factory Deworming.fromJson(Map<String, dynamic> json) => _$DewormingFromJson(json);
+  factory Deworming.fromJson(Map<String, dynamic> json) =>
+      _$DewormingFromJson(json);
 
   Map<String, dynamic> toJson() => _$DewormingToJson(this);
 }
-

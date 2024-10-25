@@ -24,6 +24,8 @@ class Diary {
 
   @HiveField(9)
   String fileUuid;
+  @HiveField(10)
+  int id;
 
   Diary(
       {required this.animalUid,
@@ -32,6 +34,7 @@ class Diary {
       this.note = "",
       this.fileUuids,
       this.fileUuid = "",
+      required this.id,
       required this.uid});
 
   factory Diary.fromJson(Map<String, dynamic> json) => _$DiaryFromJson(json);

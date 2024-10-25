@@ -1,4 +1,5 @@
 import 'package:dog_datting_client/db/Place.dart';
+import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/place_repo.dart';
 
 import 'package:dog_datting_client/screen/place_ui.dart';
@@ -18,6 +19,7 @@ class PlacesPage extends StatefulWidget {
 
 class _PlacesPageState extends State<PlacesPage> {
   final _placeRepo = GetIt.I.get<PlaceRepo>();
+  final _accountRepo = GetIt.I.get<AccountRepo>();
   final _textController = TextEditingController();
   final List<Place> _filteredPlaces = <Place>[].obs;
   final List<Place> _places = <Place>[];
@@ -104,6 +106,8 @@ class _PlacesPageState extends State<PlacesPage> {
                       itemBuilder: (c, index) => PlaceUi(
                         place: _filteredPlaces[index],
                         showSendMessage: true,
+                        showDelete: _filteredPlaces[index].owner ==
+                            _accountRepo.currentUserId,
                       ),
                       separatorBuilder: (BuildContext context, int index) {
                         return const Divider(

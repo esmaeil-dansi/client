@@ -26,6 +26,7 @@ class FoodAdapter extends TypeAdapter<Food> {
       uid: fields[8] as String,
       fileUuid: fields[13] as String?,
       onTime: fields[10] as bool,
+      id: fields[14] as int,
       type: fields[9] as FoodType,
       amount: fields[12] as int,
       daily: (fields[11] as List).cast<TimeOfDay>(),
@@ -35,7 +36,7 @@ class FoodAdapter extends TypeAdapter<Food> {
   @override
   void write(BinaryWriter writer, Food obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(13)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -59,7 +60,9 @@ class FoodAdapter extends TypeAdapter<Food> {
       ..writeByte(12)
       ..write(obj.amount)
       ..writeByte(13)
-      ..write(obj.fileUuid);
+      ..write(obj.fileUuid)
+      ..writeByte(14)
+      ..write(obj.id);
   }
 
   @override
@@ -86,6 +89,7 @@ Food _$FoodFromJson(Map<String, dynamic> json) => Food(
       uid: json['uid'] as String,
       fileUuid: json['fileUuid'] as String?,
       onTime: json['onTime'] as bool? ?? true,
+      id: json['id'] as int,
       type: $enumDecodeNullable(_$FoodTypeEnumMap, json['type']) ??
           FoodType.Dry_Food,
       amount: json['amount'] as int? ?? 1,
@@ -106,6 +110,7 @@ Map<String, dynamic> _$FoodToJson(Food instance) => <String, dynamic>{
       'daily': instance.daily,
       'amount': instance.amount,
       'fileUuid': instance.fileUuid,
+      'id': instance.id,
     };
 
 const _$FoodTypeEnumMap = {

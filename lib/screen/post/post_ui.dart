@@ -1,6 +1,7 @@
 import 'package:dog_datting_client/db/Post.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/post_repo.dart';
+import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:dog_datting_client/screen/shared/loader.dart';
 import 'package:dog_datting_client/screen/shared/location_info.dart';
@@ -51,7 +52,7 @@ class PostUi extends StatelessWidget {
                         autoPlayInterval: 0,
                         isLoop: false,
                         children: post.fileUuids
-                            .map((e) => ImageUi(filePath: e))
+                            .map((e) => FileUi(e))
                             .toList(),
                       )
                     : buildDefaultImage(

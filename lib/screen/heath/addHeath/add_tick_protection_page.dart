@@ -196,6 +196,7 @@ class AddTickProtectionPage extends StatelessWidget {
                   onPressed: () async {
                     TickProtection t = TickProtection(
                       animalUid: animal.uid,
+                      id: 0,
                       initTime: _dateTime.millisecondsSinceEpoch,
                       fileUuids: _filePaths,
                       reminder: _reminder.value,

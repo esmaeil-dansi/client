@@ -25,6 +25,8 @@ class _ChatPageState extends State<ChatPage> {
   final _accountRepo = GetIt.I.get<AccountRepo>();
   final _userRepo = GetIt.I.get<UserRepo>();
 
+  final _isBlock = false.obs;
+
   final BehaviorSubject<cv.ChatController?> _chatController =
       BehaviorSubject.seeded(null);
 
@@ -34,6 +36,7 @@ class _ChatPageState extends State<ChatPage> {
 
   @override
   void initState() {
+    _isBlock.value = _accountRepo.isBlock(widget.chatId);
     _messageRepo.fetchMessage(widget.chatId);
     _chatController.add(cv.ChatController(
       initialMessageList: messageList,
@@ -64,6 +67,29 @@ class _ChatPageState extends State<ChatPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
+        actions: <Widget>[
+          PopupMenuButton<int>(
+            onSelected: (item) async {
+              if (_isBlock.isTrue) {
+                var res = await _accountRepo.unBlock(widget.chatId);
+                if (res) {
+                  _isBlock.value = false;
+                }
+              } else {
+                var res = await _accountRepo.block(widget.chatId);
+                if (res) {
+                  _isBlock.value = true;
+                }
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem<int>(
+                  value: 0,
+                  child: Obx(() =>
+                      _isBlock.value ? Text('unBlock'.tr) : Text("block".tr))),
+            ],
+          ),
+        ],
         title: Row(
           children: [
             Avatar(
@@ -91,12 +117,14 @@ class _ChatPageState extends State<ChatPage> {
             if (snapshot.hasData && snapshot.data != null) {
               return cv.ChatView(
                 chatBubbleConfig: const cv.ChatBubbleConfiguration(
-                    outgoingChatBubbleConfig:
-                        cv.ChatBubble(),
-                    inComingChatBubbleConfig: cv.ChatBubble(color: Colors.indigo,margin:  EdgeInsets.fromLTRB(
-                        0, 0, 0, 0),padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5) )),
+                    outgoingChatBubbleConfig: cv.ChatBubble(),
+                    inComingChatBubbleConfig: cv.ChatBubble(
+                        color: Colors.indigo,
+                        margin: EdgeInsets.fromLTRB(0, 0, 0, 0),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 8, vertical: 5))),
                 isLastPage: true,
-                loadingWidget:  Text("loading".tr),
+                loadingWidget: Text("loading".tr),
                 currentUser:
                     cv.ChatUser(id: _accountRepo.currentUserId, name: ''),
                 loadMoreData: () async {

@@ -29,6 +29,9 @@ class Vaccinations {
   @HiveField(9)
   String? fileUuid;
 
+  @HiveField(10)
+  int id;
+
   Vaccinations(
       {required this.animalUid,
       required this.vaccine,
@@ -38,9 +41,11 @@ class Vaccinations {
       this.fileUuids,
       this.fileUuid,
       this.reminder = true,
+      required this.id,
       required this.uid});
 
-  factory Vaccinations.fromJson(Map<String, dynamic> json) => _$VaccinationsFromJson(json);
+  factory Vaccinations.fromJson(Map<String, dynamic> json) =>
+      _$VaccinationsFromJson(json);
 
   Map<String, dynamic> toJson() => _$VaccinationsToJson(this);
 }

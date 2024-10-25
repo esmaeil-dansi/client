@@ -4,6 +4,7 @@ import 'package:dog_datting_client/models/german_city.dart';
 import 'package:dog_datting_client/models/user_model.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/services/http_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
@@ -77,17 +78,23 @@ class LocationService {
     return false;
   }
 
+  Future<Location?> getLocationFromAddress(String address) async {
+    try {
+      if(kDebugMode){
+        address ="Amphiteatre Parkway, Mountain View";
+      }
+      return (await locationFromAddress(address)).first;
+    } catch (e) {
+      _logger.e(e);
+      return null;
+    }
+  }
+
   Future<String?> getNameOfLocation(
       {required double latitude, required double longitude}) async {
     try {
       var res = await placemarkFromCoordinates(latitude, longitude);
       return "${res.first.country} - ${res.first.subAdministrativeArea}";
-      return (await placemarkFromCoordinates(latitude, longitude)).first.name;
-      // return germanCities
-      //     .firstWhere((element) =>
-      //         element.latLng.longitude == longitude &&
-      //         element.latLng.latitude == latitude)
-      //     .name;
     } catch (e) {
       _logger.e(e);
     }

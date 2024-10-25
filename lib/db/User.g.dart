@@ -28,6 +28,7 @@ class UserAdapter extends TypeAdapter<User> {
       myFriend: fields[2] as bool?,
       info: fields[3] as String?,
       lastUpdateTime: fields[6] as int?,
+      blocked: (fields[13] as List?)?.cast<String>(),
       interests: (fields[5] as List?)?.cast<String>(),
     );
   }
@@ -35,7 +36,7 @@ class UserAdapter extends TypeAdapter<User> {
   @override
   void write(BinaryWriter writer, User obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(13)
       ..writeByte(0)
       ..write(obj.userId)
       ..writeByte(1)
@@ -59,7 +60,9 @@ class UserAdapter extends TypeAdapter<User> {
       ..writeByte(11)
       ..write(obj.certified)
       ..writeByte(12)
-      ..write(obj.casually);
+      ..write(obj.casually)
+      ..writeByte(13)
+      ..write(obj.blocked);
   }
 
   @override

@@ -68,10 +68,10 @@ class AddVaccinationsPage extends StatelessWidget {
                                   child: TextField(
                                 controller: _initTimerController,
                                 decoration: InputDecoration(
-                                    suffix: Icon(CupertinoIcons.time),
+                                    suffix: const Icon(CupertinoIcons.time),
                                     //icon of text field
                                     labelText:
-                                        "start_time".tr //label text of field
+                                        "start_Time".tr //label text of field
                                     ),
                                 readOnly: true,
                                 //set it true, so that user will not able to edit text
@@ -86,22 +86,22 @@ class AddVaccinationsPage extends StatelessWidget {
                                   if (pickedDate != null) {
                                     _startTime = pickedDate;
                                     if (context.mounted) {
-                                      var picked = await showTimePicker(
-                                        context: context,
-                                        initialTime: TimeOfDay(
-                                            hour: DateTime.now().hour,
-                                            minute: DateTime.now().minute),
-                                      );
-                                      if (picked != null) {
-                                        _startTime = DateTime(
-                                            pickedDate.year,
-                                            pickedDate.month,
-                                            pickedDate.day,
-                                            picked.hour,
-                                            picked.minute);
-                                      }
+                                      // var picked = await showTimePicker(
+                                      //   context: context,
+                                      //   initialTime: TimeOfDay(
+                                      //       hour: DateTime.now().hour,
+                                      //       minute: DateTime.now().minute),
+                                      // );
+                                      // if (picked != null) {
+                                      //   _startTime = DateTime(
+                                      //       pickedDate.year,
+                                      //       pickedDate.month,
+                                      //       pickedDate.day,
+                                      //       picked.hour,
+                                      //       picked.minute);
+                                      // }
                                       _initTimerController.text =
-                                          DateFormat('MM/dd/yyyy, hh:mm a')
+                                          DateFormat('MM/dd/yyyy')
                                               .format(_startTime);
                                     }
                                   }
@@ -132,22 +132,22 @@ class AddVaccinationsPage extends StatelessWidget {
                                   if (pickedDate != null) {
                                     _endTime = pickedDate;
                                     if (context.mounted) {
-                                      var picked = await showTimePicker(
-                                        context: context,
-                                        initialTime: TimeOfDay(
-                                            hour: DateTime.now().hour,
-                                            minute: DateTime.now().minute),
-                                      );
-                                      if (picked != null) {
-                                        _endTime = DateTime(
-                                            pickedDate.year,
-                                            pickedDate.month,
-                                            pickedDate.day,
-                                            picked.hour,
-                                            picked.minute);
-                                      }
+                                      // var picked = await showTimePicker(
+                                      //   context: context,
+                                      //   initialTime: TimeOfDay(
+                                      //       hour: DateTime.now().hour,
+                                      //       minute: DateTime.now().minute),
+                                      // );
+                                      // if (picked != null) {
+                                      //   _endTime = DateTime(
+                                      //       pickedDate.year,
+                                      //       pickedDate.month,
+                                      //       pickedDate.day,
+                                      //       picked.hour,
+                                      //       picked.minute);
+                                      // }
                                       _endTimeController.text =
-                                          DateFormat('MM/dd/yyyy, hh:mm a')
+                                          DateFormat('MM/dd/yyyy')
                                               .format(_endTime);
                                     }
                                   }
@@ -209,11 +209,12 @@ class AddVaccinationsPage extends StatelessWidget {
                       initTime: _startTime.millisecondsSinceEpoch,
                       fileUuids: _filePaths.value,
                       reminder: false,
+                      id: 0,
                       note: _noteController.text,
                       uid: animal.uid +
                           DateTime.now().millisecondsSinceEpoch.toString(),
                       vaccine: _nameController.text,
-                      endTime: 0,
+                      endTime: _endTime.millisecondsSinceEpoch,
                     );
                     await _animalRepo.addVaccinations(v);
                     Get.back();

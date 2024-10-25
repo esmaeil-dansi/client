@@ -20,6 +20,7 @@ class TickProtectionAdapter extends TypeAdapter<TickProtection> {
       animalUid: fields[1] as String,
       preparation: fields[2] as String,
       initTime: fields[3] as int,
+      id: fields[11] as int,
       type: fields[9] as PerType,
       note: fields[5] as String,
       fileUuids: (fields[6] as List?)?.cast<String>(),
@@ -32,7 +33,7 @@ class TickProtectionAdapter extends TypeAdapter<TickProtection> {
   @override
   void write(BinaryWriter writer, TickProtection obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(10)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -50,7 +51,9 @@ class TickProtectionAdapter extends TypeAdapter<TickProtection> {
       ..writeByte(8)
       ..write(obj.uid)
       ..writeByte(10)
-      ..write(obj.fileUuid);
+      ..write(obj.fileUuid)
+      ..writeByte(11)
+      ..write(obj.id);
   }
 
   @override
@@ -73,6 +76,7 @@ TickProtection _$TickProtectionFromJson(Map<String, dynamic> json) =>
       animalUid: json['animalUid'] as String,
       preparation: json['preparation'] as String,
       initTime: json['initTime'] as int,
+      id: json['id'] as int,
       type:
           $enumDecodeNullable(_$PerTypeEnumMap, json['type']) ?? PerType.MONTH,
       note: json['note'] as String? ?? "",
@@ -91,6 +95,7 @@ Map<String, dynamic> _$TickProtectionToJson(TickProtection instance) =>
       'reminder': instance.reminder,
       'uid': instance.uid,
       'fileUuid': instance.fileUuid,
+      'id': instance.id,
     };
 
 const _$PerTypeEnumMap = {

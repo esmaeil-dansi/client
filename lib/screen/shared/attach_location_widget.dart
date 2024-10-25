@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 
 class SelectLocation extends StatelessWidget {
   final locationInfoController;
+  LatLng? latLng;
 
   Function(LatLng) onSelected;
 
@@ -16,6 +17,7 @@ class SelectLocation extends StatelessWidget {
       {super.key,
       this.locationInfoController,
       required this.onSelected,
+      this.latLng,
       this.showDetails = false});
 
   @override
@@ -33,6 +35,7 @@ class SelectLocation extends StatelessWidget {
             height: 10,
           ),
           LocationWidget(
+            latLng: latLng,
             onSelected: onSelected,
           ),
           const SizedBox(
@@ -56,8 +59,9 @@ class SelectLocation extends StatelessWidget {
 
 class LocationWidget extends StatefulWidget {
   Function(LatLng) onSelected;
+  LatLng? latLng;
 
-  LocationWidget({required this.onSelected, super.key});
+  LocationWidget({required this.onSelected, super.key, this.latLng});
 
   @override
   State<LocationWidget> createState() => _LocationWidgetState();
@@ -67,6 +71,22 @@ class _LocationWidgetState extends State<LocationWidget> {
   MapController mapController = MapController();
 
   var latLng = const LatLng(0, 0).obs;
+
+  @override
+  void didUpdateWidget(oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.latLng != null) {
+      latLng.value = widget.latLng!;
+    }
+  }
+
+  @override
+  void initState() {
+    if (widget.latLng != null) {
+      latLng.value = widget.latLng!;
+    }
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +99,7 @@ class _LocationWidgetState extends State<LocationWidget> {
                 child: FlutterMap(
                   mapController: mapController,
                   options: MapOptions(
+                    zoom: 17,
                     center: latLng.value,
                     enableScrollWheel: true,
                   ),

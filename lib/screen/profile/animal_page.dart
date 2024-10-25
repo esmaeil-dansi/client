@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/user_repo.dart';
+import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -87,8 +88,9 @@ class _AnimalPageState extends State<AnimalPage> {
                   ],
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: ImageUi(
-                      filePath: widget.animal.avatarId,
+                    child: FileUi(
+                      widget.animal.avatarId,
+                      defaultIcon: Icons.pets_outlined,
                     ),
                   ),
                 ),

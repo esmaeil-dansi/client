@@ -1,8 +1,8 @@
-
 import 'package:dog_datting_client/db/Animal.dart';
 import 'package:dog_datting_client/db/heath/Vaccinations.dart';
 import 'package:dog_datting_client/repo/animel_repo.dart';
 import 'package:dog_datting_client/screen/heath/addHeath/add_vaccinations_page.dart';
+import 'package:dog_datting_client/screen/heath/delete_widget.dart';
 import 'package:dog_datting_client/screen/heath/heath_image_view.dart';
 import 'package:dog_datting_client/utils/normal_submit_button.dart';
 import 'package:flutter/material.dart';
@@ -102,7 +102,10 @@ class VaccinationsPage extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: SizedBox(
-                      width: MediaQuery.of(Get.context!).size.width * (1 / 3),
+                      width: MediaQuery
+                          .of(Get.context!)
+                          .size
+                          .width * (1 / 4),
                       child: Text(
                         vaccinations.vaccine,
                         overflow: TextOverflow.clip,
@@ -112,14 +115,17 @@ class VaccinationsPage extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                      Text(DateFormat('MM/dd/yyyy').format(
                           DateTime.fromMillisecondsSinceEpoch(
                               vaccinations.initTime))),
-                      Text(DateFormat('MM/dd/yyyy, hh:mm a').format(
+                      Text(DateFormat('MM/dd/yyyy,').format(
                           DateTime.fromMillisecondsSinceEpoch(
                               vaccinations.endTime))),
                     ],
                   ),
+                  deleteHeath(() {
+                    _animalRepo.deleteVaccinations(vaccinations);
+                  }),
                 ],
               ),
             ),

@@ -356,6 +356,7 @@ class AddMedicationPage extends StatelessWidget {
                       dosage: _dosageController.text,
                       reminder: _reminder.value,
                       note: _noteController.text,
+                      id: 0,
                       delay: int.parse(_amountController.text),
                       uid: animal.uid +
                           DateTime.now().millisecondsSinceEpoch.toString(),

@@ -4,6 +4,7 @@ import 'package:dog_datting_client/db/Account.dart';
 import 'package:dog_datting_client/db/User.dart';
 import 'package:dog_datting_client/repo/user_repo.dart';
 import 'package:dog_datting_client/services/account_service.dart';
+import 'package:dog_datting_client/utils/constance.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive/hive.dart';
@@ -43,6 +44,33 @@ class AccountRepo {
     return false;
   }
 
+  bool isBlock(String userId) {
+    var b = sharedPreferences.getStringList("block");
+    return b?.contains(userId) ?? false;
+  }
+
+  Future<bool> block(String userId) async {
+    var res = await _accountService.block(userId);
+    if (res) {
+      var b = sharedPreferences.getStringList("block") ?? [];
+      b.add(userId);
+      sharedPreferences.setStringList("block", b);
+      return true;
+    }
+    return false;
+  }
+
+  Future<bool> unBlock(String userId) async {
+    var res = await _accountService.unBlock(userId);
+    if (res) {
+      var b = sharedPreferences.getStringList("block") ?? [];
+      b.remove(userId);
+      sharedPreferences.setStringList("block", b);
+      return true;
+    }
+    return false;
+  }
+
   Future<bool> recovery(
       {required String email,
       required String password,
@@ -56,6 +84,12 @@ class AccountRepo {
   }
 
   Future<bool> isLogin() async {
+    var version = sharedPreferences.getString("version");
+    if (version == null) {
+      sharedPreferences.setString("version", VERSION);
+      await Hive.deleteFromDisk();
+      return false;
+    }
     accessToken = sharedPreferences.getString("access_token") ?? "";
     var account = await _accountDao.getAccount();
     currentUserId = account?.id ?? '';

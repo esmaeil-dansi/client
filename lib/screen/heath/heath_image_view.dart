@@ -31,19 +31,20 @@ class HeathImageView extends StatelessWidget {
           const SizedBox(
             height: 20,
           ),
-          ImageSlideshow(
-            autoPlayInterval: 2000,
-            isLoop: true,
-            children: fileUuids
-                .map((e) => Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: FileUi(
-                        e,
-                        defaultIcon: Icons.add_chart_sharp,
-                      ),
-                    ))
-                .toList(),
-          ),
+          if (fileUuids.isNotEmpty)
+            ImageSlideshow(
+              autoPlayInterval: 2000,
+              isLoop: true,
+              children: fileUuids
+                  .map((e) => Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: FileUi(
+                          e,
+                          defaultIcon: Icons.add_chart_sharp,
+                        ),
+                      ))
+                  .toList(),
+            ),
         ],
       ),
     );

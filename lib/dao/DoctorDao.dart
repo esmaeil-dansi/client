@@ -16,6 +16,10 @@ class DoctorDao {
     }
   }
 
+  Future<void> delete(int id) async {
+    var box = await _open();
+    box.delete(id);
+  }
   Future<void> save(Doctor doctor) async {
     var box = await _open();
     box.put(doctor.id, doctor);

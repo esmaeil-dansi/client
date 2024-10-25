@@ -24,6 +24,8 @@ class DiseasePattern {
   String uid;
   @HiveField(9)
   String? fileUuid;
+  @HiveField(10)
+  int id;
 
   DiseasePattern(
       {required this.animalUid,
@@ -33,9 +35,11 @@ class DiseasePattern {
       this.fileUuid,
       this.fileUuids,
       required this.symptoms,
+      required this.id,
       required this.uid});
 
-  factory DiseasePattern.fromJson(Map<String, dynamic> json) => _$DiseasePatternFromJson(json);
+  factory DiseasePattern.fromJson(Map<String, dynamic> json) =>
+      _$DiseasePatternFromJson(json);
 
   Map<String, dynamic> toJson() => _$DiseasePatternToJson(this);
 }

@@ -17,6 +17,7 @@ import 'package:dog_datting_client/services/http_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class UserService {
   final _httpService = GetIt.I.get<HttpService>();
@@ -68,14 +69,41 @@ class UserService {
     }
   }
 
-  Future<bool> editAnimal(Animal animal) async {
+  Future<bool> editAnimal(Animal animal, bool chaneAvatar) async {
     try {
-      var res = await _httpService.post("/editAnimal", animal.toJson());
-      return res.statusCode == 200;
+      String? avatarId = "";
+      if (chaneAvatar) {
+        avatarId = await _fileRepo.uploadFile(animal.avatarId);
+      }
+      if (!chaneAvatar || avatarId != null) {
+        if (chaneAvatar && avatarId != null) {
+          animal.avatarId = avatarId;
+        }
+        var res = await _httpService.post("/editAnimal", animal.toJson());
+        return res.statusCode == 200;
+      }
     } catch (e) {
       _logger.e(e);
     }
     return false;
+  }
+
+  Future<Animal?> addNewAnimal(Animal animal) async {
+    try {
+      String? avatarId = "";
+      if (animal.avatarId.isNotEmpty) {
+        avatarId = await _fileRepo.uploadFile(animal.avatarId);
+      }
+      if (avatarId != null) {
+        animal.avatarId = avatarId;
+        var res = await _httpService.post("/addNewAnimal", animal.toJson());
+        animal.id = res.data as int;
+        return animal;
+      }
+    } catch (e) {
+      _logger.e(e);
+    }
+    return null;
   }
 
   Future<List<HeathRes>?> fetchHeath(String animalUid) async {
@@ -89,7 +117,8 @@ class UserService {
               heath,
               (n["fileUuids"] as List<dynamic>)
                   .map((e) => e.toString())
-                  .toList()));
+                  .toList(),
+              n["id"]));
         }
         return result;
       }
@@ -123,15 +152,15 @@ class UserService {
     return false;
   }
 
-  Future<bool> addHeath(Heath heath, String animalUid, String fileUuid) async {
+  Future<int?> addHeath(Heath heath, String animalUid, String fileUuid) async {
     try {
       var res = await _httpService.post("/addHeath/$animalUid",
           {'body': jsonEncode(heath.toJson()), 'fileUuid': fileUuid});
-      return res.statusCode == 200;
+      return res.data;
     } catch (e) {
       _logger.e(e);
     }
-    return false;
+    return null;
   }
 
   Future<bool> deleteGallery(Gallery gallery) async {
@@ -152,24 +181,6 @@ class UserService {
       _logger.e(e);
     }
     return false;
-  }
-
-  Future<Animal?> addNewAnimal(Animal animal) async {
-    try {
-      String? avatarId = "";
-      if (animal.avatarId.isNotEmpty) {
-        avatarId = await _fileRepo.uploadFile(animal.avatarId);
-      }
-      if (avatarId != null) {
-        animal.avatarId = avatarId;
-        var res = await _httpService.post("/addNewAnimal", animal.toJson());
-        animal.id = res.data as int;
-        return animal;
-      }
-    } catch (e) {
-      _logger.e(e);
-    }
-    return null;
   }
 
   Future<bool> addNewFriend(String userId) async {
@@ -280,6 +291,7 @@ class UserService {
     return null;
   }
 
+
   Future<User?> getUser(String user) async {
     try {
       var res = await _httpService.get("/getUser/$user");
@@ -289,6 +301,11 @@ class UserService {
             name: res.data["firstname"],
             myFriend: true,
             username: res.data["username"] ?? res.data["firstname"],
+            blocked: res.data["blocked"] != null
+                ? (res.data["blocked"] as List<dynamic>)
+                    .map((e) => e.toString())
+                    .toList()
+                : [],
             interests: res.data["interests"] != null
                 ? (res.data["interests"] as String).split(",").toList()
                 : null,
@@ -499,5 +516,15 @@ class UserService {
     } catch (e) {
       _logger.e(e);
     }
+  }
+
+  Future<bool> deleteHeath(int id) async {
+    try {
+      var result = await _httpService.get("/deleteHeath/$id");
+      return result.statusCode == 200;
+    } catch (e) {
+      _logger.e(e);
+    }
+    return false;
   }
 }

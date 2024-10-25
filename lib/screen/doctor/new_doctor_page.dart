@@ -6,6 +6,7 @@ import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/screen/shared/attach_location_widget.dart';
 import 'package:dog_datting_client/screen/shared/res.dart';
 import 'package:dog_datting_client/services/doctor_service.dart';
+import 'package:dog_datting_client/services/location_service.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -31,8 +32,27 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
   final _locationInfoController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
-  var _location = const LatLng(0, 0);
+  var _location = LatLng(0, 0).obs;
   final _formKey = GlobalKey<FormState>();
+  var _locationService = GetIt.I.get<LocationService>();
+
+  @override
+  void initState() {
+    super.initState();
+    init();
+  }
+
+  init() async {
+    _locationInfoController.addListener(() async {
+      var t = _locationInfoController.text;
+      if (t.isNotEmpty && t.length > 6) {
+        var l = await _locationService.getLocationFromAddress(t);
+        if (l != null) {
+          _location.value = LatLng(l.latitude, l.longitude);
+        }
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -172,10 +192,13 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                       const SizedBox(
                         height: 10,
                       ),
-                      SelectLocation(
-                        locationInfoController: _locationInfoController,
-                        showDetails: true,
-                        onSelected: (_) => _location = _,
+                      Obx(
+                        () => SelectLocation(
+                          locationInfoController: _locationInfoController,
+                          showDetails: true,
+                          latLng: _location.value,
+                          onSelected: (_) => _location.value = _,
+                        ),
                       ),
                     ],
                   ),
@@ -201,8 +224,8 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                             rate: 0,
                             phoneNumber: _phoneController.text,
                             location: Location(
-                                lat: _location.latitude,
-                                lon: _location.longitude),
+                                lat: _location.value.latitude,
+                                lon: _location.value.longitude),
                             description: _textController.text,
                             ownerId: _accountRepo.currentUserId,
                             avatarInfo: _selectedFilePaths.value,

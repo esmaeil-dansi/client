@@ -5,14 +5,20 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class AttachFileWidget extends StatelessWidget {
+class AttachFileWidget extends StatefulWidget {
   bool multi;
 
   Function(List<String>) onAttach;
 
-  final _selectedFilePaths = <String>[].obs;
 
   AttachFileWidget({super.key, required this.onAttach, this.multi = false});
+
+  @override
+  State<AttachFileWidget> createState() => _AttachFileWidgetState();
+}
+
+class _AttachFileWidgetState extends State<AttachFileWidget> {
+  final _selectedFilePaths = <String>[].obs;
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +38,8 @@ class AttachFileWidget extends StatelessWidget {
                   onPressed: () {
                     showSelectImageBottomSheet((_) {
                       _selectedFilePaths.addAll(_);
-                      onAttach(_);
-                    }, multi: multi);
+                      widget.onAttach(_);
+                    }, multi: widget.multi);
                   },
                   icon: const Center(
                     child: Icon(
@@ -86,23 +92,26 @@ class AttachFileWidget extends StatelessWidget {
                                 ),
                                 Align(
                                   alignment: Alignment.topLeft,
-                                  child: Container(
-                                    width: 30,
-                                    height: 30,
-                                    decoration: BoxDecoration(
-                                        color: Colors.white60,
-                                        borderRadius:
-                                            BorderRadius.circular(50)),
-                                    child: IconButton(
-                                      icon: const Icon(
-                                        CupertinoIcons.clear,
-                                        size: 16,
-                                        color: Colors.redAccent,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(4.0),
+                                    child: Container(
+                                      width: 20,
+                                      height: 20,
+                                      decoration: BoxDecoration(
+                                          color: Colors.black38,
+                                          borderRadius:
+                                              BorderRadius.circular(50)),
+                                      child: GestureDetector(
+                                        child: const Icon(
+                                          CupertinoIcons.clear,
+                                          size: 16,
+                                          color: Colors.redAccent,
+                                        ),
+                                        onTap: () {
+                                          _selectedFilePaths.removeAt(index);
+                                          widget.onAttach(_selectedFilePaths);
+                                        },
                                       ),
-                                      onPressed: () {
-                                        _selectedFilePaths.removeAt(index);
-                                        onAttach(_selectedFilePaths);
-                                      },
                                     ),
                                   ),
                                 ),

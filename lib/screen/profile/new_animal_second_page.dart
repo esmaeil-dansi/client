@@ -15,6 +15,7 @@ class NewAnimalSecondPage extends StatefulWidget {
   final Animal animal;
   final Function onSubmit;
   final bool isEdit;
+  final bool changeAvatar;
   Function(Animal)? onEdit;
 
   NewAnimalSecondPage(
@@ -22,6 +23,7 @@ class NewAnimalSecondPage extends StatefulWidget {
       required this.onSubmit,
       super.key,
       this.onEdit,
+      required this.changeAvatar,
       this.isEdit = false});
 
   @override
@@ -55,13 +57,9 @@ class _NewAnimalSecondPageState extends State<NewAnimalSecondPage> {
       _breedController.text = widget.animal.breed;
       _birthController.text = DateFormat('yyyy-MM-dd')
           .format(DateTime.fromMillisecondsSinceEpoch(widget.animal.birthDay));
-
       _lost.value = widget.animal.lose;
-
       _neutered.value = widget.animal.neutered;
-
       _type.value = widget.animal.type;
-
       _sex.value = widget.animal.sex;
     }
     super.initState();
@@ -293,7 +291,7 @@ class _NewAnimalSecondPageState extends State<NewAnimalSecondPage> {
                                   value: _neutered.value,
                                   onChanged: (v) {
                                     _neutered.value = !_neutered.value;
-                                    widget.animal.neutered = !_neutered.value;
+                                    widget.animal.neutered = _neutered.value;
                                   }))
                             ],
                           ),
@@ -315,13 +313,14 @@ class _NewAnimalSecondPageState extends State<NewAnimalSecondPage> {
                     // backgroundColor: Colors.green
                   ),
                   child: Text(
-                    widget.isEdit ? "Edit".tr : "submit".tr,
+                    widget.isEdit ? "Save".tr : "submit".tr,
                     style: const TextStyle(fontSize: 20),
                   ),
                   onPressed: () {
                     if (_key.currentState?.validate() ?? false) {
                       if (widget.isEdit) {
-                        _userRepo.editAnimal(widget.animal);
+                        _userRepo.editAnimal(
+                            widget.animal, widget.changeAvatar);
                         widget.onEdit!(widget.animal);
                       } else {
                         _userRepo.addNewAnimal(widget.animal);

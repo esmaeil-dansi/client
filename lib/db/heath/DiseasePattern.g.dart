@@ -24,6 +24,7 @@ class DiseasePatternAdapter extends TypeAdapter<DiseasePattern> {
       fileUuid: fields[9] as String?,
       fileUuids: (fields[6] as List?)?.cast<String>(),
       symptoms: (fields[7] as List).cast<String>(),
+      id: fields[10] as int,
       uid: fields[8] as String,
     );
   }
@@ -31,7 +32,7 @@ class DiseasePatternAdapter extends TypeAdapter<DiseasePattern> {
   @override
   void write(BinaryWriter writer, DiseasePattern obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(3)
@@ -47,7 +48,9 @@ class DiseasePatternAdapter extends TypeAdapter<DiseasePattern> {
       ..writeByte(8)
       ..write(obj.uid)
       ..writeByte(9)
-      ..write(obj.fileUuid);
+      ..write(obj.fileUuid)
+      ..writeByte(10)
+      ..write(obj.id);
   }
 
   @override
@@ -74,6 +77,7 @@ DiseasePattern _$DiseasePatternFromJson(Map<String, dynamic> json) =>
       fileUuid: json['fileUuid'] as String?,
       symptoms:
           (json['symptoms'] as List<dynamic>).map((e) => e as String).toList(),
+      id: json['id'] as int,
       uid: json['uid'] as String,
     );
 
@@ -86,4 +90,5 @@ Map<String, dynamic> _$DiseasePatternToJson(DiseasePattern instance) =>
       'symptoms': instance.symptoms,
       'uid': instance.uid,
       'fileUuid': instance.fileUuid,
+      'id': instance.id,
     };

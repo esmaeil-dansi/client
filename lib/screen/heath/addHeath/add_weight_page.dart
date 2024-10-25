@@ -164,6 +164,7 @@ class AddWeightPage extends StatelessWidget {
                       animalUid: animal.uid,
                       time: _dateTime.millisecondsSinceEpoch,
                       fileUuids: _filePaths,
+                      id: 0,
                       note: _noteController.text,
                       uid: animal.uid +
                           DateTime.now().millisecondsSinceEpoch.toString(),

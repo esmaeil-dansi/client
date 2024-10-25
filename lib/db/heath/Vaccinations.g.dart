@@ -25,6 +25,7 @@ class VaccinationsAdapter extends TypeAdapter<Vaccinations> {
       fileUuids: (fields[6] as List?)?.cast<String>(),
       fileUuid: fields[9] as String?,
       reminder: fields[7] as bool,
+      id: fields[10] as int,
       uid: fields[8] as String,
     );
   }
@@ -32,7 +33,7 @@ class VaccinationsAdapter extends TypeAdapter<Vaccinations> {
   @override
   void write(BinaryWriter writer, Vaccinations obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(10)
       ..writeByte(1)
       ..write(obj.animalUid)
       ..writeByte(2)
@@ -50,7 +51,9 @@ class VaccinationsAdapter extends TypeAdapter<Vaccinations> {
       ..writeByte(8)
       ..write(obj.uid)
       ..writeByte(9)
-      ..write(obj.fileUuid);
+      ..write(obj.fileUuid)
+      ..writeByte(10)
+      ..write(obj.id);
   }
 
   @override
@@ -76,6 +79,7 @@ Vaccinations _$VaccinationsFromJson(Map<String, dynamic> json) => Vaccinations(
       note: json['note'] as String? ?? "",
       fileUuid: json['fileUuid'] as String?,
       reminder: json['reminder'] as bool? ?? true,
+      id: json['id'] as int,
       uid: json['uid'] as String,
     );
 
@@ -89,4 +93,5 @@ Map<String, dynamic> _$VaccinationsToJson(Vaccinations instance) =>
       'reminder': instance.reminder,
       'uid': instance.uid,
       'fileUuid': instance.fileUuid,
+      'id': instance.id,
     };

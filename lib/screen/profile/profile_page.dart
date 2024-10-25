@@ -23,6 +23,7 @@ import 'package:dog_datting_client/screen/gallery_comment.dart';
 import 'package:dog_datting_client/screen/profile/animalProfile/animal_profile.dart';
 import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
+import 'package:dog_datting_client/utils/date.dart';
 import 'package:dog_datting_client/utils/selecImageButtomSheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -52,6 +53,8 @@ class _ProfilePageState extends State<ProfilePage>
   final _animalRepo = GetIt.I.get<AnimalRepo>();
   final _postRepo = GetIt.I.get<PostRepo>();
   final _fileRepo = GetIt.I.get<FileRepo>();
+
+  final _startSetAvatar = false.obs;
 
   late Animation<double> _translateButton;
 
@@ -278,9 +281,18 @@ class _ProfilePageState extends State<ProfilePage>
                                                   max(120 - offset.value, 150),
                                               height:
                                                   max(125 - offset.value, 200),
-                                              child: Avatar(
-                                                _accountRepo.currentUserId,
-                                                r: 60,
+                                              child: Stack(
+                                                alignment: Alignment.center,
+                                                children: [
+                                                  Avatar(
+                                                    _accountRepo.currentUserId,
+                                                    r: 60,
+                                                  ),
+                                                  Obx(() => _startSetAvatar
+                                                          .isTrue
+                                                      ? CircularProgressIndicator()
+                                                      : SizedBox.shrink())
+                                                ],
                                               )),
                                         ),
                                       ),
@@ -332,7 +344,7 @@ class _ProfilePageState extends State<ProfilePage>
                                               as.data != null &&
                                               as.data!.isNotEmpty) {
                                             return LimitedBox(
-                                              maxHeight: 290,
+                                              maxHeight: 330,
                                               child: ListView.builder(
                                                   scrollDirection:
                                                       Axis.horizontal,
@@ -656,9 +668,10 @@ class _ProfilePageState extends State<ProfilePage>
                                                 child: GridView.builder(
                                                     gridDelegate:
                                                         const SliverGridDelegateWithFixedCrossAxisCount(
-                                                      crossAxisCount: 2,
-                                                      childAspectRatio: 4,
-                                                    ),
+                                                            crossAxisCount: 2,
+                                                            childAspectRatio: 4,
+                                                            mainAxisSpacing:
+                                                                12.0),
                                                     itemCount:
                                                         user.interests?.length,
                                                     itemBuilder: (c, index) {
@@ -671,10 +684,10 @@ class _ProfilePageState extends State<ProfilePage>
                                                           decoration:
                                                               BoxDecoration(
                                                             color: Get.theme
-                                                                .focusColor,
+                                                                .primaryColor,
                                                             border: Border.all(
                                                                 color: Colors
-                                                                    .black),
+                                                                    .white),
                                                             borderRadius:
                                                                 BorderRadius
                                                                     .circular(
@@ -682,8 +695,12 @@ class _ProfilePageState extends State<ProfilePage>
                                                           ),
                                                           child: Center(
                                                             child: Text(
-                                                                user.interests![
-                                                                    index]),
+                                                              user.interests![
+                                                                  index],
+                                                              style: const TextStyle(
+                                                                  color: Colors
+                                                                      .white),
+                                                            ),
                                                           ),
                                                         ),
                                                       );
@@ -773,10 +790,12 @@ class _ProfilePageState extends State<ProfilePage>
     );
   }
 
-  void showSelectImage({bool setAvatar = false}) {
-    showSelectImageBottomSheet((path) {
+  Future<void> showSelectImage({bool setAvatar = false}) async {
+    showSelectImageBottomSheet((path) async {
       if (setAvatar) {
-        _fileRepo.uploadAvatar(path.first, _accountRepo.currentUserId);
+        _startSetAvatar.value = true;
+        await _fileRepo.uploadAvatar(path.first, _accountRepo.currentUserId);
+        _startSetAvatar.value = false;
       } else {
         Get.to(() => GalleryComment(
               filePath: path.first,
@@ -855,8 +874,8 @@ class _ProfilePageState extends State<ProfilePage>
             children: [
               ClipRRect(
                   borderRadius: BorderRadius.circular(5),
-                  child: ImageUi(
-                    filePath: gallery.fileInfo,
+                  child: FileUi(
+                    gallery.fileInfo,
                   )),
               if (gallery.id == 0)
                 const Center(
@@ -885,8 +904,7 @@ class _ProfilePageState extends State<ProfilePage>
             child: ImageSlideshow(
               autoPlayInterval: 0,
               isLoop: false,
-              children:
-                  post.fileUuids.map((e) => ImageUi(filePath: e)).toList(),
+              children: post.fileUuids.map((e) => FileUi(e)).toList(),
             ),
           ),
           Align(
@@ -961,13 +979,6 @@ class _ProfilePageState extends State<ProfilePage>
   }
 }
 
-String getB(int d) {
-  var y = d / 365;
-  var m = y.floor();
-
-  return "${y.round()}\t year $m\t month";
-}
-
 Widget buildAnimalUi(Animal animal) {
   return GestureDetector(
     onTap: () {
@@ -1011,15 +1022,26 @@ Widget buildAnimalUi(Animal animal) {
                 // style: const TextStyle(color: Colors.black, fontSize: 18),
               ),
             ),
+
             Padding(
               padding: const EdgeInsets.only(
                 top: 10,
                 left: 3,
               ),
               child: Text(
-                "${getAnimalType(animal.type)}\n${animal.sex.name},${animal.breed}\n${getB(DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(animal.birthDay)).inDays)}",
+                "${getAnimalType(animal.type)}\n${animal.sex.name.toLowerCase()},${animal.breed}\n${dateMapper(animal.birthDay)}",
               ),
-            )
+            ),
+            if(animal.neutered)
+              Padding(
+                padding: const EdgeInsets.only(left: 3),
+                child: Row(
+                  children: [
+                    Text("neutered".tr),
+                    const Icon(Icons.check)
+                  ],
+                ),
+              ),
           ],
         ),
       ),

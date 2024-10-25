@@ -14,6 +14,7 @@ import 'package:dog_datting_client/screen/profile/animal_page.dart';
 import 'package:dog_datting_client/screen/profile/gallery_page.dart';
 import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shared/image_uI.dart';
+import 'package:dog_datting_client/utils/date.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
@@ -260,7 +261,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                                       as.data != null &&
                                       as.data!.isNotEmpty) {
                                     return LimitedBox(
-                                      maxHeight: 320,
+                                      maxHeight: 330,
                                       child: ListView.builder(
                                           scrollDirection: Axis.horizontal,
                                           itemCount: as.data!.length,
@@ -479,8 +480,8 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                 width: 1,
               ),
             ),
-            child: ImageUi(
-              filePath: gallery.fileInfo,
+            child: FileUi(
+              gallery.fileInfo,
             )),
       ),
     );
@@ -501,8 +502,8 @@ class _FriendProfilePageState extends State<FriendProfilePage>
           autoPlayInterval: 4000,
           isLoop: true,
           children: post.fileUuids
-              .map((e) => ImageUi(
-                    filePath: e,
+              .map((e) => FileUi(
+                    e,
                   ))
               .toList(),
         ),
@@ -563,6 +564,7 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                 children: [
                   FileUi(
                     animal.avatarId,
+                    defaultIcon: Icons.pets_outlined,
                   ),
                   if (animal.id == 0)
                     const Align(
@@ -587,21 +589,21 @@ class _FriendProfilePageState extends State<FriendProfilePage>
                   left: 3,
                 ),
                 child: Text(
-                  "${animal.type.name}\n${animal.sex.name},${animal.breed}\n${getB(DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(animal.birthDay)).inDays)}",
+                  "${animal.type.name}\n${animal.sex.name},${animal.breed}\n${dateMapper(animal.birthDay)}",
                 ),
-              )
+              ),
+              if (animal.neutered)
+                Padding(
+                  padding: const EdgeInsets.only(left: 3),
+                  child: Row(
+                    children: [Text("neutered".tr), const Icon(Icons.check)],
+                  ),
+                ),
             ],
           ),
         ),
       ),
     );
-  }
-
-  String getB(int d) {
-    var y = d / 365;
-    var m = y.floor();
-
-    return "${y.round()}\t year $m\t month";
   }
 }
 

@@ -39,6 +39,8 @@ class Medication {
 
   @HiveField(13)
   String? fileUuid;
+  @HiveField(14)
+  int id;
 
   Medication(
       {required this.animalUid,
@@ -52,9 +54,11 @@ class Medication {
       this.fileUuid,
       this.type = PerType.Day,
       this.delay = 0,
+      required this.id,
       this.dosage = ""});
 
-  factory Medication.fromJson(Map<String, dynamic> json) => _$MedicationFromJson(json);
+  factory Medication.fromJson(Map<String, dynamic> json) =>
+      _$MedicationFromJson(json);
 
   Map<String, dynamic> toJson() => _$MedicationToJson(this);
 }

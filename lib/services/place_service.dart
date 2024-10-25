@@ -48,4 +48,14 @@ class PlaceService {
     }
     return null;
   }
+
+  Future<bool> delete(int id) async {
+    try {
+      await _service.get("/deletePlace/$id");
+      return true;
+    } catch (e) {
+      _logger.e(e);
+    }
+    return false;
+  }
 }

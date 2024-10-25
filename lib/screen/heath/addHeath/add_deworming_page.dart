@@ -234,6 +234,7 @@ class AddDewormingPage extends StatelessWidget {
                   ),
                   onPressed: () async {
                     Deworming d = Deworming(
+                        id: 0,
                         animalUid: animal.uid,
                         type: _type.value,
                         duration: duration.value,

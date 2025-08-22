@@ -64,19 +64,17 @@ class AccountService {
     return false;
   }
 
-  Future<String?> sendVerificationCode(
+  Future<bool> sendVerificationCode(
       {required int code, required String user}) async {
     try {
-      final res = await _httpService.post("/sendVerificationCode",
-          SendVerificationCode(user: user, code: code).toJson());
-      if (res.statusCode == 200) {
-        return res.data!;
-      }
+      return (await _httpService.post("/sendVerificationCode",
+                  SendVerificationCode(user: user, code: code).toJson()))
+              .statusCode ==
+          200;
     } catch (e) {
       _logger.e(e);
-      return null;
     }
-    return null;
+    return false;
   }
 
   void singUpByEmail(String email, String password) {}

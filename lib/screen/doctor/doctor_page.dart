@@ -93,12 +93,15 @@ class _DoctorPageState extends State<DoctorPage> {
               Obx(
                 () => _filteredDoctors.isNotEmpty
                     ? Expanded(
-                        child: ListView.builder(
-                            controller: controller,
-                            itemCount: _filteredDoctors.length,
-                            itemBuilder: (c, i) {
-                              return DoctorUi(_filteredDoctors[i]);
-                            }),
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 70),
+                          child: ListView.builder(
+                              controller: controller,
+                              itemCount: _filteredDoctors.length,
+                              itemBuilder: (c, i) {
+                                return DoctorUi(_filteredDoctors[i]);
+                              }),
+                        ),
                       )
                     : const Padding(
                         padding: EdgeInsets.all(20.0),

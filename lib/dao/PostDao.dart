@@ -1,5 +1,9 @@
+import 'package:dog_datting_client/db/Location.dart';
 import 'package:dog_datting_client/db/Post.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
+
+import '../db/PostType.dart';
 
 class PostDao {
   Future<List<Post>> getAll() async {

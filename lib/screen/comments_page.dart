@@ -1,5 +1,6 @@
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
+import 'package:dog_datting_client/screen/post/post_ui.dart';
 import 'package:dog_datting_client/services/message_service.dart';
 import 'package:flutter/material.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
@@ -7,7 +8,7 @@ import 'package:dog_datting_client/repo/message_repo.dart';
 import 'package:get/get.dart';
 import 'package:get_it/get_it.dart';
 import 'package:chatview/chatview.dart' as cv;
-
+import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:rxdart/rxdart.dart';
 
 class CommentsPage extends StatefulWidget {
@@ -30,6 +31,9 @@ class _CommentsPageState extends State<CommentsPage> {
 
   List<cv.Message> messageList = [];
 
+  final _keyboardIsOpen = false.obs;
+  final keyboardVisibilityController = KeyboardVisibilityController();
+
   @override
   void dispose() {
     _messageService.disposeCommentListener();
@@ -38,6 +42,9 @@ class _CommentsPageState extends State<CommentsPage> {
 
   @override
   void initState() {
+    keyboardVisibilityController.onChange.listen((bool visible) {
+      _keyboardIsOpen.value = visible;
+    });
     _messageService.fetchComments(widget.post.postId!);
     _messageService.startListenerOnComment(widget.post.postId!);
     _chatController.add(cv.ChatController(
@@ -80,53 +87,63 @@ class _CommentsPageState extends State<CommentsPage> {
           ],
         ),
       ),
-      body: StreamBuilder<cv.ChatController?>(
-          stream: _chatController,
-          builder: (context, snapshot) {
-            if (snapshot.hasData && snapshot.data != null) {
-              return cv.ChatView(
-                featureActiveConfig: const cv.FeatureActiveConfig(lastSeenAgoBuilderVisibility: false),
-                chatBubbleConfig: const cv.ChatBubbleConfiguration(
-                    outgoingChatBubbleConfig: cv.ChatBubble(),
-
-                    inComingChatBubbleConfig: cv.ChatBubble(
-                        color: Colors.indigo,
-                        margin: EdgeInsets.fromLTRB(0, 0, 0, 0),
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 8, vertical: 5))),
-                currentUser:
-                    cv.ChatUser(id: _accountRepo.currentUserId, name: ''),
-                sendMessageConfig: const cv.SendMessageConfiguration(
-                    defaultSendButtonColor: Colors.indigo,
-                    replyTitleColor: Colors.black,
-                    closeIconColor: Colors.black,
-                    allowRecordingVoice: false,
-                    imagePickerIconsConfig: cv.ImagePickerIconsConfiguration(
-                        galleryImagePickerIcon: SizedBox(
-                          width: 0,
-                          height: 0,
-                        ),
-                        cameraImagePickerIcon: SizedBox(
-                          width: 0,
-                          height: 0,
-                        )),
-                    textFieldConfig: cv.TextFieldConfiguration(
-                        hintStyle: TextStyle(color: Colors.black),
-                        textStyle: TextStyle(color: Colors.black)),
-                    textFieldBackgroundColor: Colors.blueGrey),
-                profileCircleConfig:
-                    const cv.ProfileCircleConfiguration(circleRadius: 0),
-                chatController: snapshot.data!,
-                onSendTap: (text, _, type) async {
-                  await _messageRepo.sendComments(
-                      postId: widget.post.postId!, text: text);
-                  widget.post.commentCount++;
-                  await _postDao.save(widget.post);
-                },
-                chatViewState: cv.ChatViewState
-                    .hasMessages, // Add this state once data is available.
-              );
-            }
-            return const SizedBox.shrink();
-          }));
+      body: Column(
+        children: [
+          Obx(() => !_keyboardIsOpen.value
+              ? PostUi(post: widget.post)
+              : SizedBox.shrink()),
+          Expanded(
+            child: StreamBuilder<cv.ChatController?>(
+                stream: _chatController,
+                builder: (context, snapshot) {
+                  if (snapshot.hasData && snapshot.data != null) {
+                    return cv.ChatView(
+                      featureActiveConfig: const cv.FeatureActiveConfig(
+                          lastSeenAgoBuilderVisibility: false),
+                      chatBubbleConfig: const cv.ChatBubbleConfiguration(
+                          outgoingChatBubbleConfig: cv.ChatBubble(),
+                          inComingChatBubbleConfig: cv.ChatBubble(
+                              color: Colors.indigo,
+                              margin: EdgeInsets.fromLTRB(0, 0, 0, 0),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 5))),
+                      currentUser:
+                          cv.ChatUser(id: _accountRepo.currentUserId, name: ''),
+                      sendMessageConfig: const cv.SendMessageConfiguration(
+                          defaultSendButtonColor: Colors.indigo,
+                          replyTitleColor: Colors.black,
+                          closeIconColor: Colors.black,
+                          allowRecordingVoice: false,
+                          imagePickerIconsConfig:
+                              cv.ImagePickerIconsConfiguration(
+                                  galleryImagePickerIcon: SizedBox(
+                                    width: 0,
+                                    height: 0,
+                                  ),
+                                  cameraImagePickerIcon: SizedBox(
+                                    width: 0,
+                                    height: 0,
+                                  )),
+                          textFieldConfig: cv.TextFieldConfiguration(
+                              hintStyle: TextStyle(color: Colors.black),
+                              textStyle: TextStyle(color: Colors.black)),
+                          textFieldBackgroundColor: Colors.blueGrey),
+                      profileCircleConfig:
+                          const cv.ProfileCircleConfiguration(circleRadius: 0),
+                      chatController: snapshot.data!,
+                      onSendTap: (text, _, type) async {
+                        await _messageRepo.sendComments(
+                            postId: widget.post.postId!, text: text);
+                        widget.post.commentCount++;
+                        await _postDao.save(widget.post);
+                      },
+                      chatViewState: cv.ChatViewState
+                          .hasMessages, // Add this state once data is available.
+                    );
+                  }
+                  return const SizedBox.shrink();
+                }),
+          ),
+        ],
+      ));
 }

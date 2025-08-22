@@ -33,5 +33,5 @@ class DoctorDao {
     yield* box.watch().map((event) => box.values.toList());
   }
 
-  String _key() => "doctors";
+  String _key() => "doctors_db";
 }

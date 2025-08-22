@@ -20,7 +20,6 @@ class AdvertisingService {
   Timer? _loadingTimer;
 
   Future<void> init() async {
-    _loadAd();
     await _settingService.fetchAdSetting();
     if (_settingService.showAd()) {
       _loadingTimer = Timer(
@@ -31,10 +30,11 @@ class AdvertisingService {
   }
 
   void _loadAd() {
-    if (!kDebugMode) {
-      loadOpenAppAd();
+    print("load advertising");
+    loadOpenAppAd();
+    Future.delayed(const Duration(seconds: 20), () {
       loadNativeBannerAd();
-    }
+    });
   }
 
   void loadOpenAppAd() async {
@@ -42,15 +42,14 @@ class AdvertisingService {
       AppOpenAd.load(
           adUnitId: await getOpenAppId(),
           request: const AdRequest(),
-          adLoadCallback: AppOpenAdLoadCallback(
-              onAdLoaded: (c) {
-                appOpenAd = c;
-                showAppOpenAd();
-              },
-              onAdFailedToLoad: (_) {
-                _logger.e(_);
-              }),
-          orientation: AppOpenAd.orientationLandscapeRight);
+          adLoadCallback: AppOpenAdLoadCallback(onAdLoaded: (c) {
+            appOpenAd = c;
+            appOpenAd?.show();
+            showAppOpenAd();
+          }, onAdFailedToLoad: (_) {
+            print(_.message);
+          }),
+          orientation: AppOpenAd.orientationPortrait);
     } catch (e) {
       _logger.e(e);
     }
@@ -59,45 +58,50 @@ class AdvertisingService {
   void showAppOpenAd() {
     appOpenAd!.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (ad) {
+        // ad.show();
         // _isShowingAd = true;
-        debugPrint('$ad onAdShowedFullScreenContent');
+        print('$ad onAdShowedFullScreenContent');
       },
       onAdFailedToShowFullScreenContent: (ad, error) {
-        debugPrint('$ad onAdFailedToShowFullScreenContent: $error');
+        print('$ad onAdFailedToShowFullScreenContent: $error');
         // _isShowingAd = false;
         ad.dispose();
         appOpenAd = null;
       },
       onAdDismissedFullScreenContent: (ad) {
-        debugPrint('$ad onAdDismissedFullScreenContent');
+        print('$ad onAdDismissedFullScreenContent');
         ad.dispose();
         appOpenAd = null;
       },
     );
-
-    appOpenAd?.show();
+    // appOpenAd?.show();
   }
 
   void loadNativeBannerAd() async {
     try {
-      NativeAd(
+      nativeAd = NativeAd(
           adUnitId: await getBannerId(),
           // factoryId: "fadasdwewewe",
           request: const AdRequest(),
           nativeTemplateStyle:
-          NativeTemplateStyle(templateType: TemplateType.small),
+              NativeTemplateStyle(templateType: TemplateType.small),
           listener: NativeAdListener(onAdLoaded: (c) {
-            print(".............");
+            nativeBannerAdLoaded.value = true;
+            print("native banner onAdLoaded");
           }, onAdFailedToLoad: (r, f) {
-            print(";;;;;;;;;;;");
-          })).load();
+            print(r.responseInfo?.adapterResponses);
+            print(f.message);
+          }));
+      nativeAd?.load();
     } catch (e) {
       _logger.e(e);
     }
   }
 
   void close() {
-    // .value = false;
+    nativeAd?.dispose();
+    nativeBannerAdLoaded.value = false;
+    nativeAd = null;
     dispose();
   }
 

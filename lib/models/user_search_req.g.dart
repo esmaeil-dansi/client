@@ -10,8 +10,8 @@ UserSearchReq _$UserSearchReqFromJson(Map<String, dynamic> json) =>
     UserSearchReq(
       have: json['have'] as String,
       looking: json['looking'] as String,
-      radius: json['radius'] as int,
       gender: json['gender'] as String?,
+      radius: json['radius'] as int,
       location: Location.fromJson(json['location'] as Map<String, dynamic>),
     );
 

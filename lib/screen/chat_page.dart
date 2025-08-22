@@ -43,7 +43,6 @@ class _ChatPageState extends State<ChatPage> {
       scrollController: scrollController,
       chatUsers: [
         cv.ChatUser(id: widget.chatId, name: ''),
-        cv.ChatUser(id: _accountRepo.currentUserId, name: '')
       ],
     ));
     _messageRepo.watchMessage(widget.chatId).listen((event) {
@@ -55,7 +54,6 @@ class _ChatPageState extends State<ChatPage> {
           scrollController: ScrollController(),
           chatUsers: [
             cv.ChatUser(id: widget.chatId, name: ''),
-            cv.ChatUser(id: _accountRepo.currentUserId, name: '')
           ],
         ));
       }

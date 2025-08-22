@@ -37,6 +37,7 @@ class _LoginPageState extends State<LoginPage> {
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
           child: FlutterLogin(
               scrollable: false,
+              loginAfterSignUp: false,
               termsOfService: [_termOfService],
               userType: LoginUserType.email,
               navigateBackAfterRecovery: true,
@@ -91,9 +92,7 @@ class _LoginPageState extends State<LoginPage> {
               onConfirmSignup: (_, __) async {
                 var res =
                     await _accountRepo.sendVerificationCode(code: int.parse(_));
-                if (res) {
-                  Get.offAll(() => const ScreenPage());
-                } else {
+                if (!res) {
                   return "error";
                 }
               },

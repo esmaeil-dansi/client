@@ -38,14 +38,18 @@ class MessageService {
         url: 'ws://85.214.33.87:8090/ws',
         reconnectDelay: const Duration(milliseconds: 2000),
         onDisconnect: (_) {
+          print(_);
           print("onDisconnect");
           // _client.deactivate();
         },
         onStompError: (_) {
+          print(_);
           // _client.deactivate();
           print("onStompError");
         },
         onWebSocketError: (_) {
+          print(_);
+
           // _client.deactivate();
           print("onWebSocketError");
         },
@@ -54,6 +58,7 @@ class MessageService {
           print("onWebSocketDone");
         },
         onConnect: (_) {
+          print("onConnect000000000000000000000000");
           _sendPendingMessage();
           _startListener();
         },

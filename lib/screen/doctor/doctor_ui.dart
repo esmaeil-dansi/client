@@ -30,10 +30,10 @@ class DoctorUi extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Container(
-          height: 120,
+          height: 110,
           decoration: BoxDecoration(
             border: Border.all(width: 1, color: Get.theme.primaryColor),
-            borderRadius: BorderRadius.circular(10), //<-- SEE HERE
+            borderRadius: BorderRadius.circular(15), //<-- SEE HERE
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -46,7 +46,7 @@ class DoctorUi extends StatelessWidget {
                     padding: const EdgeInsets.all(8.0),
                     child: Avatar(
                       doctor.avatarInfo,
-                      r: 50,
+                      r: 45,
                       isAvatar: false,
                     ),
                   ),
@@ -223,25 +223,20 @@ class DoctorUi extends StatelessWidget {
     );
   }
 
-  Future<dynamic> buildShowDialog(BuildContext context, Doctor doctor) {
+  Future<void> buildShowDialog(BuildContext context, Doctor doctor) async {
     FocusNode().unfocus();
-    return showDialog(
-        context: context,
-        builder: (c) => AlertDialog(
-              actions: [
-                TextButton(
-                    onPressed: () => Navigator.pop(c), child: Text("Close".tr)),
-                if (doctor.ownerId.isNotEmpty)
-                  TextButton(
-                      onPressed: () {
-                        Navigator.pop(c);
-                        Get.to(() => ChatPage(chatId: doctor.ownerId));
-                      },
-                      child: Text("Chat".tr)),
-                if (doctor.phoneNumber.isNotEmpty) buildCall(doctor),
-              ],
-              content: buildColumn(doctor, context),
-            ));
+    Get.bottomSheet(
+        isScrollControlled: true,
+        Container(
+            decoration: BoxDecoration(
+                color: Get.theme.canvasColor,
+                borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(20),
+                    topLeft: Radius.circular(20))),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: buildColumn(doctor, context),
+            )));
   }
 
   IconButton buildCall(Doctor doctor) {
@@ -300,11 +295,42 @@ class DoctorUi extends StatelessWidget {
                       }),
                 ],
               ),
-              Text(doctor.locationDetails),
+              const SizedBox(
+                height: 10,
+              ),
+              if (doctor.locationDetails.isNotEmpty)
+                Column(
+                  children: [
+                    Row(
+                      children: [Text("address".tr)],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 10),
+                      child: Row(
+                        children: [
+                          Text(doctor.locationDetails),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               locationInfo(context: context, location: doctor.location)
             ],
           ),
         ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            if (!doctor.ownerId.isNotEmpty)
+              TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Get.to(() => ChatPage(chatId: doctor.ownerId));
+                  },
+                  child: Text("Chat".tr)),
+            if (doctor.phoneNumber.isNotEmpty) buildCall(doctor),
+          ],
+        )
       ],
     );
   }

@@ -2,7 +2,7 @@ import 'package:dog_datting_client/db/Place.dart';
 import 'package:hive/hive.dart';
 
 class PlaceDao {
-  String _key() => "place";
+  String _key() => "places";
 
   Future<Box<Place>> _open() async {
     try {

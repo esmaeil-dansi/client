@@ -119,7 +119,7 @@ class _ChatsPageState extends State<ChatsPage> {
                                 Align(
                                   alignment: Alignment.topRight,
                                   child: Text(
-                                    DateFormat('MM/dd/yyyy, hh:mm a')
+                                    DateFormat('MM/dd/yy, hh:mm a')
                                         .format(
                                             DateTime.fromMillisecondsSinceEpoch(
                                                 chats.data![index].lastTime))

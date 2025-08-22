@@ -2,6 +2,7 @@ import 'package:dog_datting_client/db/Shop.dart';
 import 'package:dog_datting_client/repo/account_repo.dart';
 import 'package:dog_datting_client/repo/shop_repo.dart';
 import 'package:dog_datting_client/screen/circle_avatar.dart';
+import 'package:dog_datting_client/screen/shared/file_ui.dart';
 import 'package:dog_datting_client/screen/shop/shop_datils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -29,7 +30,20 @@ class ShopUi extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Center(child: Avatar(shop.avatar, r: 70,isAvatar: false,)),
+        Container(
+            decoration: BoxDecoration(
+                boxShadow: const [
+                  BoxShadow(
+                    color: Colors.black54,
+                    spreadRadius: 0,
+                    blurRadius: 1,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+                border: Border.all(color: Colors.black26, width: 1),
+                borderRadius: BorderRadius.circular(20)),
+            child: FileUi(shop.avatar)),
+        // Center(child: Avatar(shop.avatar, r: 70,isAvatar: false,)),
         const SizedBox(
           height: 20,
         ),
@@ -37,7 +51,7 @@ class ShopUi extends StatelessWidget {
         //   shop,
         // ),
         Padding(
-          padding: const EdgeInsets.all(10.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -56,32 +70,35 @@ class ShopUi extends StatelessWidget {
                 ],
               ),
               if (showIcon)
-                Row(
-                  children: [
-                    if (shop.ownerId == _accountRepo.currentUserId)
-                      IconButton(
-                        onPressed: () {
-                          _shopRepo.deleteShop(shop);
-                        },
-                        icon: const Icon(
-                          CupertinoIcons.delete,
-                          color: Colors.red,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    children: [
+                      if (shop.ownerId == _accountRepo.currentUserId)
+                        IconButton(
+                          onPressed: () {
+                            _shopRepo.deleteShop(shop);
+                          },
+                          icon: const Icon(
+                            CupertinoIcons.delete,
+                            color: Colors.red,
+                          ),
                         ),
+                      const SizedBox(
+                        width: 20,
                       ),
-                    const SizedBox(
-                      width: 20,
-                    ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        try {
-                          await launchUrl(Uri.parse(shop.link));
-                        } catch (e) {
-                          _logger.e(e);
-                        }
-                      },
-                      child: Text("open".tr),
-                    )
-                  ],
+                      ElevatedButton(
+                        onPressed: () async {
+                          try {
+                            await launchUrl(Uri.parse(shop.link));
+                          } catch (e) {
+                            _logger.e(e);
+                          }
+                        },
+                        child: Text("open".tr),
+                      )
+                    ],
+                  ),
                 )
             ],
           ),

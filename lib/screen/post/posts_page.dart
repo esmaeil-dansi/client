@@ -1,5 +1,6 @@
 import 'package:dog_datting_client/dao/PostDao.dart';
 import 'package:dog_datting_client/db/Post.dart';
+import 'package:dog_datting_client/db/PostType.dart';
 import 'package:dog_datting_client/screen/new_post_page.dart';
 import 'package:dog_datting_client/screen/post/post_ui.dart';
 import 'package:dog_datting_client/services/advertising_service.dart';
@@ -9,6 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 import 'package:get/get.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+import '../../db/Location.dart';
 
 class PostsPage extends StatefulWidget {
   const PostsPage({super.key});
@@ -30,7 +33,15 @@ class _PostsPageState extends State<PostsPage> {
   void initState() {
     _postDao.watch().listen((event) {
       _posts.clear();
-      _posts.addAll(event);
+      _posts.addAll(event
+        ..add(Post(
+            ownerId: "1",
+            description: "1",
+            fileUuids: [],
+            type: PostType.BUY,
+            time: DateTime.now().microsecondsSinceEpoch,
+            topics: [""],
+            location: Location(lat: 0, lon: 0))));
       _filteredPosts.clear();
       _filteredPosts.addAll(_posts);
     });
@@ -119,14 +130,14 @@ class _PostsPageState extends State<PostsPage> {
                     alignment: Alignment.topCenter,
                     child: Stack(
                       children: [
-                        // SizedBox(
-                        //     width: MediaQuery.of(context).size.width,
-                        //     height: 130,
-                        //     child: Container(
-                        //         decoration: BoxDecoration(
-                        //             borderRadius: BorderRadius.circular(5.0)),
-                        //         child: AdWidget(
-                        //             ad: _advertisingService.nativeBannerAdLoaded.))),
+                        SizedBox(
+                            width: MediaQuery.of(context).size.width,
+                            height: 130,
+                            child: Container(
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(5.0)),
+                                child: AdWidget(
+                                    ad: _advertisingService.nativeAd!))),
                         Positioned(
                             right: 10,
                             top: 0,

@@ -171,14 +171,8 @@ class AccountRepo {
   Future<bool> sendVerificationCode({required int code}) async {
     var account = await _accountDao.getAccount();
     if (account != null) {
-      var res = await _accountService.sendVerificationCode(
+      return await _accountService.sendVerificationCode(
           code: code, user: account.email);
-      if (res != null) {
-        GetIt.I.get<AccountRepo>().currentUserId = res;
-        _accountDao
-            .save(Account(id: res, email: account.email, isLogged: true));
-        return true;
-      }
     }
 
     return false;
@@ -186,6 +180,7 @@ class AccountRepo {
 
   Future<void> logout() async {
     try {
+      await sharedPreferences.clear();
       await Hive.deleteFromDisk();
     } catch (_) {}
   }

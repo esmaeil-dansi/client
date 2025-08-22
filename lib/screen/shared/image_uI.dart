@@ -9,7 +9,7 @@ class ImageUi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(20),
         child: Image.file(
           File(filePath),
           cacheHeight: 200,

@@ -157,6 +157,7 @@ class _NewDoctorPageState extends State<NewDoctorPage> {
                                 keyboardType: TextInputType.phone,
                                 decoration: InputDecoration(
                                   labelText: "phone".tr,
+                                  suffix: Icon(Icons.phone),
                                   border: OutlineInputBorder(
                                     borderSide: const BorderSide(
                                         width: 3, color: Colors.red),

@@ -37,10 +37,7 @@ class PlaceUi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(
-        top: 10,
-        bottom: 10,
-      ),
+      padding: const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
       child: Column(
         children: [
           Stack(
@@ -52,9 +49,23 @@ class PlaceUi extends StatelessWidget {
                         autoPlayInterval: 0,
                         isLoop: false,
                         children: place.fileUuids
-                            .map((e) => FileUi(
-                                  e,
-                                  isClickAble: true,
+                            .map((e) => Container(
+                                  decoration: BoxDecoration(
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Colors.black54,
+                                          spreadRadius: 0,
+                                          blurRadius: 1,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
+                                      border: Border.all(
+                                          color: Colors.black26, width: 1),
+                                      borderRadius: BorderRadius.circular(20)),
+                                  child: FileUi(
+                                    e,
+                                    isClickAble: true,
+                                  ),
                                 ))
                             .toList(),
                       )
@@ -129,9 +140,11 @@ class PlaceUi extends StatelessWidget {
                               return SizedBox(
                                 width: 110,
                                 child: Text(
-                                    snapshot.hasData && snapshot.data != null
-                                        ? snapshot.data!
-                                        : "",style: TextStyle(fontSize: 11),),
+                                  snapshot.hasData && snapshot.data != null
+                                      ? snapshot.data!
+                                      : "",
+                                  style: TextStyle(fontSize: 11),
+                                ),
                               );
                             }),
                       ],
@@ -151,83 +164,102 @@ class PlaceUi extends StatelessWidget {
                         size: 20,
                       ),
                       onPressed: () {
-                        showDialog(
-                            context: context,
-                            builder: (c) => AlertDialog(
-                                  content: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      TextField(
-                                        readOnly: true,
+                        Get.bottomSheet(
+                            isScrollControlled: true,
+                            Container(
+                              decoration:  BoxDecoration(
+                                  color: Get.theme.canvasColor,
+                                  borderRadius: BorderRadius.only(
+                                      topRight: Radius.circular(20),
+                                      topLeft: Radius.circular(20))),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    TextField(
+                                      readOnly: true,
+                                      controller: TextEditingController(
+                                          text: place.type
+                                              .map((e) => e.name.toLowerCase())
+                                              .join(",")),
+                                      decoration: InputDecoration(
+                                          labelText: "Accepted".tr),
+                                    ),
+                                    const SizedBox(
+                                      height: 5,
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: TextField(
+                                        decoration: InputDecoration(
+                                            labelText: "description".tr),
                                         controller: TextEditingController(
-                                            text: place.type
-                                                .map(
-                                                    (e) => e.name.toLowerCase())
-                                                .join(",")),
-                                        decoration: InputDecoration(
-                                            labelText: "Accepted".tr),
+                                            text: place.description),
+                                        // overflow: TextOverflow.clip,
                                       ),
-                                      const SizedBox(
-                                        height: 5,
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: TextField(
-                                          decoration: InputDecoration(
-                                              labelText: "description".tr),
-                                          controller: TextEditingController(
-                                              text: place.description),
-                                          // overflow: TextOverflow.clip,
-                                        ),
-                                      ),
-                                      InputDecorator(
-                                        decoration: InputDecoration(
-                                            labelText: "location".tr),
-                                        child: Column(
-                                          children: [
-                                            Row(
+                                    ),
+                                    InputDecorator(
+                                      decoration: InputDecoration(
+                                          labelText: "location".tr),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            children: [
+                                              const Icon(Icons.location_on),
+                                              FutureBuilder<String?>(
+                                                  future: _locationUtils
+                                                      .getNameOfLocation(
+                                                          longitude: place
+                                                              .location.lon,
+                                                          latitude: place
+                                                              .location.lat),
+                                                  builder: (context, snapshot) {
+                                                    return SizedBox(
+                                                      width: Get.width / 2,
+                                                      child: Text(
+                                                        snapshot.hasData &&
+                                                                snapshot.data !=
+                                                                    null
+                                                            ? snapshot.data!
+                                                            : "",
+                                                        overflow:
+                                                            TextOverflow.clip,
+                                                      ),
+                                                    );
+                                                  }),
+                                            ],
+                                          ),
+                                          if (place.address.isNotEmpty)
+                                            Column(
                                               children: [
-                                                const Icon(Icons.location_on),
-                                                FutureBuilder<String?>(
-                                                    future: _locationUtils
-                                                        .getNameOfLocation(
-                                                            longitude: place
-                                                                .location.lon,
-                                                            latitude: place
-                                                                .location.lat),
-                                                    builder:
-                                                        (context, snapshot) {
-                                                      return SizedBox(
-                                                        width: Get.width / 2,
-                                                        child: Text(
-                                                          snapshot.hasData &&
-                                                                  snapshot.data !=
-                                                                      null
-                                                              ? snapshot.data!
-                                                              : "",
-                                                          overflow:
-                                                              TextOverflow.clip,
-                                                        ),
-                                                      );
-                                                    }),
+                                                Row(
+                                                  children: [
+                                                    Text("address".tr)
+                                                  ],
+                                                ),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          left: 10),
+                                                  child: Row(
+                                                    children: [
+                                                      Text(place.address),
+                                                    ],
+                                                  ),
+                                                ),
                                               ],
                                             ),
-                                            locationInfo(
-                                                context: context,
-                                                location: place.location)
-                                          ],
-                                        ),
+                                          locationInfo(
+                                              context: context,
+                                              location: place.location)
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                        onPressed: () {
-                                          Navigator.pop(c);
-                                        },
-                                        child: Text("close".tr))
+                                    ),
                                   ],
-                                ));
+                                ),
+                              ),
+                            ));
                       },
                     ),
                     if (place.owner.isNotEmpty)

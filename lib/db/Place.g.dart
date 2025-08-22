@@ -22,6 +22,7 @@ class PlaceAdapter extends TypeAdapter<Place> {
       owner: fields[3] as String,
       packetId: fields[9] as String,
       location: fields[4] as Location,
+      address: fields[14] as String,
       fileUuids: (fields[5] as List).cast<String>(),
       rate: fields[6] as int,
       phone: fields[12] as String,
@@ -36,7 +37,7 @@ class PlaceAdapter extends TypeAdapter<Place> {
   @override
   void write(BinaryWriter writer, Place obj) {
     writer
-      ..writeByte(13)
+      ..writeByte(14)
       ..writeByte(1)
       ..write(obj.name)
       ..writeByte(2)
@@ -62,7 +63,9 @@ class PlaceAdapter extends TypeAdapter<Place> {
       ..writeByte(12)
       ..write(obj.phone)
       ..writeByte(13)
-      ..write(obj.requester);
+      ..write(obj.requester)
+      ..writeByte(14)
+      ..write(obj.address);
   }
 
   @override

@@ -37,9 +37,9 @@ class _UserSearchPageState extends State<UserSearchPage> {
   final searchRes = <User>[].obs;
 
   var _location = const LatLng(0.0, 0.0).obs;
-  final TextEditingController _locationController =
+  final TextEditingController _locationController = TextEditingController();
+  final TextEditingController _radiusTextController =
       TextEditingController(text: "50");
-  final TextEditingController _radiusTextController = TextEditingController();
   var _selectedType = AnimalType.DOG;
 
   final _startSearch = false.obs;
@@ -212,6 +212,7 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                     minLines: 1,
                                     keyboardType: TextInputType.number,
                                     decoration: InputDecoration(
+                                      suffix: Text("km"),
                                       hintText: "Search radius : km".tr,
                                       labelText: "Radius".tr,
                                       border: OutlineInputBorder(
@@ -262,8 +263,8 @@ class _UserSearchPageState extends State<UserSearchPage> {
                                 var result = await _userService.searchInUsers(
                                     UserSearchReq(
                                         have: _selectedType.name.toUpperCase(),
-                                        radius:
-                                            int.parse(_locationController.text),
+                                        radius: int.parse(
+                                            _radiusTextController.text),
                                         looking: _lookSelectedItem.value,
                                         location: Location(
                                             lat: _location.value.latitude,

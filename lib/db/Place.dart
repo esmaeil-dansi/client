@@ -46,12 +46,16 @@ class Place {
   @HiveField(13)
   String requester;
 
+  @HiveField(14)
+  String address;
+
   Place(
       {required this.name,
       this.submitted = false,
       this.owner = "",
       this.packetId = "",
       required this.location,
+      required this.address,
       required this.fileUuids,
       this.rate = 0,
       required this.phone,
@@ -66,6 +70,7 @@ class Place {
       "name": name,
       "phone": phone,
       "requester": requester,
+      "address": address,
       "email": email,
       "location": location.toJson(),
       "fileUuid": fileUuid,
@@ -83,6 +88,7 @@ class Place {
       return Place(
         submitted: true,
         name: data["name"],
+        address: data["address"],
         type: (data["type"]
             .toString()
             .split(",")

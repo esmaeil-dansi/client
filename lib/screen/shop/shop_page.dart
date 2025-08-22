@@ -67,10 +67,13 @@ class _ShopPageState extends State<ShopPage> {
                 duration: const Duration(milliseconds: 100),
                 opacity: _fabIsVisible.value ? 1 : 0,
                 child: FloatingActionButton(
-                  backgroundColor: Colors.green,
-                  child: const Icon(Icons.shopping_cart_checkout),
-                  onPressed: () => Get.to(() => const NewShopPage()),
-                ),
+                    backgroundColor: Colors.green,
+                    child: const Icon(Icons.shopping_cart_checkout),
+                    onPressed: () {
+                      if (_fabIsVisible.value) {
+                        Get.to(() => const NewShopPage());
+                      }
+                    }),
               )),
         ),
         body: Padding(

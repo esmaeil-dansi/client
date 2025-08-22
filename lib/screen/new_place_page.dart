@@ -173,6 +173,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                           keyboardType: TextInputType.phone,
                           decoration: InputDecoration(
                             labelText: "phone".tr,
+                            suffix: Icon(Icons.phone),
                             border: OutlineInputBorder(
                               borderSide:
                                   const BorderSide(width: 3, color: Colors.red),
@@ -221,6 +222,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
                       if (_formKey.currentState?.validate() ?? false) {
                         _startUploadPost.value = true;
                         Place place = Place(
+                            address: _locationController.text,
                             phone: _phoneTextController.text,
                             name: _nameTextController.text,
                             type: _type,

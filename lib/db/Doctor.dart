@@ -36,6 +36,9 @@ class Doctor {
   @HiveField(9)
   String phoneNumber = "";
 
+  @HiveField(10)
+  String address = "";
+
   Doctor({
     this.id = 0,
     required this.rate,
@@ -45,6 +48,7 @@ class Doctor {
     required this.phoneNumber,
     this.locationDetails = "",
     this.ownerId = "",
+    this.address = "",
     this.locationInfo,
     required this.location,
   });
@@ -60,6 +64,7 @@ class Doctor {
         'avatarInfo': fileUuid,
         'locationDetails': locationDetails,
         'location': location.toJson(),
+        'address': address,
       };
 
   static Doctor? fromJson(dynamic element) {
@@ -70,6 +75,7 @@ class Doctor {
           phoneNumber: element["phone"] as String,
           name: element["name"] as String,
           rate: element["rate"] as int,
+          // address: element["loca"],
           locationDetails: element["locationDetails"] ?? "",
           location: Location.fromJson(element["location"]),
           avatarInfo: element["avatarInfo"] as String,
